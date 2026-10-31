@@ -37,6 +37,15 @@ Inspired by the historic legacy of ancient Nalanda and powered by modern concept
 - **Scholarship Schemes:** Nalanda Concept Merit Scholarship (up to 50% waiver), sibling concessions, and sports achiever grants.
 - **Required Documents Checklist & Interactive FAQs Accordion.**
 
+### 3. Student & Staff Portal Login (`login.html`)
+- **Dual Tabbed Authentication:** Instant toggle between *Parent / Applicant Sign In* and *Staff / Counselor Console*.
+- **1-Click Demo Fill:** Easy test buttons (`Auto Fill`) to preview both dashboards immediately.
+- **Interactive Parent Dashboard:**
+  - Personalized applicant profile summary (Student name, Application ID, Grade, Residential Boarding status).
+  - Live Assessment status card with venue and schedule details.
+  - Quick action buttons to *Print Registration Slip*, *Download Assessment Call Letter (PDF)*, and *WhatsApp Counselor Desk*.
+- **Counselor / Staff Console:** Overview statistics (Applications received, verified, scheduled, enrolled) and filterable applicant roster with export to Excel simulation.
+
 ---
 
 ## 🎨 Theme & Styling
@@ -55,12 +64,15 @@ Inspired by the historic legacy of ancient Nalanda and powered by modern concept
 ```text
 ├── index.html            # Main campus home page
 ├── admissions.html       # Online admissions & application portal
+├── login.html            # Parent & Staff Admissions Login Portal
 ├── css/
 │   ├── style.css         # Main stylesheet with theme tokens & animations
-│   └── admissions.css    # Portal-specific wizard, tracker & fee styles
+│   ├── admissions.css    # Portal-specific wizard, tracker & fee styles
+│   └── login.css         # Split-screen auth card & interactive dashboard styles
 ├── js/
 │   ├── main.js           # Lightbox, smooth scroll, ticker & mobile menu
-│   └── admissions.js     # Multi-step wizard, status tracker & accordions
+│   ├── admissions.js     # Multi-step wizard, status tracker & accordions
+│   └── login.js          # Dual auth switcher, demo autofill & dashboard views
 ├── images/
 │   └── logo.jpg          # School crest logo (book, sunburst, caring hands)
 ├── .gitignore            # Git ignore rules
