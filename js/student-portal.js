@@ -268,6 +268,100 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  // --- Category Switcher (Student vs Admin) ---
+  const btnCategoryStudent = document.getElementById('btnCategoryStudent');
+  const btnCategoryAdmin = document.getElementById('btnCategoryAdmin');
+  const usernameLabel = document.getElementById('usernameLabel');
+  const loginUsername = document.getElementById('loginUsername');
+  const loginPassword = document.getElementById('loginPassword');
+  const btnToggleUsername = document.getElementById('btnToggleUsername');
+  const btnTogglePassword = document.getElementById('btnTogglePassword');
+  const btnForgotPassword = document.getElementById('btnForgotPassword');
+  const forgotModal = document.getElementById('forgotModal');
+  const btnCloseForgotModal = document.getElementById('btnCloseForgotModal');
+  const forgotForm = document.getElementById('forgotForm');
+
+  if (btnCategoryStudent && btnCategoryAdmin) {
+    btnCategoryStudent.addEventListener('click', () => {
+      btnCategoryStudent.classList.add('active');
+      btnCategoryAdmin.classList.remove('active');
+      if (usernameLabel) usernameLabel.textContent = 'Student Username or Admission No.';
+      if (loginUsername) {
+        loginUsername.placeholder = 'e.g. NCS-2026-4891 or aarav.sharma';
+        loginUsername.value = 'NCS-2026-4891';
+      }
+      if (loginPassword) loginPassword.value = 'student123';
+    });
+
+    btnCategoryAdmin.addEventListener('click', () => {
+      btnCategoryAdmin.classList.add('active');
+      btnCategoryStudent.classList.remove('active');
+      if (usernameLabel) usernameLabel.textContent = 'Administrator Username or Staff Email';
+      if (loginUsername) {
+        loginUsername.placeholder = 'e.g. admin@nalandaschool.edu';
+        loginUsername.value = 'admin@nalandaschool.edu';
+      }
+      if (loginPassword) loginPassword.value = 'admin123';
+    });
+  }
+
+  // --- Hide / Show Username Toggle ---
+  if (btnToggleUsername && loginUsername) {
+    btnToggleUsername.addEventListener('click', () => {
+      if (loginUsername.type === 'text') {
+        loginUsername.type = 'password';
+        btnToggleUsername.innerHTML = '<i class="fa-solid fa-eye"></i> <span>Show</span>';
+      } else {
+        loginUsername.type = 'text';
+        btnToggleUsername.innerHTML = '<i class="fa-solid fa-eye-slash"></i> <span>Hide</span>';
+      }
+    });
+  }
+
+  // --- Hide / Show Password Toggle ---
+  if (btnTogglePassword && loginPassword) {
+    btnTogglePassword.addEventListener('click', () => {
+      if (loginPassword.type === 'password') {
+        loginPassword.type = 'text';
+        btnTogglePassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i> <span>Hide</span>';
+      } else {
+        loginPassword.type = 'password';
+        btnTogglePassword.innerHTML = '<i class="fa-solid fa-eye"></i> <span>Show</span>';
+      }
+    });
+  }
+
+  // --- Forgot Password Modal ---
+  if (btnForgotPassword && forgotModal) {
+    btnForgotPassword.addEventListener('click', (e) => {
+      e.preventDefault();
+      forgotModal.classList.add('open');
+    });
+  }
+
+  if (btnCloseForgotModal && forgotModal) {
+    btnCloseForgotModal.addEventListener('click', () => {
+      forgotModal.classList.remove('open');
+    });
+  }
+
+  if (forgotModal) {
+    forgotModal.addEventListener('click', (e) => {
+      if (e.target === forgotModal) {
+        forgotModal.classList.remove('open');
+      }
+    });
+  }
+
+  if (forgotForm) {
+    forgotForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      const id = document.getElementById('resetIdentifier')?.value.trim();
+      alert(`Password reset instructions have been sent to the registered contact for: ${id}`);
+      if (forgotModal) forgotModal.classList.remove('open');
+    });
+  }
+
   // --- Auth Handlers ---
   function showDashboard() {
     renderStudentDashboard();
