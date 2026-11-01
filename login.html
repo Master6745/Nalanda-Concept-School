@@ -3,8 +3,8 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admissions Portal Login | Nalanda Concept School - SD EDUCATION</title>
-  <meta name="description" content="Sign in to Nalanda Concept School Admissions Portal. Access your applicant dashboard, check interaction schedules, download slips, or login as staff counselor.">
+  <title>Portal Sign In | Nalanda Concept School - SD EDUCATION</title>
+  <meta name="description" content="Sign in to Nalanda Concept School Student & Admin Portal. Access academic marks, attendance, residential boarding details, and school administrative tools.">
 
   <!-- Favicon -->
   <link rel="icon" type="image/jpeg" href="images/logo.jpg">
@@ -12,12 +12,12 @@
   <!-- Google Fonts -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,600;1,700&family=Plus+Jakarta+Sans:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
 
   <!-- Font Awesome Icons -->
   <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
 
-  <!-- Main Website Stylesheet & Login Stylesheet -->
+  <!-- Stylesheets -->
   <link rel="stylesheet" href="css/style.css">
   <link rel="stylesheet" href="css/login.css">
 </head>
@@ -29,10 +29,10 @@
   <header class="announcement-bar" id="announcementBar">
     <div class="container announcement-container">
       <div class="announcement-left">
-        <span class="badge-notice"><i class="fa-solid fa-lock"></i> Student & Parent Portal</span>
+        <span class="badge-notice"><i class="fa-solid fa-lock"></i> Secure Access</span>
         <div class="announcement-ticker">
           <div class="ticker-item active">
-            <span>Admissions Session 2026–27 &bull; Sign in to track your conceptual assessment schedule</span>
+            <span>Official Student & Admin Portal &bull; Session 2026–27 &bull; Nalanda Concept School</span>
           </div>
         </div>
       </div>
@@ -41,7 +41,7 @@
         <div class="quick-contact">
           <a href="tel:+919431098765"><i class="fa-solid fa-phone"></i> +91 94310 98765</a>
           <span class="divider">|</span>
-          <a href="mailto:admissions@nalandaschool.edu"><i class="fa-solid fa-envelope"></i> admissions@nalandaschool.edu</a>
+          <a href="mailto:info@nalandaschool.edu"><i class="fa-solid fa-envelope"></i> info@nalandaschool.edu</a>
         </div>
       </div>
     </div>
@@ -65,314 +65,193 @@
       <ul class="nav-links" id="navLinks">
         <li><a href="index.html" class="nav-item"><i class="fa-solid fa-house"></i> Home</a></li>
         <li><a href="admissions.html" class="nav-item">Admissions Portal</a></li>
-        <li><a href="admissions.html#process" class="nav-item">Process</a></li>
-        <li><a href="admissions.html#fees" class="nav-item">Fees & Criteria</a></li>
-        <li><a href="login.html" class="nav-item active"><i class="fa-solid fa-user-lock"></i> Portal Login</a></li>
+        <li><a href="portal.html?view=dashboard" class="nav-item"><i class="fa-solid fa-chart-pie"></i> Student Dashboard</a></li>
         <li class="mobile-only-action">
-          <a href="admissions.html#apply" class="btn btn-primary btn-block">New Registration</a>
+          <a href="index.html" class="btn btn-outline btn-block">Back to Website</a>
         </li>
       </ul>
 
       <div class="nav-actions">
-        <a href="admissions.html#apply" class="btn btn-primary nav-cta">
-          <i class="fa-solid fa-pen-to-square"></i>
-          <span>Apply Online</span>
+        <a href="index.html" class="btn btn-outline nav-cta">
+          <i class="fa-solid fa-arrow-left"></i>
+          <span>Main Site</span>
         </a>
-        <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
-          <i class="fa-solid fa-bars"></i>
-        </button>
       </div>
     </div>
   </nav>
 
   <!-- ==============================================
-       3. LOGIN PAGE MAIN SECTION
+       3. REDESIGNED LOGIN PAGE MAIN SECTION
   ============================================== -->
   <main class="login-page-section">
     <div class="container">
-      <div class="login-card-wrapper">
+      <div class="login-master-card">
 
         <!-- Left Showcase Side -->
-        <div class="login-showcase-side">
+        <div class="login-showcase-panel">
           <div>
-            <span class="showcase-top-tag">
-              <i class="fa-solid fa-shield-halved"></i> Verified Portal
+            <div class="showcase-brand-header">
+              <img src="images/logo.jpg" alt="School Logo" class="showcase-logo-img">
+              <div class="showcase-brand-text">
+                <h4>SD EDUCATION</h4>
+                <h3>NALANDA CONCEPT SCHOOL</h3>
+              </div>
+            </div>
+
+            <span class="showcase-badge">
+              <i class="fa-solid fa-shield-halved"></i> Institutional Gateway
             </span>
-            <h2 class="showcase-title">Admissions & Student Portal 2026–27</h2>
-            <p class="showcase-desc">
-              Track your child’s enrollment progress, download official assessment call letters, review hostel boarding details, and access school fee receipts.
+            <h2 class="showcase-headline">School Portal Login</h2>
+            <p class="showcase-lead">
+              Welcome to the centralized portal for students, parents, and administrative faculty of Nalanda Concept School, Rajgir.
             </p>
 
-            <div class="showcase-perks">
-              <div class="showcase-perk-item">
-                <div class="perk-icon-circle"><i class="fa-solid fa-calendar-check"></i></div>
-                <div class="perk-text">
-                  <h4>Live Interaction Schedules</h4>
-                  <p>Get real-time updates on conceptual assessment dates & venues.</p>
-                </div>
+            <div class="showcase-features-list">
+              <div class="showcase-feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Live Conceptual Examination Results & Marks</span>
               </div>
-
-              <div class="showcase-perk-item">
-                <div class="perk-icon-circle"><i class="fa-solid fa-bed"></i></div>
-                <div class="perk-text">
-                  <h4>Residential Boarding Allocation</h4>
-                  <p>View air-conditioned dormitory and hostel wing allotment details.</p>
-                </div>
+              <div class="showcase-feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Biometric Session Attendance & Working Days</span>
               </div>
-
-              <div class="showcase-perk-item">
-                <div class="perk-icon-circle"><i class="fa-solid fa-file-pdf"></i></div>
-                <div class="perk-text">
-                  <h4>Instant Downloadable Slips</h4>
-                  <p>Access your registration receipt and admission acknowledgement slip.</p>
-                </div>
+              <div class="showcase-feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Fee Ledger, Receipts & Online Payments</span>
+              </div>
+              <div class="showcase-feature-item">
+                <i class="fa-solid fa-circle-check"></i>
+                <span>Fully Residential Hostel & Campus Notices</span>
               </div>
             </div>
           </div>
 
-          <div class="showcase-footer-quote">
-            “At Nalanda Concept School, every young mind is nurtured with deep conceptual clarity, dignity, and compassionate care.”
+          <div class="showcase-quote">
+            “When conceptual clarity joins hands with compassionate mentorship, a child's intellect shines like the rising sun.”
           </div>
         </div>
 
-        <!-- Right Login & Dashboard Side -->
-        <div class="login-form-side">
+        <!-- Right Auth Panel -->
+        <div class="login-auth-panel">
 
-          <!-- AUTH VIEW CONTAINER -->
-          <div id="authContainer">
-            
-            <!-- Segmented Tab Switcher -->
-            <div class="login-tabs-container">
-              <button type="button" class="login-tab-btn active" id="tabParent">
-                <i class="fa-solid fa-user"></i> Parent / Applicant
+          <!-- 1. TWO CATEGORIES: STUDENT & ADMIN -->
+          <div class="category-selector-wrapper">
+            <span class="category-label-title">Select Portal Category</span>
+            <div class="category-segmented-control">
+              <button type="button" class="category-btn active" id="btnCategoryStudent">
+                <i class="fa-solid fa-graduation-cap"></i> Student
               </button>
-              <button type="button" class="login-tab-btn" id="tabStaff">
-                <i class="fa-solid fa-user-tie"></i> Staff / Counselor
+              <button type="button" class="category-btn" id="btnCategoryAdmin">
+                <i class="fa-solid fa-user-shield"></i> Admin
               </button>
             </div>
-
-            <!-- TAB 1: PARENT / APPLICANT LOGIN -->
-            <div class="auth-panel active" id="panelParent">
-              <div class="panel-header">
-                <h3 class="panel-title">Applicant Sign In</h3>
-                <p class="panel-subtitle">Access your child's 2026–27 admission records</p>
-              </div>
-
-              <!-- 1-Click Demo Helper -->
-              <div class="demo-fill-card">
-                <span><span><i class="fa-solid fa-bolt text-warning"></i> Quick Preview:</span> Fill demo student credentials</span>
-                <button type="button" class="demo-fill-btn" id="btnDemoParent">
-                  Auto Fill <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              </div>
-
-              <form id="parentLoginForm">
-                <div class="form-group-icon">
-                  <i class="fa-solid fa-id-badge input-icon"></i>
-                  <input type="text" id="parentAppId" class="form-control-icon" placeholder="Application ID (e.g. NCS-2026-4891) or Mobile" required>
-                </div>
-
-                <div class="form-group-icon">
-                  <i class="fa-solid fa-calendar-days input-icon"></i>
-                  <input type="date" id="parentDob" class="form-control-icon" required>
-                </div>
-
-                <div class="auth-options-row">
-                  <label class="remember-label">
-                    <input type="checkbox" checked>
-                    <span>Remember Application ID</span>
-                  </label>
-                  <a href="admissions.html#track" class="forgot-link">Forgot Reference ID?</a>
-                </div>
-
-                <button type="submit" class="btn btn-primary btn-auth-submit">
-                  Sign In to Dashboard <i class="fa-solid fa-arrow-right"></i>
-                </button>
-
-                <a href="portal.html?view=dashboard" class="btn btn-outline btn-block" style="margin-top: 0.75rem; text-align: center; justify-content: center; font-size: 0.85rem;">
-                  <i class="fa-solid fa-graduation-cap"></i> View Student Portal & Dashboard (Aarav Sharma)
-                </a>
-              </form>
-
-              <div class="auth-bottom-helper">
-                <span>Haven't submitted an application yet? </span>
-                <a href="admissions.html#apply">Register Online Now <i class="fa-solid fa-arrow-up-right-from-square"></i></a>
-              </div>
-            </div>
-
-            <!-- TAB 2: STAFF / COUNSELOR LOGIN -->
-            <div class="auth-panel" id="panelStaff">
-              <div class="panel-header">
-                <h3 class="panel-title">Staff Admin Console</h3>
-                <p class="panel-subtitle">Authorized admissions counselors & administration</p>
-              </div>
-
-              <!-- 1-Click Demo Helper -->
-              <div class="demo-fill-card">
-                <span><span><i class="fa-solid fa-bolt text-warning"></i> Quick Preview:</span> Fill demo staff credentials</span>
-                <button type="button" class="demo-fill-btn" id="btnDemoStaff">
-                  Auto Fill <i class="fa-solid fa-arrow-right"></i>
-                </button>
-              </div>
-
-              <form id="staffLoginForm">
-                <div class="form-group-icon">
-                  <i class="fa-solid fa-envelope input-icon"></i>
-                  <input type="email" id="staffEmail" class="form-control-icon" placeholder="Official Staff Email" required>
-                </div>
-
-                <div class="form-group-icon">
-                  <i class="fa-solid fa-lock input-icon"></i>
-                  <input type="password" id="staffPassword" class="form-control-icon" placeholder="Password" required>
-                </div>
-
-                <div class="auth-options-row">
-                  <label class="remember-label">
-                    <input type="checkbox" checked>
-                    <span>Keep me signed in</span>
-                  </label>
-                  <a href="#" class="forgot-link" onclick="alert('Please contact the IT Administrator at it@nalandaschool.edu to reset staff credentials.'); return false;">Forgot Password?</a>
-                </div>
-
-                <button type="submit" class="btn btn-dark btn-auth-submit">
-                  Access Admissions Desk <i class="fa-solid fa-key"></i>
-                </button>
-              </form>
-
-              <div class="auth-bottom-helper">
-                <span>Protected System &bull; Nalanda Concept School &bull; SD EDUCATION</span>
-              </div>
-            </div>
-
           </div>
 
-          <!-- POST-LOGIN: PARENT DASHBOARD VIEW -->
-          <div class="dashboard-view" id="parentDashboardView">
-            <div class="dash-header-row">
-              <div class="dash-welcome-text">
-                <h3>Welcome, Sharma Family!</h3>
-                <p>Applicant: <strong id="dashStudentName">Aarav Sharma</strong></p>
-              </div>
-              <button type="button" class="btn-logout">
-                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-              </button>
-            </div>
-
-            <!-- Status Banner -->
-            <div class="dash-status-card">
-              <span class="dash-status-tag"><i class="fa-solid fa-circle-check"></i> Interaction Scheduled</span>
-              <h4 class="dash-status-title">Conceptual Assessment on Saturday, 10:30 AM</h4>
-              <p class="dash-status-desc">
-                Venue: Nalanda Concept School Campus, Rajgir. Please bring original Birth Certificate and previous mark sheets.
-              </p>
-            </div>
-
-            <!-- Profile Summary Grid -->
-            <div class="dash-details-grid">
-              <div class="dash-detail-item">
-                <span class="dash-detail-label">Application ID:</span>
-                <span class="dash-detail-val" id="dashAppId">NCS-2026-4891</span>
-              </div>
-              <div class="dash-detail-item">
-                <span class="dash-detail-label">Applying For:</span>
-                <span class="dash-detail-val" id="dashGrade">Grade 5</span>
-              </div>
-              <div class="dash-detail-item">
-                <span class="dash-detail-label">Campus Facility:</span>
-                <span class="dash-detail-val text-success">Fully Residential Boarding</span>
-              </div>
-              <div class="dash-detail-item">
-                <span class="dash-detail-label">Document Verification:</span>
-                <span class="dash-detail-val text-primary">In Progress</span>
-              </div>
-            </div>
-
-            <!-- Action Buttons -->
-            <div class="dash-action-buttons">
-              <button type="button" class="btn btn-outline btn-block" onclick="window.print()">
-                <i class="fa-solid fa-print"></i> Print Slip
-              </button>
-              <button type="button" class="btn btn-primary btn-block" onclick="alert('Your Conceptual Assessment Call Letter has been downloaded to your device!');">
-                <i class="fa-solid fa-download"></i> Admit Card (PDF)
-              </button>
-            </div>
-            
-            <a href="https://wa.me/919431098765" target="_blank" rel="noopener" class="btn btn-success btn-block" style="text-align: center; justify-content: center; background: #059669; color: #fff; border-radius: var(--radius-sm); padding: 0.65rem;">
-              <i class="fa-brands fa-whatsapp"></i> Chat with Admissions Counselor
-            </a>
+          <!-- Form Header Block -->
+          <div class="auth-header-block">
+            <h3 class="auth-header-title" id="authTitle">Student Portal Sign In</h3>
+            <p class="auth-header-subtitle" id="authSubtitle">Enter your student credentials to view your dashboard</p>
           </div>
 
-          <!-- POST-LOGIN: STAFF ADMIN DASHBOARD VIEW -->
-          <div class="dashboard-view" id="staffDashboardView">
-            <div class="dash-header-row">
-              <div class="dash-welcome-text">
-                <h3>Counselor Console</h3>
-                <p>Logged in as: <strong>admissions@nalandaschool.edu</strong></p>
-              </div>
-              <button type="button" class="btn-logout">
-                <i class="fa-solid fa-right-from-bracket"></i> Sign Out
-              </button>
-            </div>
-
-            <div class="admin-stats-row">
-              <div class="admin-stat-card">
-                <div class="admin-stat-num">142</div>
-                <div class="admin-stat-label">Applications</div>
-              </div>
-              <div class="admin-stat-card">
-                <div class="admin-stat-num">118</div>
-                <div class="admin-stat-label">Verified</div>
-              </div>
-              <div class="admin-stat-card">
-                <div class="admin-stat-num">38</div>
-                <div class="admin-stat-label">Scheduled</div>
-              </div>
-              <div class="admin-stat-card">
-                <div class="admin-stat-num">64</div>
-                <div class="admin-stat-label">Enrolled</div>
-              </div>
-            </div>
-
-            <h5 style="font-size: 0.88rem; font-weight: 700; color: var(--primary-dark); margin-bottom: 0.5rem;">
-              Recent Applicant Records (Session 2026-27):
-            </h5>
-
-            <div class="admin-table-wrap">
-              <table class="admin-mini-table">
-                <thead>
-                  <tr>
-                    <th>Ref ID</th>
-                    <th>Candidate</th>
-                    <th>Grade</th>
-                    <th>Status</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>NCS-2026-4891</strong></td>
-                    <td>Aarav Sharma</td>
-                    <td>Grade 5</td>
-                    <td><span style="color:#059669; font-weight:700;">Scheduled</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>NCS-2026-3120</strong></td>
-                    <td>Priya Kumari</td>
-                    <td>Grade 7</td>
-                    <td><span style="color:#2563eb; font-weight:700;">Verified</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>NCS-2026-2580</strong></td>
-                    <td>Rohan Verma</td>
-                    <td>Grade 3</td>
-                    <td><span style="color:#10b981; font-weight:700;">Enrolled</span></td>
-                  </tr>
-                </tbody>
-              </table>
-            </div>
-
-            <button type="button" class="btn btn-outline btn-block" onclick="alert('Exporting 142 records to Excel spreadsheet...');">
-              <i class="fa-solid fa-file-excel"></i> Export Full Applicant Roster (.xlsx)
+          <!-- 1-Click Demo Helper -->
+          <div class="demo-quick-bar">
+            <span><i class="fa-solid fa-bolt text-warning"></i> <strong>Quick Test:</strong> Pre-fill demo credentials</span>
+            <button type="button" class="demo-autofill-action" id="btnDemoFill">
+              Fill Demo <i class="fa-solid fa-arrow-right"></i>
             </button>
+          </div>
+
+          <!-- Main Login Form -->
+          <form id="mainLoginForm">
+
+            <!-- FILL BOX 1: USERNAME (WITH SHOW / HIDE BUTTON) -->
+            <div class="form-input-group">
+              <label class="form-input-label" for="loginUsername">
+                <span id="usernameLabel">Student Username or Admission No.</span>
+              </label>
+              <div class="input-wrap-with-toggle">
+                <i class="fa-solid fa-user input-leading-icon"></i>
+                <input 
+                  type="text" 
+                  id="loginUsername" 
+                  class="input-with-action" 
+                  placeholder="e.g. NCS-2026-4891 or aarav.sharma" 
+                  value="NCS-2026-4891" 
+                  required
+                  autocomplete="username"
+                >
+                <!-- BUTTON TO HIDE / SHOW THE USERNAME DURING ENTERING -->
+                <button 
+                  type="button" 
+                  class="toggle-visibility-btn" 
+                  id="btnToggleUsername" 
+                  title="Hide username characters"
+                >
+                  <i class="fa-solid fa-eye-slash"></i>
+                  <span>Hide</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- FILL BOX 2: PASSWORD (WITH SHOW / HIDE BUTTON) -->
+            <div class="form-input-group">
+              <label class="form-input-label" for="loginPassword">
+                <span>Password</span>
+              </label>
+              <div class="input-wrap-with-toggle">
+                <i class="fa-solid fa-lock input-leading-icon"></i>
+                <input 
+                  type="password" 
+                  id="loginPassword" 
+                  class="input-with-action" 
+                  placeholder="Enter your secret password" 
+                  value="student123" 
+                  required
+                  autocomplete="current-password"
+                >
+                <!-- BUTTON TO HIDE / SHOW PASSWORD -->
+                <button 
+                  type="button" 
+                  class="toggle-visibility-btn" 
+                  id="btnTogglePassword" 
+                  title="Show password"
+                >
+                  <i class="fa-solid fa-eye"></i>
+                  <span>Show</span>
+                </button>
+              </div>
+            </div>
+
+            <!-- AUXILIARY ROW: REMEMBER ME & FORGOT PASSWORD BUTTON -->
+            <div class="auth-aux-row">
+              <label class="remember-checkbox-label">
+                <input type="checkbox" id="rememberMe" checked>
+                <span>Remember me</span>
+              </label>
+              <!-- FORGOT PASSWORD BUTTON -->
+              <button type="button" class="btn-forgot-password" id="btnForgotPassword">
+                <i class="fa-solid fa-key"></i> Forgot Password?
+              </button>
+            </div>
+
+            <!-- LOGIN SUBMIT BUTTON -->
+            <button type="submit" class="btn btn-primary btn-login-submit">
+              <span>Sign In to Portal</span>
+              <i class="fa-solid fa-arrow-right"></i>
+            </button>
+
+            <!-- Direct Dashboard Shortcut -->
+            <div class="direct-dashboard-link-box">
+              <a href="portal.html?view=dashboard" class="direct-dashboard-link">
+                <i class="fa-solid fa-chart-pie"></i> Open Enrolled Student Dashboard Directly (Aarav Sharma) &rarr;
+              </a>
+            </div>
+
+          </form>
+
+          <div class="login-bottom-helper">
+            <span>New admission seeking student? </span>
+            <a href="admissions.html#apply">Register Online for 2026–27 &rarr;</a>
           </div>
 
         </div>
@@ -382,14 +261,48 @@
   </main>
 
   <!-- ==============================================
-       4. FOOTER (ABOUT US + ADDRESS + MAP VIEWER)
+       4. FORGOT PASSWORD MODAL
+  ============================================== -->
+  <div class="forgot-modal-backdrop" id="forgotModal">
+    <div class="forgot-modal-box">
+      <div class="forgot-modal-header">
+        <h3 class="forgot-modal-title">
+          <i class="fa-solid fa-key text-warning"></i> Password Recovery
+        </h3>
+        <button type="button" class="btn-close-modal" id="btnCloseForgotModal" aria-label="Close dialog">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <p class="forgot-desc">
+        Enter your registered <strong>Admission Number</strong> or <strong>Staff Email</strong>. A secure verification OTP and password reset link will be sent to the registered mobile / email address.
+      </p>
+
+      <form id="forgotForm">
+        <div class="form-input-group">
+          <label class="form-input-label">Admission Number or Email <span class="text-danger">*</span></label>
+          <div class="input-wrap-with-toggle">
+            <i class="fa-solid fa-id-card input-leading-icon"></i>
+            <input type="text" id="resetIdentifier" class="input-with-action" style="padding-right: 1rem;" placeholder="e.g. NCS-2026-4891" required>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block" style="padding: 0.75rem; font-weight: 700;">
+          <i class="fa-solid fa-paper-plane"></i> Send Password Reset Link
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- ==============================================
+       5. FOOTER
   ============================================== -->
   <footer class="footer" id="contact">
     <div class="container footer-main">
       <div class="footer-grid">
 
         <!-- Column 1: About Us -->
-        <div class="footer-col footer-about" id="about">
+        <div class="footer-col footer-about">
           <div class="footer-brand">
             <img src="images/logo.jpg" alt="Nalanda Concept School" class="footer-logo-img">
             <div class="footer-brand-text">
@@ -401,126 +314,67 @@
           <p class="footer-about-text">
             Inspired by the timeless spirit of scholarship and guided by modern concept-driven pedagogy, Nalanda Concept School is committed to shaping bright futures by fostering intellectual curiosity, moral fortitude, and global competence.
           </p>
-          <div class="accreditation-tags">
-            <span class="acc-tag"><i class="fa-solid fa-certificate"></i> CBSE & Concept Board Affiliated</span>
-            <span class="acc-tag"><i class="fa-solid fa-award"></i> ISO 9001:2015 Certified Campus</span>
-          </div>
-          <div class="footer-socials">
-            <a href="#" aria-label="Facebook"><i class="fa-brands fa-facebook-f"></i></a>
-            <a href="#" aria-label="Instagram"><i class="fa-brands fa-instagram"></i></a>
-            <a href="#" aria-label="Twitter / X"><i class="fa-brands fa-x-twitter"></i></a>
-            <a href="#" aria-label="LinkedIn"><i class="fa-brands fa-linkedin-in"></i></a>
-            <a href="#" aria-label="YouTube"><i class="fa-brands fa-youtube"></i></a>
-          </div>
         </div>
 
-        <!-- Column 2: Quick Links & Timings -->
+        <!-- Column 2: Quick Links -->
         <div class="footer-col footer-links">
           <h4 class="footer-heading">Portal Quick Links</h4>
           <ul class="footer-link-list">
-            <li><a href="login.html"><i class="fa-solid fa-angle-right"></i> Parent & Staff Login</a></li>
-            <li><a href="admissions.html#apply"><i class="fa-solid fa-angle-right"></i> Online Application Form</a></li>
-            <li><a href="admissions.html#track"><i class="fa-solid fa-angle-right"></i> Track Application Status</a></li>
-            <li><a href="admissions.html#fees"><i class="fa-solid fa-angle-right"></i> Fee Structure 2026-27</a></li>
-            <li><a href="admissions.html#docs"><i class="fa-solid fa-angle-right"></i> Required Documents Checklist</a></li>
-            <li><a href="index.html#inspiration"><i class="fa-solid fa-angle-right"></i> Words of Inspiration</a></li>
+            <li><a href="login.html"><i class="fa-solid fa-angle-right"></i> Student & Admin Login</a></li>
+            <li><a href="portal.html?view=dashboard"><i class="fa-solid fa-angle-right"></i> Student Dashboard</a></li>
+            <li><a href="admissions.html"><i class="fa-solid fa-angle-right"></i> Admissions 2026-27</a></li>
             <li><a href="index.html"><i class="fa-solid fa-angle-right"></i> Return to Main Website</a></li>
           </ul>
-
-          <div class="office-hours">
-            <h5><i class="fa-regular fa-clock"></i> Administrative Hours</h5>
-            <p>Monday – Friday: <strong>9:00 AM – 4:00 PM</strong></p>
-            <p>Saturday: <strong>9:00 AM – 1:00 PM</strong></p>
-            <p class="text-muted">Sunday: Closed (Admissions online open)</p>
-          </div>
         </div>
 
-        <!-- Column 3: Contact & Address Information -->
+        <!-- Column 3: Contact -->
         <div class="footer-col footer-contact">
-          <h4 class="footer-heading">Admissions Help Desk</h4>
-          <p class="contact-desc">
-            Visit our admissions counselor or get in touch for personalized queries regarding seats, residential boarding, and scholarships.
-          </p>
+          <h4 class="footer-heading">Support & Administration</h4>
           <ul class="contact-items">
             <li>
               <i class="fa-solid fa-location-dot"></i>
               <div>
-                <strong>Campus Address:</strong>
-                <address>
-                  Nalanda Concept School, University Road, Near Ancient Nalanda Heritage Zone, Rajgir, Nalanda District, Bihar – 803116, India
-                </address>
+                <strong>Campus:</strong>
+                <address>University Road, Rajgir, Nalanda, Bihar – 803116</address>
               </div>
             </li>
             <li>
               <i class="fa-solid fa-phone"></i>
               <div>
-                <strong>Admissions Helpline:</strong>
+                <strong>Phone:</strong>
                 <a href="tel:+919431098765">+91 94310 98765</a>
-              </div>
-            </li>
-            <li>
-              <i class="fa-solid fa-envelope"></i>
-              <div>
-                <strong>Admissions Email:</strong>
-                <a href="mailto:admissions@nalandaschool.edu">admissions@nalandaschool.edu</a>
-              </div>
-            </li>
-            <li>
-              <i class="fa-brands fa-whatsapp"></i>
-              <div>
-                <strong>WhatsApp Admissions Desk:</strong>
-                <a href="https://wa.me/919431098765" target="_blank" rel="noopener">+91 94310 98765</a>
               </div>
             </li>
           </ul>
         </div>
 
-        <!-- Column 4: Google Maps Location Viewer -->
+        <!-- Column 4: Location Map -->
         <div class="footer-col footer-map">
           <h4 class="footer-heading">Campus Location</h4>
           <div class="map-wrapper">
             <iframe 
-              title="Nalanda Concept School Location Map"
+              title="Nalanda Concept School Map"
               src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d115456.9189035119!2d85.3524672620757!3d25.02980689408642!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f2f354c46fa2b3%3A0xe54d63f9154f26aa!2sRajgir%2C%20Bihar!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
               width="100%" 
-              height="200" 
+              height="180" 
               style="border:0;" 
               allowfullscreen="" 
-              loading="lazy" 
-              referrerpolicy="no-referrer-when-downgrade">
+              loading="lazy">
             </iframe>
           </div>
-          <a href="https://maps.google.com/?q=Rajgir,Nalanda,Bihar" target="_blank" rel="noopener" class="map-directions-btn">
-            <i class="fa-solid fa-diamond-turn-right"></i> Open in Google Maps
-          </a>
         </div>
 
       </div>
     </div>
 
-    <!-- Bottom Copyright & Legal Bar -->
     <div class="footer-bottom">
       <div class="container footer-bottom-content">
-        <p>&copy; 2026 Nalanda Concept School &bull; SD EDUCATION. All Rights Reserved. Shaping Bright Future.</p>
-        <div class="footer-legal-links">
-          <a href="#">Privacy Policy</a>
-          <span>&bull;</span>
-          <a href="#">Terms of Use</a>
-          <span>&bull;</span>
-          <a href="#">Mandatory Public Disclosure</a>
-          <span>&bull;</span>
-          <a href="#">Safety & Child Protection</a>
-        </div>
+        <p>&copy; 2026 Nalanda Concept School &bull; SD EDUCATION. All Rights Reserved.</p>
       </div>
     </div>
   </footer>
 
-  <!-- Floating Scroll To Top Button -->
-  <button class="scroll-top-btn" id="scrollTopBtn" title="Back to top" aria-label="Back to top">
-    <i class="fa-solid fa-arrow-up"></i>
-  </button>
-
-  <!-- JavaScript Files -->
+  <!-- JavaScript -->
   <script src="js/main.js"></script>
   <script src="js/login.js"></script>
 </body>
