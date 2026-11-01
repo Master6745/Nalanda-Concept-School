@@ -1,0 +1,639 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Student Portal & Dashboard | Nalanda Concept School - SD EDUCATION</title>
+  <meta name="description" content="Official Student Portal & Dashboard for Nalanda Concept School under SD EDUCATION. Access academic results, attendance, fee payments, and profile records.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Playfair+Display:ital,wght@0,600;0,700;0,800;1,700&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Stylesheets -->
+  <link rel="stylesheet" href="css/style.css">
+  <link rel="stylesheet" href="css/login.css">
+  <link rel="stylesheet" href="css/student-dashboard.css">
+</head>
+<body>
+
+  <!-- ==============================================
+       1. LOGIN SECTION (WHEN NOT LOGGED IN)
+  ============================================== -->
+  <section class="login-page-section" id="loginSection">
+    <div class="container">
+      <div class="login-card-wrapper">
+
+        <!-- Left Showcase -->
+        <div class="login-showcase-side">
+          <div>
+            <span class="showcase-top-tag">
+              <i class="fa-solid fa-graduation-cap"></i> Student & Parent Portal
+            </span>
+            <h2 class="showcase-title">Nalanda Concept School Student Portal</h2>
+            <p class="showcase-desc">
+              Sign in to view your real-time academic progress, attendance records, conceptual examination results, and online fee payment history.
+            </p>
+
+            <div class="showcase-perks">
+              <div class="showcase-perk-item">
+                <div class="perk-icon-circle"><i class="fa-solid fa-chart-line"></i></div>
+                <div class="perk-text">
+                  <h4>Live Academic Results</h4>
+                  <p>Comprehensive subject marks, percentages, and teacher remarks.</p>
+                </div>
+              </div>
+              <div class="showcase-perk-item">
+                <div class="perk-icon-circle"><i class="fa-solid fa-calendar-check"></i></div>
+                <div class="perk-text">
+                  <h4>Session Attendance</h4>
+                  <p>Daily tracking with monthly percentage breakdown and status.</p>
+                </div>
+              </div>
+              <div class="showcase-perk-item">
+                <div class="perk-icon-circle"><i class="fa-solid fa-credit-card"></i></div>
+                <div class="perk-text">
+                  <h4>Fee Ledger & Receipts</h4>
+                  <p>Secure online payment gateway and instant downloadable slips.</p>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <div class="showcase-footer-quote">
+            “Shaping Bright Future &bull; SD EDUCATION &bull; Rajgir, Nalanda, Bihar”
+          </div>
+        </div>
+
+        <!-- Right Login Form -->
+        <div class="login-form-side">
+          <div class="panel-header">
+            <h3 class="panel-title">Sign In to Student Portal</h3>
+            <p class="panel-subtitle">Enter your Admission Number or Student Username</p>
+          </div>
+
+          <!-- 1-Click Demo Login Helper -->
+          <div class="demo-fill-card" style="background:#ecfdf5; border:1.5px dashed #059669;">
+            <div>
+              <strong style="display:block; color:#065f46;"><i class="fa-solid fa-bolt text-warning"></i> Instant Demo Access</strong>
+              <span>Preview the Student Dashboard with 1 click</span>
+            </div>
+            <button type="button" class="demo-fill-btn" id="btnDemoLogin">
+              Open Dashboard <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </div>
+
+          <form id="studentLoginForm">
+            <div class="form-group-icon">
+              <i class="fa-solid fa-user input-icon"></i>
+              <input type="text" id="loginUsername" class="form-control-icon" placeholder="Admission Number (e.g. NCS-2026-4891) or username" value="NCS-2026-4891" required>
+            </div>
+
+            <div class="form-group-icon">
+              <i class="fa-solid fa-lock input-icon"></i>
+              <input type="password" id="loginPassword" class="form-control-icon" placeholder="Password" value="student123" required>
+            </div>
+
+            <div class="auth-options-row">
+              <label class="remember-label">
+                <input type="checkbox" checked>
+                <span>Remember on this device</span>
+              </label>
+              <a href="admissions.html#track" class="forgot-link">Forgot Admission No.?</a>
+            </div>
+
+            <button type="submit" class="btn btn-primary btn-auth-submit">
+              Sign In to Dashboard <i class="fa-solid fa-arrow-right"></i>
+            </button>
+          </form>
+
+          <div class="auth-bottom-helper">
+            <a href="index.html"><i class="fa-solid fa-arrow-left"></i> Return to Main Website</a>
+            <span> &bull; </span>
+            <a href="admissions.html">New Admissions 2026-27</a>
+          </div>
+        </div>
+
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================
+       2. STUDENT DASHBOARD SECTION (AUTHENTICATED)
+       Layout Architecture:
+       ---------------------------------------------------
+       | SCHOOL LOGO                  Student Name | Photo |
+       ---------------------------------------------------
+       | SIDEBAR          |                              |
+       |                  |       WELCOME, STUDENT       |
+       | Dashboard        |                              |
+       | My Profile       |  --------------------------  |
+       | Results          |  | Attendance | Fee Status |  |
+       | Fee Payments     |  --------------------------  |
+       | Attendance       |                              |
+       | Notices          |       RECENT RESULTS         |
+       | Logout           |                              |
+       |                  |       PAYMENT HISTORY        |
+       ---------------------------------------------------
+  ============================================== -->
+  <div id="dashboardSection" style="display: none;">
+
+    <!-- TOP APP HEADER -->
+    <header class="portal-app-header">
+      <!-- Left: School Logo & Identity -->
+      <div class="portal-header-left">
+        <a href="index.html" title="Go to School Homepage" style="display: flex; align-items: center; gap: 0.85rem; text-decoration: none;">
+          <img src="images/logo.jpg" alt="Nalanda Concept School Logo" class="portal-header-logo">
+          <div class="portal-brand-text">
+            <span class="portal-brand-trust">SD EDUCATION</span>
+            <span class="portal-brand-school">NALANDA CONCEPT SCHOOL</span>
+            <span class="portal-brand-tag">Student Portal &bull; Shaping Bright Future</span>
+          </div>
+        </a>
+      </div>
+
+      <!-- Right: Student Name | Photo | Sign Out -->
+      <div class="portal-header-right">
+        <div class="portal-student-pill">
+          <div class="portal-student-meta">
+            <span class="portal-student-name" id="headerStudentName">Aarav Sharma</span>
+            <span class="portal-student-grade" id="headerStudentGrade">Grade 5-A &bull; Roll #12</span>
+          </div>
+          <div class="portal-student-photo-wrap">
+            <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80" alt="Student Photo" id="headerStudentPhoto">
+          </div>
+        </div>
+
+        <button type="button" class="portal-btn-signout" id="btnSignoutHeader" title="Sign out of student portal">
+          <i class="fa-solid fa-right-from-bracket"></i>
+          <span>Logout</span>
+        </button>
+      </div>
+    </header>
+
+    <!-- SHELL LAYOUT: SIDEBAR + MAIN CONTENT -->
+    <div class="portal-shell">
+
+      <!-- LEFT SIDEBAR -->
+      <aside class="portal-sidebar">
+        <ul class="portal-nav-menu">
+          <li class="portal-nav-item">
+            <a href="#dashboard" class="portal-nav-link active" data-view="dashboard">
+              <i class="fa-solid fa-chart-pie"></i>
+              <span>Dashboard</span>
+            </a>
+          </li>
+          <li class="portal-nav-item">
+            <a href="#profile" class="portal-nav-link" data-view="profile">
+              <i class="fa-solid fa-id-card"></i>
+              <span>My Profile</span>
+            </a>
+          </li>
+          <li class="portal-nav-item">
+            <a href="#results" class="portal-nav-link" data-view="results">
+              <i class="fa-solid fa-graduation-cap"></i>
+              <span>Results</span>
+            </a>
+          </li>
+          <li class="portal-nav-item">
+            <a href="#fees" class="portal-nav-link" data-view="fees">
+              <i class="fa-solid fa-credit-card"></i>
+              <span>Fee Payments</span>
+            </a>
+          </li>
+          <li class="portal-nav-item">
+            <a href="#attendance" class="portal-nav-link" data-view="attendance">
+              <i class="fa-solid fa-calendar-check"></i>
+              <span>Attendance</span>
+            </a>
+          </li>
+          <li class="portal-nav-item">
+            <a href="#notices" class="portal-nav-link" data-view="notices">
+              <i class="fa-solid fa-bullhorn"></i>
+              <span>Notices</span>
+            </a>
+          </li>
+          <li class="portal-nav-item" style="margin-top: 1.5rem;">
+            <a href="#logout" class="portal-nav-link" data-view="logout" style="color: #fca5a5;">
+              <i class="fa-solid fa-arrow-right-from-bracket" style="color: #fca5a5;"></i>
+              <span>Logout</span>
+            </a>
+          </li>
+        </ul>
+
+        <div class="portal-sidebar-footer">
+          <div class="sidebar-help-card">
+            <strong>Campus Support</strong>
+            <span>Admin Office: Mon–Fri (9–4)</span>
+            <span style="display:block; margin-top:2px;">Phone: +91 94310 98765</span>
+          </div>
+        </div>
+      </aside>
+
+      <!-- MAIN CONTENT AREA -->
+      <main class="portal-main-content">
+
+        <!-- ==============================================
+             VIEW 1: DASHBOARD (MAIN OVERVIEW)
+        ============================================== -->
+        <div class="portal-view-section active" id="view-dashboard">
+
+          <!-- 1. WELCOME, STUDENT Header -->
+          <div class="portal-welcome-banner">
+            <div class="welcome-content">
+              <h1 id="welcomeStudentTitle">WELCOME, AARAV SHARMA</h1>
+              <p id="welcomeStudentSub">
+                <span><i class="fa-solid fa-graduation-cap"></i> Grade 5 - Section A (Aryabhata Wing)</span>
+                <span>&bull;</span>
+                <span><i class="fa-solid fa-id-card"></i> Adm No: <strong>NCS-2026-4891</strong></span>
+                <span>&bull;</span>
+                <span class="badge-res-hostel"><i class="fa-solid fa-hotel"></i> Fully Residential Campus</span>
+              </p>
+            </div>
+            <div>
+              <button type="button" class="btn btn-light btn-sm" onclick="window.print()">
+                <i class="fa-solid fa-print"></i> Print Summary
+              </button>
+            </div>
+          </div>
+
+          <!-- 2. ATTENDANCE | FEE STATUS Row -->
+          <div class="metrics-row">
+
+            <!-- Card A: Attendance -->
+            <div class="metric-card">
+              <div>
+                <div class="metric-card-header">
+                  <h3 class="metric-title">
+                    <i class="fa-solid fa-calendar-check" style="color: #059669;"></i> Attendance Overview
+                  </h3>
+                  <div class="metric-icon-wrap attendance">
+                    <i class="fa-solid fa-user-check"></i>
+                  </div>
+                </div>
+
+                <div class="metric-main-stat">
+                  <span class="metric-number-big" id="metricAttendancePercent">95.0%</span>
+                  <span class="metric-unit">Overall</span>
+                </div>
+
+                <div class="metric-progress-track">
+                  <div class="metric-progress-fill" id="metricAttendanceFill" style="width: 95%;"></div>
+                </div>
+              </div>
+
+              <div class="metric-details-row">
+                <span id="metricAttendanceRatio"><strong>114</strong> / 120 Days Present</span>
+                <span class="badge-status-pill success" id="metricAttendanceStatus">Regular &bull; Good Standing</span>
+              </div>
+            </div>
+
+            <!-- Card B: Fee Status -->
+            <div class="metric-card">
+              <div>
+                <div class="metric-card-header">
+                  <h3 class="metric-title">
+                    <i class="fa-solid fa-receipt" style="color: #d97706;"></i> Fee Status (2026–27)
+                  </h3>
+                  <div class="metric-icon-wrap fee">
+                    <i class="fa-solid fa-indian-rupee-sign"></i>
+                  </div>
+                </div>
+
+                <div class="metric-main-stat">
+                  <span class="metric-number-big" style="color: #b45309;" id="metricFeePending">₹ 9,000</span>
+                  <span class="metric-unit" style="color: #b45309; font-weight: 700;">Pending Due</span>
+                </div>
+
+                <div style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 0.85rem;" id="metricFeeRatio">
+                  Paid: <strong>₹ 27,000</strong> &bull; Total Annual: ₹ 36,000
+                </div>
+              </div>
+
+              <div class="metric-details-row">
+                <span id="metricFeeDueDate"><i class="fa-regular fa-clock"></i> Due: 15 Nov 2026</span>
+                <button type="button" class="btn btn-accent btn-sm" onclick="alert('Opening secure fee payment gateway for ₹ 9,000...');">
+                  Pay Now <i class="fa-solid fa-arrow-right"></i>
+                </button>
+              </div>
+            </div>
+
+          </div>
+
+          <!-- 3. RECENT RESULTS Section -->
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title">
+                <i class="fa-solid fa-award"></i> Recent Results (Term 1 Conceptual Assessment)
+              </h2>
+              <div class="score-badge-highlight" id="resultsHeaderScore">
+                <i class="fa-solid fa-chart-simple"></i> Total: <strong>560 / 600</strong> (93.33%) &bull; Grade A1
+              </div>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 0; box-shadow: none; border-radius: var(--radius-sm);">
+              <table class="portal-data-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Max Marks</th>
+                    <th>Obtained</th>
+                    <th>Percentage</th>
+                    <th>Grade</th>
+                  </tr>
+                </thead>
+                <tbody id="recentResultsTableBody">
+                  <!-- Populated dynamically by student-portal.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <!-- 4. PAYMENT HISTORY Section -->
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title">
+                <i class="fa-solid fa-clock-rotate-left"></i> Payment History
+              </h2>
+              <span style="font-size: 0.82rem; color: var(--text-muted);">Showing all verified transactions</span>
+            </div>
+
+            <div class="table-responsive" style="margin-top: 0; box-shadow: none; border-radius: var(--radius-sm);">
+              <table class="portal-data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Date</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Payment Mode</th>
+                    <th>Status</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody id="paymentHistoryTableBody">
+                  <!-- Populated dynamically by student-portal.js -->
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- ==============================================
+             VIEW 2: MY PROFILE
+        ============================================== -->
+        <div class="portal-view-section" id="view-profile">
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title"><i class="fa-solid fa-id-card"></i> Student Official Profile</h2>
+              <span class="badge-status-pill success">Verified Enrollment</span>
+            </div>
+
+            <div class="profile-card-grid">
+              <!-- Left Column: Avatar -->
+              <div class="profile-avatar-column">
+                <div class="profile-large-photo">
+                  <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80" alt="Student Profile Photo" id="profPhoto">
+                </div>
+                <h3 class="profile-name-title" id="profName">Aarav Sharma</h3>
+                <span style="font-size: 0.82rem; font-weight: 700; color: var(--primary);">Admission No: <span id="profAdm">NCS-2026-4891</span></span>
+                <span class="badge-res-hostel" style="margin-top: 0.5rem;"><i class="fa-solid fa-bed"></i> Residential Student</span>
+              </div>
+
+              <!-- Right Column: Fields Grid -->
+              <div class="profile-fields-grid">
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Current Grade & Section</span>
+                  <span class="profile-field-value" id="profClass">Grade 5 (Aryabhata Section)</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Class Roll Number</span>
+                  <span class="profile-field-value" id="profRoll">12</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Date of Birth</span>
+                  <span class="profile-field-value" id="profDob">14 Aug 2015</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Blood Group</span>
+                  <span class="profile-field-value">O+ Positive</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Father's Name</span>
+                  <span class="profile-field-value" id="profFather">Sri Ramesh Sharma</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Mother's Name</span>
+                  <span class="profile-field-value" id="profMother">Smt. Sunita Sharma</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Primary Contact Phone</span>
+                  <span class="profile-field-value" id="profPhone">+91 94310 98765</span>
+                </div>
+                <div class="profile-field-item">
+                  <span class="profile-field-label">Parent Email</span>
+                  <span class="profile-field-value" id="profEmail">ramesh.sharma@example.com</span>
+                </div>
+                <div class="profile-field-item" style="grid-column: 1 / -1;">
+                  <span class="profile-field-label">Permanent & Hostel Address</span>
+                  <span class="profile-field-value" id="profAddress">Room 204, Nalanda Residential Wing (Silao House), Rajgir Campus, Bihar - 803116</span>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             VIEW 3: DETAILED RESULTS
+        ============================================== -->
+        <div class="portal-view-section" id="view-results">
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title"><i class="fa-solid fa-graduation-cap"></i> Academic Performance & Grade Card</h2>
+              <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">
+                <i class="fa-solid fa-file-pdf"></i> Download Official Marksheet
+              </button>
+            </div>
+            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
+              Examinations at Nalanda Concept School evaluate foundational critical thinking, mathematical proof clarity, scientific curiosity, and linguistic fluency.
+            </p>
+
+            <div class="table-responsive" style="box-shadow: none;">
+              <table class="portal-data-table">
+                <thead>
+                  <tr>
+                    <th>Subject</th>
+                    <th>Max Marks</th>
+                    <th>Obtained Marks</th>
+                    <th>Percentage</th>
+                    <th>Grade Awarded</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Mathematics & Vedic Logic</strong></td>
+                    <td>100</td>
+                    <td><strong style="color:var(--primary);">96</strong></td>
+                    <td>96.0%</td>
+                    <td><span class="badge-grade a1">A1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Science & Experiential STEM</strong></td>
+                    <td>100</td>
+                    <td><strong style="color:var(--primary);">94</strong></td>
+                    <td>94.0%</td>
+                    <td><span class="badge-grade a1">A1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>English Language & Literature</strong></td>
+                    <td>100</td>
+                    <td><strong style="color:var(--primary);">89</strong></td>
+                    <td>89.0%</td>
+                    <td><span class="badge-grade a2">A2</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Social Sciences & Bihar Heritage</strong></td>
+                    <td>100</td>
+                    <td><strong style="color:var(--primary);">91</strong></td>
+                    <td>91.0%</td>
+                    <td><span class="badge-grade a1">A1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Hindi / Classical Sanskrit</strong></td>
+                    <td>100</td>
+                    <td><strong style="color:var(--primary);">92</strong></td>
+                    <td>92.0%</td>
+                    <td><span class="badge-grade a1">A1</span></td>
+                  </tr>
+                  <tr>
+                    <td><strong>Computer & Robotics Coding</strong></td>
+                    <td>100</td>
+                    <td><strong style="color:var(--primary);">98</strong></td>
+                    <td>98.0%</td>
+                    <td><span class="badge-grade a1">A1</span></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             VIEW 4: FEE PAYMENTS
+        ============================================== -->
+        <div class="portal-view-section" id="view-fees">
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title"><i class="fa-solid fa-credit-card"></i> Fee Ledger & Online Payments</h2>
+              <button type="button" class="btn btn-primary btn-sm" onclick="alert('Proceeding to HDFC / UPI payment gateway for ₹ 9,000 pending fee...');">
+                <i class="fa-solid fa-lock"></i> Pay ₹ 9,000 Online
+              </button>
+            </div>
+
+            <div class="metrics-row" style="margin-bottom: 1.5rem;">
+              <div style="background:#faf8f5; padding:1.25rem; border:1px solid var(--border-color); border-radius:var(--radius-md);">
+                <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Total Annual Composite Fee</span>
+                <div style="font-size:1.6rem; font-weight:800; color:var(--primary-dark); margin-top:2px;">₹ 36,000</div>
+              </div>
+              <div style="background:#faf8f5; padding:1.25rem; border:1px solid var(--border-color); border-radius:var(--radius-md);">
+                <span style="font-size:0.75rem; font-weight:700; color:var(--text-muted); text-transform:uppercase;">Total Paid to Date</span>
+                <div style="font-size:1.6rem; font-weight:800; color:#059669; margin-top:2px;">₹ 27,000</div>
+              </div>
+            </div>
+
+            <h4 style="font-size: 1.05rem; font-weight: 800; color: var(--primary-dark); margin-bottom: 0.85rem;">Completed Transactions</h4>
+            <div class="table-responsive" style="box-shadow: none;">
+              <table class="portal-data-table">
+                <thead>
+                  <tr>
+                    <th>Transaction ID</th>
+                    <th>Payment Date</th>
+                    <th>Description</th>
+                    <th>Amount</th>
+                    <th>Mode</th>
+                    <th>Receipt</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>TXN-2026-89104</code></td>
+                    <td>10 Jul 2026</td>
+                    <td>Term 1 Composite Tuition & Hostel Boarding</td>
+                    <td><strong>₹ 15,000</strong></td>
+                    <td>UPI / NetBanking</td>
+                    <td><button class="btn-print-receipt" onclick="window.print()"><i class="fa-solid fa-print"></i> Receipt</button></td>
+                  </tr>
+                  <tr>
+                    <td><code>TXN-2026-64219</code></td>
+                    <td>05 Sep 2026</td>
+                    <td>Term 2 Tuition, STEM Labs & Activities</td>
+                    <td><strong>₹ 12,000</strong></td>
+                    <td>HDFC Gateway</td>
+                    <td><button class="btn-print-receipt" onclick="window.print()"><i class="fa-solid fa-print"></i> Receipt</button></td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             VIEW 5: ATTENDANCE
+        ============================================== -->
+        <div class="portal-view-section" id="view-attendance">
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title"><i class="fa-solid fa-calendar-check"></i> Attendance Record & Calendar</h2>
+              <span class="badge-status-pill success">95.0% Overall Attendance</span>
+            </div>
+
+            <div class="metrics-row" style="margin-bottom: 1.5rem;">
+              <div style="background:#ecfdf5; padding:1.25rem; border:1px solid #a7f3d0; border-radius:var(--radius-md);">
+                <span style="font-size:0.75rem; font-weight:700; color:#047857; text-transform:uppercase;">Days Present</span>
+                <div style="font-size:1.8rem; font-weight:800; color:#065f46;">114 Days</div>
+              </div>
+              <div style="background:#fee2e2; padding:1.25rem; border:1px solid #fca5a5; border-radius:var(--radius-md);">
+                <span style="font-size:0.75rem; font-weight:700; color:#b91c1c; text-transform:uppercase;">Days Absent / Leave</span>
+                <div style="font-size:1.8rem; font-weight:800; color:#991b1b;">6 Days</div>
+              </div>
+            </div>
+
+            <p style="font-size: 0.88rem; color: var(--text-muted); line-height: 1.5;">
+              As a fully residential school, attendance is taken twice daily (morning academic assembly and evening hostel study roll call) through RFID campus biometric tracking.
+            </p>
+          </div>
+        </div>
+
+        <!-- ==============================================
+             VIEW 6: NOTICES
+        ============================================== -->
+        <div class="portal-view-section" id="view-notices">
+          <div class="dashboard-card-section">
+            <div class="card-section-header">
+              <h2 class="card-section-title"><i class="fa-solid fa-bullhorn"></i> Official Notices & Circulars</h2>
+              <span style="font-size: 0.8rem; color: var(--text-muted);">Session 2026–27</span>
+            </div>
+            <div id="noticesContainer">
+              <!-- Populated dynamically by student-portal.js -->
+            </div>
+          </div>
+        </div>
+
+      </main>
+
+    </div>
+
+  </div>
+
+  <!-- JavaScript -->
+  <script src="js/student-portal.js"></script>
+</body>
+</html>

@@ -1,0 +1,342 @@
+/**
+ * NALANDA CONCEPT SCHOOL - STUDENT PORTAL & DASHBOARD JAVASCRIPT
+ * Architecture: users, students, results, fees, payments, attendance
+ */
+
+// --- Global Portal Database (Matches Exact Schema) ---
+const schoolPortalData = {
+  users: [
+    {
+      _id: "usr_001",
+      username: "aarav.sharma",
+      password_hash: "student123",
+      role: "student"
+    },
+    {
+      _id: "usr_admin",
+      username: "admin@nalandaschool.edu",
+      password_hash: "admin123",
+      role: "admin"
+    }
+  ],
+  students: [
+    {
+      user_id: "usr_001",
+      admission_number: "NCS-2026-4891",
+      name: "Aarav Sharma",
+      profile_photo: "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80",
+      class: "Grade 5",
+      section: "Section A (Aryabhata Wing)",
+      roll_number: 12,
+      dob: "14 Aug 2015",
+      parent_details: {
+        father_name: "Sri Ramesh Sharma",
+        father_occupation: "Senior Officer",
+        mother_name: "Smt. Sunita Sharma",
+        mother_occupation: "Academician",
+        contact_phone: "+91 94310 98765",
+        email: "ramesh.sharma@example.com"
+      },
+      address: "Room 204, Nalanda Residential Wing (Silao House), Rajgir Campus, Bihar – 803116"
+    }
+  ],
+  results: [
+    {
+      student_id: "NCS-2026-4891",
+      examination: "Term 1 Conceptual Assessment 2026",
+      subjects: [
+        { name: "Mathematics & Vedic Logic", max_marks: 100, obtained_marks: 96, grade: "A1" },
+        { name: "Science & Experiential STEM", max_marks: 100, obtained_marks: 94, grade: "A1" },
+        { name: "English Language & Literature", max_marks: 100, obtained_marks: 89, grade: "A2" },
+        { name: "Social Sciences & Bihar Heritage", max_marks: 100, obtained_marks: 91, grade: "A1" },
+        { name: "Hindi / Classical Sanskrit", max_marks: 100, obtained_marks: 92, grade: "A1" },
+        { name: "Computer & Robotics Coding", max_marks: 100, obtained_marks: 98, grade: "A1" }
+      ],
+      total_marks: 600,
+      obtained_marks: 560,
+      percentage: 93.33,
+      overall_grade: "A1 (Distinction)"
+    }
+  ],
+  fees: [
+    {
+      student_id: "NCS-2026-4891",
+      total_fee: 36000,
+      paid_amount: 27000,
+      pending_amount: 9000,
+      due_date: "15 Nov 2026",
+      status: "Partially Paid"
+    }
+  ],
+  payments: [
+    {
+      student_id: "NCS-2026-4891",
+      transaction_id: "TXN-2026-89104",
+      amount: 15000,
+      payment_date: "10 Jul 2026",
+      status: "Success",
+      method: "Online UPI",
+      term: "Term 1 Composite Tuition & Hostel Boarding"
+    },
+    {
+      student_id: "NCS-2026-4891",
+      transaction_id: "TXN-2026-64219",
+      amount: 12000,
+      payment_date: "05 Sep 2026",
+      status: "Success",
+      method: "HDFC Payment Gateway",
+      term: "Term 2 Tuition, STEM Labs & Activities"
+    }
+  ],
+  attendance: [
+    {
+      student_id: "NCS-2026-4891",
+      date: "Academic Session 2026–27",
+      total_working_days: 120,
+      days_present: 114,
+      days_absent: 4,
+      leave_days: 2,
+      percentage: 95.0,
+      status: "Regular & Good Standing"
+    }
+  ],
+  notices: [
+    {
+      id: "NTC-01",
+      date: "28 Oct 2026",
+      title: "Inter-School Science & Robotics Exhibition 2026",
+      category: "Academic & STEM",
+      description: "Students of Grades 4 to 10 are invited to register prototypes at the Ramanujan STEM Lab."
+    },
+    {
+      id: "NTC-02",
+      date: "24 Oct 2026",
+      title: "Residential Hostel Parent Visiting Weekend",
+      category: "Hostel & Boarding",
+      description: "Parents may visit campus between 10:00 AM and 4:00 PM on Sunday. Advance gate pass issued in portal."
+    },
+    {
+      id: "NTC-03",
+      date: "18 Oct 2026",
+      title: "Term 2 Formative Assessment Schedule Announced",
+      category: "Examinations",
+      description: "Conceptual formative tests commence from 20th November. Download subject syllabus from Results tab."
+    }
+  ]
+};
+
+document.addEventListener('DOMContentLoaded', () => {
+
+  const loginSection = document.getElementById('loginSection');
+  const dashboardSection = document.getElementById('dashboardSection');
+  const studentLoginForm = document.getElementById('studentLoginForm');
+  const btnDemoLogin = document.getElementById('btnDemoLogin');
+  const btnSignoutHeader = document.getElementById('btnSignoutHeader');
+
+  // Active student pointer
+  let currentStudent = schoolPortalData.students[0];
+  let currentResults = schoolPortalData.results[0];
+  let currentFees = schoolPortalData.fees[0];
+  let currentPayments = schoolPortalData.payments;
+  let currentAttendance = schoolPortalData.attendance[0];
+
+  // --- Render Dashboard UI with Data ---
+  function renderStudentDashboard() {
+    // Top Bar Right
+    const headerName = document.getElementById('headerStudentName');
+    const headerGrade = document.getElementById('headerStudentGrade');
+    const headerPhoto = document.getElementById('headerStudentPhoto');
+
+    if (headerName) headerName.textContent = currentStudent.name;
+    if (headerGrade) headerGrade.textContent = `${currentStudent.class} &bull; Roll #${currentStudent.roll_number}`;
+    if (headerPhoto) headerPhoto.src = currentStudent.profile_photo;
+
+    // 1. WELCOME, STUDENT Header
+    const welcomeTitle = document.getElementById('welcomeStudentTitle');
+    const welcomeSub = document.getElementById('welcomeStudentSub');
+    if (welcomeTitle) welcomeTitle.textContent = `WELCOME, ${currentStudent.name.toUpperCase()}`;
+    if (welcomeSub) {
+      welcomeSub.innerHTML = `
+        <span><i class="fa-solid fa-graduation-cap"></i> ${currentStudent.class} - ${currentStudent.section}</span>
+        <span>&bull;</span>
+        <span><i class="fa-solid fa-id-card"></i> Adm No: <strong>${currentStudent.admission_number}</strong></span>
+        <span>&bull;</span>
+        <span class="badge-res-hostel"><i class="fa-solid fa-hotel"></i> Fully Residential Campus</span>
+      `;
+    }
+
+    // 2. ATTENDANCE & FEE STATUS Row
+    const attendancePercent = document.getElementById('metricAttendancePercent');
+    const attendanceFill = document.getElementById('metricAttendanceFill');
+    const attendanceRatio = document.getElementById('metricAttendanceRatio');
+    const attendanceStatus = document.getElementById('metricAttendanceStatus');
+
+    if (attendancePercent) attendancePercent.textContent = `${currentAttendance.percentage}%`;
+    if (attendanceFill) attendanceFill.style.width = `${currentAttendance.percentage}%`;
+    if (attendanceRatio) attendanceRatio.textContent = `${currentAttendance.days_present} / ${currentAttendance.total_working_days} Days Present`;
+    if (attendanceStatus) attendanceStatus.textContent = currentAttendance.status;
+
+    const feePending = document.getElementById('metricFeePending');
+    const feeRatio = document.getElementById('metricFeeRatio');
+    const feeDueDate = document.getElementById('metricFeeDueDate');
+
+    if (feePending) feePending.textContent = `₹ ${currentFees.pending_amount.toLocaleString('en-IN')}`;
+    if (feeRatio) feeRatio.textContent = `Paid: ₹ ${currentFees.paid_amount.toLocaleString('en-IN')} / Total: ₹ ${currentFees.total_fee.toLocaleString('en-IN')}`;
+    if (feeDueDate) feeDueDate.textContent = `Due Date: ${currentFees.due_date}`;
+
+    // 3. RECENT RESULTS Section
+    const resultsHeaderScore = document.getElementById('resultsHeaderScore');
+    if (resultsHeaderScore) {
+      resultsHeaderScore.innerHTML = `
+        <i class="fa-solid fa-award"></i> Total: <strong>${currentResults.obtained_marks} / ${currentResults.total_marks}</strong> (${currentResults.percentage}%) &bull; ${currentResults.overall_grade}
+      `;
+    }
+
+    const resultsTableBody = document.getElementById('recentResultsTableBody');
+    if (resultsTableBody) {
+      resultsTableBody.innerHTML = currentResults.subjects.map((sub, idx) => `
+        <tr>
+          <td><strong>0${idx + 1}.</strong> ${sub.name}</td>
+          <td>${sub.total_marks}</td>
+          <td><strong style="color: var(--primary);">${sub.obtained_marks}</strong></td>
+          <td>${((sub.obtained_marks / sub.total_marks) * 100).toFixed(1)}%</td>
+          <td><span class="badge-grade ${sub.grade.toLowerCase()}">${sub.grade}</span></td>
+        </tr>
+      `).join('');
+    }
+
+    // 4. PAYMENT HISTORY Section
+    const paymentsTableBody = document.getElementById('paymentHistoryTableBody');
+    if (paymentsTableBody) {
+      paymentsTableBody.innerHTML = currentPayments.map(p => `
+        <tr>
+          <td><code style="font-weight: 700; color: var(--primary);">${p.transaction_id}</code></td>
+          <td>${p.payment_date}</td>
+          <td>${p.term}</td>
+          <td><strong>₹ ${p.amount.toLocaleString('en-IN')}</strong></td>
+          <td>${p.method}</td>
+          <td><span class="badge-txn-success"><i class="fa-solid fa-circle-check"></i> ${p.status}</span></td>
+          <td>
+            <button type="button" class="btn-print-receipt" onclick="alert('Printing official fee receipt for ${p.transaction_id}...');">
+              <i class="fa-solid fa-print"></i> Receipt
+            </button>
+          </td>
+        </tr>
+      `).join('');
+    }
+
+    // 5. Populate Profile Tab
+    const profName = document.getElementById('profName');
+    const profAdm = document.getElementById('profAdm');
+    const profClass = document.getElementById('profClass');
+    const profRoll = document.getElementById('profRoll');
+    const profDob = document.getElementById('profDob');
+    const profFather = document.getElementById('profFather');
+    const profMother = document.getElementById('profMother');
+    const profPhone = document.getElementById('profPhone');
+    const profEmail = document.getElementById('profEmail');
+    const profAddress = document.getElementById('profAddress');
+    const profPhoto = document.getElementById('profPhoto');
+
+    if (profName) profName.textContent = currentStudent.name;
+    if (profAdm) profAdm.textContent = currentStudent.admission_number;
+    if (profClass) profClass.textContent = currentStudent.class;
+    if (profRoll) profRoll.textContent = currentStudent.roll_number;
+    if (profDob) profDob.textContent = currentStudent.dob;
+    if (profFather) profFather.textContent = currentStudent.parent_details.father_name;
+    if (profMother) profMother.textContent = currentStudent.parent_details.mother_name;
+    if (profPhone) profPhone.textContent = currentStudent.parent_details.contact_phone;
+    if (profEmail) profEmail.textContent = currentStudent.parent_details.email;
+    if (profAddress) profAddress.textContent = currentStudent.address;
+    if (profPhoto) profPhoto.src = currentStudent.profile_photo;
+
+    // 6. Populate Notices Tab
+    const noticesList = document.getElementById('noticesContainer');
+    if (noticesList) {
+      noticesList.innerHTML = schoolPortalData.notices.map(n => `
+        <div style="background:#fff; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:1.25rem; margin-bottom:1rem; box-shadow:var(--shadow-sm);">
+          <div style="display:flex; justify-content:space-between; align-items:center; margin-bottom:0.4rem;">
+            <span style="font-size:0.75rem; font-weight:800; background:#ecfdf5; color:var(--primary); padding:0.2rem 0.6rem; border-radius:var(--radius-sm); border:1px solid #a7f3d0;">
+              ${n.category}
+            </span>
+            <span style="font-size:0.8rem; color:var(--text-muted);"><i class="fa-regular fa-clock"></i> ${n.date}</span>
+          </div>
+          <h4 style="font-size:1.05rem; font-weight:800; color:var(--primary-dark); margin-bottom:0.35rem;">${n.title}</h4>
+          <p style="font-size:0.88rem; color:var(--text-muted); line-height:1.5;">${n.description}</p>
+        </div>
+      `).join('');
+    }
+  }
+
+  // --- Auth Handlers ---
+  function showDashboard() {
+    renderStudentDashboard();
+    if (loginSection) loginSection.style.display = 'none';
+    if (dashboardSection) {
+      dashboardSection.style.display = 'block';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  function showLogin() {
+    if (dashboardSection) dashboardSection.style.display = 'none';
+    if (loginSection) {
+      loginSection.style.display = 'flex';
+      window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+  }
+
+  if (studentLoginForm) {
+    studentLoginForm.addEventListener('submit', (e) => {
+      e.preventDefault();
+      showDashboard();
+    });
+  }
+
+  if (btnDemoLogin) {
+    btnDemoLogin.addEventListener('click', () => {
+      showDashboard();
+    });
+  }
+
+  if (btnSignoutHeader) {
+    btnSignoutHeader.addEventListener('click', () => {
+      showLogin();
+    });
+  }
+
+  // --- Sidebar Navigation Tab Switcher ---
+  const sidebarLinks = document.querySelectorAll('.portal-nav-link[data-view]');
+  const viewSections = document.querySelectorAll('.portal-view-section');
+
+  sidebarLinks.forEach(link => {
+    link.addEventListener('click', (e) => {
+      e.preventDefault();
+      const targetView = link.getAttribute('data-view');
+
+      // Logout handler
+      if (targetView === 'logout') {
+        showLogin();
+        return;
+      }
+
+      // Update active nav link
+      sidebarLinks.forEach(l => l.classList.remove('active'));
+      link.classList.add('active');
+
+      // Update active view section
+      viewSections.forEach(section => {
+        section.classList.remove('active');
+        if (section.id === `view-${targetView}`) {
+          section.classList.add('active');
+        }
+      });
+    });
+  });
+
+  // Check URL parameters (e.g. ?view=dashboard to directly open dashboard)
+  const urlParams = new URLSearchParams(window.location.search);
+  if (urlParams.get('view') === 'dashboard') {
+    showDashboard();
+  }
+});

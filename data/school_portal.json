@@ -1,0 +1,105 @@
+{
+  "users": [
+    {
+      "_id": "usr_001",
+      "username": "aarav.sharma",
+      "password_hash": "e10adc3949ba59abbe56e057f20f883e",
+      "role": "student"
+    },
+    {
+      "_id": "usr_002",
+      "username": "priya.kumari",
+      "password_hash": "e10adc3949ba59abbe56e057f20f883e",
+      "role": "student"
+    },
+    {
+      "_id": "usr_admin",
+      "username": "admin@nalandaschool.edu",
+      "password_hash": "c33367701511b4f6020ec61ded352059",
+      "role": "admin"
+    }
+  ],
+  "students": [
+    {
+      "user_id": "usr_001",
+      "admission_number": "NCS-2026-4891",
+      "name": "Aarav Sharma",
+      "profile_photo": "https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80",
+      "class": "Grade 5",
+      "section": "A (Aryabhata)",
+      "roll_number": 12,
+      "dob": "2015-08-14",
+      "parent_details": {
+        "father_name": "Sri Ramesh Sharma",
+        "father_occupation": "Senior Technical Officer",
+        "mother_name": "Smt. Sunita Sharma",
+        "mother_occupation": "Academician",
+        "contact_phone": "+91 94310 98765",
+        "emergency_contact": "+91 94310 98766",
+        "email": "ramesh.sharma@example.com"
+      },
+      "address": "Room 204, Nalanda Residential Hostel (Silao House), Rajgir Campus, Nalanda, Bihar - 803116"
+    }
+  ],
+  "results": [
+    {
+      "student_id": "NCS-2026-4891",
+      "examination": "Term 1 Conceptual Assessment 2026",
+      "subjects": [
+        { "name": "Mathematics & Vedic Logic", "total_marks": 100, "obtained_marks": 96, "grade": "A1" },
+        { "name": "Science & Experiential STEM", "total_marks": 100, "obtained_marks": 94, "grade": "A1" },
+        { "name": "English Language & Literature", "total_marks": 100, "obtained_marks": 89, "grade": "A2" },
+        { "name": "Social Sciences & Bihar Heritage", "total_marks": 100, "obtained_marks": 91, "grade": "A1" },
+        { "name": "Hindi / Classical Sanskrit", "total_marks": 100, "obtained_marks": 92, "grade": "A1" },
+        { "name": "Computer & Robotics Coding", "total_marks": 100, "obtained_marks": 98, "grade": "A1" }
+      ],
+      "total_marks": 600,
+      "obtained_marks": 560,
+      "percentage": 93.33,
+      "overall_grade": "A1 (Distinction)"
+    }
+  ],
+  "fees": [
+    {
+      "student_id": "NCS-2026-4891",
+      "total_fee": 36000,
+      "paid_amount": 27000,
+      "pending_amount": 9000,
+      "currency": "INR",
+      "due_date": "15 Nov 2026",
+      "status": "Partially Paid"
+    }
+  ],
+  "payments": [
+    {
+      "student_id": "NCS-2026-4891",
+      "transaction_id": "TXN-2026-89104",
+      "amount": 15000,
+      "payment_date": "10 Jul 2026",
+      "status": "Success",
+      "payment_method": "Online NetBanking / UPI",
+      "term_description": "Term 1 Composite Tuition & Hostel Boarding Fee"
+    },
+    {
+      "student_id": "NCS-2026-4891",
+      "transaction_id": "TXN-2026-64219",
+      "amount": 12000,
+      "payment_date": "05 Sep 2026",
+      "status": "Success",
+      "payment_method": "HDFC Payment Gateway",
+      "term_description": "Term 2 Tuition, STEM Labs & Co-curricular Fee"
+    }
+  ],
+  "attendance": [
+    {
+      "student_id": "NCS-2026-4891",
+      "date": "Session 2026–27 (Current Term)",
+      "total_working_days": 120,
+      "days_present": 114,
+      "days_absent": 4,
+      "leave_days": 2,
+      "percentage": 95.0,
+      "status": "Regular & Good Standing"
+    }
+  ]
+}
