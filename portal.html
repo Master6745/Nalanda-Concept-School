@@ -31,12 +31,14 @@
     <div class="login-center-wrapper">
       <div class="login-box-card">
 
-        <!-- School Brand Header -->
+        <!-- School Brand Header (Logo and Name in the same line) -->
         <div class="login-brand-header">
           <img src="images/logo.jpg" alt="Nalanda Concept School Logo" class="login-brand-logo">
-          <div class="login-brand-trust">SD EDUCATION</div>
-          <h1 class="login-brand-name">NALANDA CONCEPT SCHOOL</h1>
-          <div class="login-brand-tagline">shaping bright future &bull; Student Portal</div>
+          <div class="login-brand-text">
+            <span class="login-brand-trust">SD EDUCATION</span>
+            <h1 class="login-brand-name">NALANDA CONCEPT SCHOOL</h1>
+            <span class="login-brand-tagline">shaping bright future</span>
+          </div>
         </div>
 
         <!-- 1. TWO CATEGORIES: STUDENT & ADMIN -->
@@ -54,7 +56,7 @@
         <!-- Main Login Form -->
         <form id="studentLoginForm">
 
-          <!-- 2. FILL BOX 1: USERNAME (WITH SHOW / HIDE BUTTON) -->
+          <!-- 2. FILL BOX 1: USERNAME (NO HIDE BUTTON) -->
           <div class="login-form-group">
             <label class="login-field-label" for="loginUsername">
               <span id="usernameLabel">Student Username or Admission No.</span>
@@ -66,24 +68,13 @@
                 id="loginUsername" 
                 class="login-text-input" 
                 placeholder="e.g. NCS-2026-4891 or aarav.sharma" 
-                value="NCS-2026-4891" 
                 required
                 autocomplete="username"
               >
-              <!-- BUTTON TO HIDE / SHOW THE USERNAME DURING ENTERING -->
-              <button 
-                type="button" 
-                class="btn-toggle-field" 
-                id="btnToggleUsername" 
-                title="Click to hide or show username"
-              >
-                <i class="fa-solid fa-eye-slash"></i>
-                <span>Hide</span>
-              </button>
             </div>
           </div>
 
-          <!-- 3. FILL BOX 2: PASSWORD (WITH SHOW / HIDE BUTTON) -->
+          <!-- 3. FILL BOX 2: PASSWORD (BARE EYE ICON, NO RECTANGULAR BOX) -->
           <div class="login-form-group">
             <label class="login-field-label" for="loginPassword">
               <span>Password</span>
@@ -93,21 +84,19 @@
               <input 
                 type="password" 
                 id="loginPassword" 
-                class="login-text-input" 
+                class="login-text-input has-eye" 
                 placeholder="Enter your secret password" 
-                value="student123" 
                 required
                 autocomplete="current-password"
               >
-              <!-- BUTTON TO HIDE / SHOW PASSWORD -->
               <button 
                 type="button" 
-                class="btn-toggle-field" 
+                class="btn-password-eye" 
                 id="btnTogglePassword" 
-                title="Click to show or hide password"
+                title="Show or hide password" 
+                aria-label="Toggle password visibility"
               >
-                <i class="fa-solid fa-eye"></i>
-                <span>Show</span>
+                <i class="fa-solid fa-eye-slash"></i>
               </button>
             </div>
           </div>
@@ -129,14 +118,6 @@
             <span>Sign In to Portal</span>
             <i class="fa-solid fa-arrow-right"></i>
           </button>
-
-          <!-- 1-Click Demo Helper -->
-          <div class="demo-access-pill">
-            <span><i class="fa-solid fa-bolt text-warning"></i> <strong>Quick Test:</strong> Fill demo credentials</span>
-            <button type="button" class="btn-autofill-demo" id="btnDemoLogin">
-              Open Dashboard &rarr;
-            </button>
-          </div>
 
         </form>
 

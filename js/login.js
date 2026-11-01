@@ -14,9 +14,7 @@ document.addEventListener('DOMContentLoaded', () => {
   const usernameLabel = document.getElementById('usernameLabel');
   const loginUsername = document.getElementById('loginUsername');
   const loginPassword = document.getElementById('loginPassword');
-  const btnToggleUsername = document.getElementById('btnToggleUsername');
   const btnTogglePassword = document.getElementById('btnTogglePassword');
-  const btnDemoFill = document.getElementById('btnDemoFill');
   const btnForgotPassword = document.getElementById('btnForgotPassword');
   const forgotModal = document.getElementById('forgotModal');
   const btnCloseForgotModal = document.getElementById('btnCloseForgotModal');
@@ -32,21 +30,21 @@ document.addEventListener('DOMContentLoaded', () => {
     if (category === 'student') {
       btnCategoryStudent.classList.add('active');
       btnCategoryAdmin.classList.remove('active');
-      authTitle.textContent = 'Student Portal Sign In';
-      authSubtitle.textContent = 'Enter your student credentials to view your dashboard';
-      usernameLabel.textContent = 'Student Username or Admission No.';
-      loginUsername.placeholder = 'e.g. NCS-2026-4891 or aarav.sharma';
-      loginUsername.value = 'NCS-2026-4891';
-      loginPassword.value = 'student123';
+      if (authTitle) authTitle.textContent = 'Student Portal Sign In';
+      if (authSubtitle) authSubtitle.textContent = 'Enter your student credentials to view your dashboard';
+      if (usernameLabel) usernameLabel.textContent = 'Student Username or Admission No.';
+      if (loginUsername) {
+        loginUsername.placeholder = 'e.g. NCS-2026-4891 or aarav.sharma';
+      }
     } else {
       btnCategoryAdmin.classList.add('active');
       btnCategoryStudent.classList.remove('active');
-      authTitle.textContent = 'Admin Console Sign In';
-      authSubtitle.textContent = 'Authorized school counselors & administration only';
-      usernameLabel.textContent = 'Administrator Username or Staff Email';
-      loginUsername.placeholder = 'e.g. admin@nalandaschool.edu';
-      loginUsername.value = 'admin@nalandaschool.edu';
-      loginPassword.value = 'admin123';
+      if (authTitle) authTitle.textContent = 'Admin Console Sign In';
+      if (authSubtitle) authSubtitle.textContent = 'Authorized school counselors & administration only';
+      if (usernameLabel) usernameLabel.textContent = 'Administrator Username or Staff Email';
+      if (loginUsername) {
+        loginUsername.placeholder = 'e.g. admin@nalandaschool.edu';
+      }
     }
   }
 
@@ -58,51 +56,22 @@ document.addEventListener('DOMContentLoaded', () => {
     btnCategoryAdmin.addEventListener('click', () => setCategory('admin'));
   }
 
-  // --- 2. Hide / Show Username Toggle ---
-  if (btnToggleUsername && loginUsername) {
-    btnToggleUsername.addEventListener('click', () => {
-      if (loginUsername.type === 'text') {
-        loginUsername.type = 'password';
-        btnToggleUsername.innerHTML = '<i class="fa-solid fa-eye"></i> <span>Show</span>';
-        btnToggleUsername.setAttribute('title', 'Show username characters');
-      } else {
-        loginUsername.type = 'text';
-        btnToggleUsername.innerHTML = '<i class="fa-solid fa-eye-slash"></i> <span>Hide</span>';
-        btnToggleUsername.setAttribute('title', 'Hide username characters');
-      }
-    });
-  }
-
-  // --- 3. Hide / Show Password Toggle ---
+  // --- 2. Hide / Show Password Eye Toggle ---
   if (btnTogglePassword && loginPassword) {
     btnTogglePassword.addEventListener('click', () => {
       if (loginPassword.type === 'password') {
         loginPassword.type = 'text';
-        btnTogglePassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i> <span>Hide</span>';
+        btnTogglePassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
         btnTogglePassword.setAttribute('title', 'Hide password');
       } else {
         loginPassword.type = 'password';
-        btnTogglePassword.innerHTML = '<i class="fa-solid fa-eye"></i> <span>Show</span>';
+        btnTogglePassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
         btnTogglePassword.setAttribute('title', 'Show password');
       }
     });
   }
 
-  // --- 4. 1-Click Demo Fill ---
-  if (btnDemoFill) {
-    btnDemoFill.addEventListener('click', () => {
-      if (activeCategory === 'student') {
-        loginUsername.value = 'NCS-2026-4891';
-        loginPassword.value = 'student123';
-      } else {
-        loginUsername.value = 'admin@nalandaschool.edu';
-        loginPassword.value = 'admin123';
-      }
-      loginUsername.focus();
-    });
-  }
-
-  // --- 5. Forgot Password Modal ---
+  // --- 3. Forgot Password Modal ---
   if (btnForgotPassword && forgotModal) {
     btnForgotPassword.addEventListener('click', (e) => {
       e.preventDefault();
