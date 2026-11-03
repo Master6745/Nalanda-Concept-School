@@ -1,0 +1,1046 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin Console & Management Desk | Nalanda Concept School - SD EDUCATION</title>
+  <meta name="description" content="Official Administration Desk and Institutional Management Portal for Nalanda Concept School.">
+
+  <!-- Favicon -->
+  <link rel="icon" type="image/jpeg" href="images/logo.jpg">
+
+  <!-- Google Fonts -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800;900&display=swap" rel="stylesheet">
+
+  <!-- Font Awesome Icons -->
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+
+  <!-- Admin Stylesheet -->
+  <link rel="stylesheet" href="css/admin-dashboard.css">
+</head>
+<body class="admin-body">
+
+  <!-- ==============================================
+       1. TOP APPLICATION HEADER
+  ============================================== -->
+  <header class="admin-app-header">
+    <div class="admin-header-brand">
+      <img src="images/logo.jpg" alt="Logo" class="admin-header-logo">
+      <div class="admin-brand-text">
+        <span class="admin-brand-trust">SD EDUCATION</span>
+        <span class="admin-brand-school">NALANDA CONCEPT SCHOOL</span>
+        <span class="admin-brand-tag">SHAPING BRIGHT FUTURE &bull; Administration Desk</span>
+      </div>
+    </div>
+
+    <div class="admin-header-right">
+      <div class="admin-badge-pill">
+        <i class="fa-solid fa-user-shield"></i>
+        <span id="adminEmailDisplay">admin@nalandaschool.edu</span>
+        <span id="adminRoleBadge" style="background:#0a4d2e; color:#d97706; padding:0.15rem 0.5rem; border-radius:4px; font-weight:800; font-size:0.7rem;">ADMIN</span>
+      </div>
+
+      <button type="button" class="admin-btn-logout" id="btnAdminLogout" title="Sign out of Admin Console">
+        <i class="fa-solid fa-right-from-bracket"></i>
+        <span>Logout</span>
+      </button>
+    </div>
+  </header>
+
+  <!-- ==============================================
+       2. MAIN LAYOUT (SIDEBAR + WORKSPACE)
+  ============================================== -->
+  <div class="admin-layout-container">
+
+    <!-- Sidebar Navigation -->
+    <aside class="admin-sidebar">
+      <ul class="admin-nav-menu">
+        <li class="admin-nav-item">
+          <a href="#overview" class="admin-nav-link active" data-view="overview">
+            <i class="fa-solid fa-chart-pie"></i>
+            <span>Overview &amp; Stats</span>
+          </a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="#students" class="admin-nav-link" data-view="students">
+            <i class="fa-solid fa-user-graduate"></i>
+            <span>Student Directory</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" id="navItemTakeAttendance" style="display: none;">
+          <a href="#take-attendance" class="admin-nav-link" data-view="take-attendance">
+            <i class="fa-solid fa-clipboard-user"></i>
+            <span>Take Attendance</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" id="navItemApplyLeave" style="display: none;">
+          <a href="#apply-leave" class="admin-nav-link" data-view="apply-leave">
+            <i class="fa-solid fa-calendar-plus"></i>
+            <span>Apply for Leave</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" id="navItemTeachers">
+          <a href="#teachers" class="admin-nav-link" data-view="teachers">
+            <i class="fa-solid fa-chalkboard-user"></i>
+            <span>Teacher Directory</span>
+          </a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="#results" class="admin-nav-link" data-view="results">
+            <i class="fa-solid fa-award"></i>
+            <span>Academic Results</span>
+          </a>
+        </li>
+        <li class="admin-nav-item" id="navItemFees">
+          <a href="#fees" class="admin-nav-link" data-view="fees">
+            <i class="fa-solid fa-file-invoice-dollar"></i>
+            <span>Fee Ledger</span>
+          </a>
+        </li>
+        <li class="admin-nav-item">
+          <a href="#attendance" class="admin-nav-link" data-view="attendance">
+            <i class="fa-solid fa-calendar-check"></i>
+            <span>Attendance Log</span>
+          </a>
+        </li>
+      </ul>
+
+      <div class="admin-sidebar-footer">
+        <strong>Nalanda Concept School</strong>
+        <div>SD EDUCATION &bull; Rajgir Campus</div>
+      </div>
+    </aside>
+
+    <!-- Main Workspace -->
+    <main class="admin-main-viewport">
+
+      <!-- ==============================================
+           VIEW 1: OVERVIEW & ANALYTICS
+      ============================================== -->
+      <section class="admin-view-panel active" id="view-overview">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2 id="overviewTitle">Institutional Overview</h2>
+            <p id="overviewSubtitle">Real-time institutional analytics and management summaries</p>
+          </div>
+          <div class="admin-actions-bar">
+            <button type="button" class="btn-admin-primary btn-admin-only" id="btnOpenAddStudent">
+              <i class="fa-solid fa-user-plus"></i> Add Student
+            </button>
+            <button type="button" class="btn-admin-primary btn-admin-only" id="btnOpenAddTeacherFromOverview" style="background:#7c3aed;">
+              <i class="fa-solid fa-chalkboard-user"></i> Add Teacher
+            </button>
+            <button type="button" class="btn-admin-gold btn-admin-only" id="btnOpenRecordPayment">
+              <i class="fa-solid fa-receipt"></i> Record Fee Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- Teacher Profile Hero Banner (Visible only for teachers) -->
+        <div class="teacher-profile-card" id="teacherProfileCard" style="display: none;">
+          <div class="teacher-profile-left">
+            <div class="teacher-avatar">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+            <div class="teacher-meta">
+              <div class="teacher-id-badge" id="tpTeacherId">TCH-2026-000</div>
+              <h2 class="teacher-name" id="tpTeacherName">Faculty Member</h2>
+              <div class="teacher-sub">
+                <span><i class="fa-solid fa-award"></i> <span id="tpDesignation">Senior Faculty</span></span>
+                <span>&bull;</span>
+                <span><i class="fa-solid fa-book-open"></i> <span id="tpSubject">Department</span></span>
+                <span>&bull;</span>
+                <span><i class="fa-solid fa-chalkboard"></i> Incharge: <span id="tpAssignedClass">Grade 5</span></span>
+              </div>
+              <div class="teacher-contact-row">
+                <span><i class="fa-solid fa-envelope"></i> <code id="tpEmail">teacher@nalandaschool.edu</code></span>
+                <span><i class="fa-solid fa-phone"></i> <span id="tpPhone">+91 94310 00000</span></span>
+              </div>
+            </div>
+          </div>
+          <div class="teacher-profile-actions">
+            <button type="button" class="btn-tp-action btn-tp-attendance" id="btnQuickTakeAttendance">
+              <i class="fa-solid fa-clipboard-user"></i> Take Today's Attendance &rarr;
+            </button>
+            <button type="button" class="btn-tp-action btn-tp-leave" id="btnQuickApplyLeave">
+              <i class="fa-solid fa-calendar-plus"></i> Apply for Leave &rarr;
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI CARDS -->
+        <div class="admin-kpi-grid">
+          <div class="kpi-card kpi-students" id="kpiCardStudents">
+            <div>
+              <div class="kpi-info-label">Enrolled Students</div>
+              <div class="kpi-info-val" id="statStudentCount">0</div>
+              <div class="kpi-info-sub">Active in Session 2026–27</div>
+            </div>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-users"></i>
+            </div>
+          </div>
+
+          <!-- Teacher specific: Assigned Class -->
+          <div class="kpi-card kpi-teacher-class" id="kpiCardTeacherClass" style="display:none; border-left: 5px solid #7c3aed;">
+            <div>
+              <div class="kpi-info-label">Assigned Class</div>
+              <div class="kpi-info-val" id="statTeacherAssignedClass" style="font-size:1.35rem;">General</div>
+              <div class="kpi-info-sub">Academic Incharge</div>
+            </div>
+            <div class="kpi-icon-badge" style="background:#f3e8ff; color:#7c3aed;">
+              <i class="fa-solid fa-chalkboard"></i>
+            </div>
+          </div>
+
+          <!-- Teacher specific: Subject / Department -->
+          <div class="kpi-card kpi-teacher-subject" id="kpiCardTeacherSubject" style="display:none; border-left: 5px solid #d97706;">
+            <div>
+              <div class="kpi-info-label">Faculty Department</div>
+              <div class="kpi-info-val" id="statTeacherSubject" style="font-size:1.2rem;">Academics</div>
+              <div class="kpi-info-sub">Specialized Subject</div>
+            </div>
+            <div class="kpi-icon-badge" style="background:#fef3c7; color:#d97706;">
+              <i class="fa-solid fa-book-open"></i>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-teachers" id="kpiCardTeachers">
+            <div>
+              <div class="kpi-info-label">Faculty &amp; Teachers</div>
+              <div class="kpi-info-val" id="statTeacherCount">0</div>
+              <div class="kpi-info-sub">Active Academic Staff</div>
+            </div>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-chalkboard-user"></i>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-revenue" id="kpiCardRevenue">
+            <div>
+              <div class="kpi-info-label">Total Fee Collected</div>
+              <div class="kpi-info-val" id="statFeeCollected">₹ 0</div>
+              <div class="kpi-info-sub">Via UPI, Gateway &amp; Cash</div>
+            </div>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-indian-rupee-sign"></i>
+            </div>
+          </div>
+
+          <div class="kpi-card kpi-pending" id="kpiCardPending">
+            <div>
+              <div class="kpi-info-label">Pending Dues</div>
+              <div class="kpi-info-val" id="statFeePending">₹ 0</div>
+              <div class="kpi-info-sub">Total Unpaid Fees</div>
+            </div>
+            <div class="kpi-icon-badge">
+              <i class="fa-solid fa-clock-rotate-left"></i>
+            </div>
+          </div>
+        </div>
+
+        <!-- Recent Transactions Card (Super Admin Only) -->
+        <div class="admin-card-container" id="overviewRecentPaymentsCard">
+          <div class="admin-card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--admin-gold);"></i> Recent Fee Payments &amp; Receipts</h3>
+            <span style="font-size:0.8rem; color:var(--admin-text-muted);">Real-time fee receipts</span>
+          </div>
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Txn ID</th>
+                <th>Admission No</th>
+                <th>Amount</th>
+                <th>Payment Date</th>
+                <th>Method</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody id="recentPaymentsTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 2: STUDENT DIRECTORY
+      ============================================== -->
+      <section class="admin-view-panel" id="view-students">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Student Directory</h2>
+            <p>Class-wise student enrollments, academic registers, and guardian contacts</p>
+          </div>
+          <div class="admin-actions-bar">
+            <div class="table-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" class="table-search-input" id="searchStudentInput" placeholder="Search by name or Adm No...">
+            </div>
+            <button type="button" class="btn-admin-primary btn-admin-only" id="btnOpenAddStudent2">
+              <i class="fa-solid fa-user-plus"></i> Add Student
+            </button>
+          </div>
+        </div>
+
+        <!-- Class-Wise Division Navigation Bar -->
+        <div class="class-division-container" id="studentClassFilterBar">
+          <div class="class-division-header">
+            <div class="class-division-title">
+              <i class="fa-solid fa-layer-group" style="color:var(--admin-gold);"></i>
+              <span>Select Class / Grade:</span>
+            </div>
+            <span class="class-division-hint" id="studentClassActiveNotice">Showing All Classes (Divided Class-Wise)</span>
+          </div>
+          <div class="class-division-pills" id="studentClassPills">
+            <!-- Dynamically populated by JS: [All Classes] [Grade 1] [Grade 2] ... [Grade 8] -->
+          </div>
+        </div>
+
+        <div class="admin-card-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Adm No</th>
+                <th>Student Name</th>
+                <th>Grade &amp; Section</th>
+                <th>Roll No</th>
+                <th>Parent / Contact</th>
+                <th class="col-fee-status">Fee Status</th>
+                <th>Attendance</th>
+                <th>Score</th>
+                <th class="col-student-action">Action</th>
+              </tr>
+            </thead>
+            <tbody id="studentDirectoryTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW: TEACHER DIRECTORY
+      ============================================== -->
+      <section class="admin-view-panel" id="view-teachers">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Faculty &amp; Teacher Directory</h2>
+            <p>Manage school faculty, subject departments, and administrative portal access</p>
+          </div>
+          <div class="admin-actions-bar">
+            <div class="table-search-wrap">
+              <i class="fa-solid fa-magnifying-glass"></i>
+              <input type="text" class="table-search-input" id="searchTeacherInput" placeholder="Search teacher by name, ID or subject...">
+            </div>
+            <button type="button" class="btn-admin-primary" id="btnOpenAddTeacher" style="background:#7c3aed;">
+              <i class="fa-solid fa-chalkboard-user"></i> Add New Teacher
+            </button>
+          </div>
+        </div>
+
+        <div class="admin-card-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Teacher ID</th>
+                <th>Faculty Name</th>
+                <th>Department / Subject</th>
+                <th>Designation</th>
+                <th>Assigned Class</th>
+                <th>Official Email</th>
+                <th>Contact Phone</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="teacherDirectoryTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 3: ACADEMIC RESULTS
+      ============================================== -->
+      <section class="admin-view-panel" id="view-results">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Academic Marks &amp; Examinations</h2>
+            <p>Class-wise Term 1 Conceptual Assessments, Subject Marks, and Grade Calculations</p>
+          </div>
+        </div>
+
+        <!-- Results Class-Wise Division Navigation Bar -->
+        <div class="class-division-container" id="resultsClassFilterBar">
+          <div class="class-division-header">
+            <div class="class-division-title">
+              <i class="fa-solid fa-layer-group" style="color:var(--admin-gold);"></i>
+              <span>Select Class Marksheet:</span>
+            </div>
+            <span class="class-division-hint" id="resultsClassActiveNotice">Showing All Classes (Divided Class-Wise)</span>
+          </div>
+          <div class="class-division-pills" id="resultsClassPills">
+            <!-- Dynamically populated by JS: [All Classes] [Grade 1] [Grade 2] ... [Grade 8] -->
+          </div>
+        </div>
+
+        <div class="admin-card-container">
+          <div class="admin-card-header" style="display:flex; justify-content:space-between; align-items:center;">
+            <h3><i class="fa-solid fa-graduation-cap" style="color:var(--admin-primary);"></i> Term 1 Conceptual Assessment Marksheet</h3>
+            <span class="result-click-hint">
+              <i class="fa-solid fa-hand-pointer"></i> Click any row to view complete marksheet
+            </span>
+          </div>
+          <table class="admin-data-table admin-results-table">
+            <thead>
+              <tr>
+                <th style="width: 80px; text-align: center;">Roll No</th>
+                <th style="width: 140px;">Adm No</th>
+                <th>Student Name</th>
+                <th>Grade &amp; Section</th>
+                <th style="text-align: center;">Total Marks</th>
+                <th style="text-align: center;">Percentage</th>
+                <th style="text-align: center;">Overall Grade</th>
+                <th style="text-align: center; width: 150px;">Action</th>
+              </tr>
+            </thead>
+            <tbody id="resultsTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 4: FEE LEDGER
+      ============================================== -->
+      <section class="admin-view-panel" id="view-fees">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Institutional Fee Ledger</h2>
+            <p>Class-wise composite tuition dues, hostel boarding charges, and payment histories</p>
+          </div>
+          <div class="admin-actions-bar">
+            <button type="button" class="btn-admin-gold" id="btnOpenRecordPayment2">
+              <i class="fa-solid fa-receipt"></i> Record Payment
+            </button>
+          </div>
+        </div>
+
+        <!-- Fees Class-Wise Division Navigation Bar -->
+        <div class="class-division-container" id="feeClassFilterBar">
+          <div class="class-division-header">
+            <div class="class-division-title">
+              <i class="fa-solid fa-layer-group" style="color:var(--admin-gold);"></i>
+              <span>Select Class Fee Ledger:</span>
+            </div>
+            <span class="class-division-hint" id="feeClassActiveNotice">Showing All Classes (Divided Class-Wise)</span>
+          </div>
+          <div class="class-division-pills" id="feeClassPills">
+            <!-- Dynamically populated by JS: [All Classes] [Grade 1] [Grade 2] ... [Grade 8] -->
+          </div>
+        </div>
+
+        <div class="admin-card-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Adm No</th>
+                <th>Student Name</th>
+                <th>Total Annual Fee</th>
+                <th>Paid Amount</th>
+                <th>Pending Dues</th>
+                <th>Next Due Date</th>
+                <th>Status</th>
+                <th>Action</th>
+              </tr>
+            </thead>
+            <tbody id="feeLedgerTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW 5: ATTENDANCE
+      ============================================== -->
+      <section class="admin-view-panel" id="view-attendance">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Session Attendance Register</h2>
+            <p>Class-wise daily tracking and cumulative attendance percentages for Session 2026–27</p>
+          </div>
+        </div>
+
+        <!-- Attendance Class-Wise Division Navigation Bar -->
+        <div class="class-division-container" id="attendanceClassFilterBar">
+          <div class="class-division-header">
+            <div class="class-division-title">
+              <i class="fa-solid fa-layer-group" style="color:var(--admin-gold);"></i>
+              <span>Select Class Attendance Register:</span>
+            </div>
+            <span class="class-division-hint" id="attendanceClassActiveNotice">Showing All Classes (Divided Class-Wise)</span>
+          </div>
+          <div class="class-division-pills" id="attendanceClassPills">
+            <!-- Dynamically populated by JS: [All Classes] [Grade 1] [Grade 2] ... [Grade 8] -->
+          </div>
+        </div>
+
+        <div class="admin-card-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Adm No</th>
+                <th>Student Name</th>
+                <th>Academic Session</th>
+                <th>Working Days</th>
+                <th>Days Present</th>
+                <th>Days Absent</th>
+                <th>Percentage</th>
+                <th>Standing</th>
+              </tr>
+            </thead>
+            <tbody id="attendanceTableBody">
+              <!-- Populated by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW: TAKE ATTENDANCE (Teacher & Faculty)
+      ============================================== -->
+      <section class="admin-view-panel" id="view-take-attendance">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Mark Daily Student Attendance</h2>
+            <p>Record daily presence and absences for your assigned class</p>
+          </div>
+          <div class="admin-actions-bar">
+            <button type="button" class="btn-admin-primary" id="btnSubmitDailyAttendance" style="background:#16a34a;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Submit Attendance
+            </button>
+          </div>
+        </div>
+
+        <!-- Locked / Closed Notice Banner (Active when attendance for selected date & class is already submitted) -->
+        <div class="attendance-locked-banner" id="attendanceLockedBanner" style="display: none;">
+          <div class="locked-banner-icon">
+            <i class="fa-solid fa-lock"></i>
+          </div>
+          <div class="locked-banner-content">
+            <div class="locked-banner-badge" id="attendanceLockedBadge">
+              <i class="fa-solid fa-circle-check"></i> Recorded Successfully
+            </div>
+            <h4 id="attendanceLockedTitle">Attendance Register Closed for Today</h4>
+            <p id="attendanceLockedDesc">Attendance for Grade 5 has already been submitted for today. Further modifications are closed for today and will automatically reopen next day.</p>
+          </div>
+        </div>
+
+        <!-- Attendance Control Bar -->
+        <div class="attendance-control-card">
+          <div class="attendance-controls-left">
+            <div class="control-group">
+              <label><i class="fa-solid fa-calendar"></i> Attendance Date</label>
+              <input type="date" id="attendanceDateInput" class="admin-input-control" style="width: auto;">
+            </div>
+            <div class="control-group">
+              <label><i class="fa-solid fa-chalkboard"></i> Class / Grade</label>
+              <select id="attendanceClassSelect" class="admin-input-control" style="width: auto;">
+                <!-- Populated by JS -->
+              </select>
+            </div>
+          </div>
+          <div class="attendance-controls-right">
+            <button type="button" class="btn-quick-mark btn-mark-all-p" id="btnMarkAllPresent">
+              <i class="fa-solid fa-check-double"></i> Mark All Present
+            </button>
+            <button type="button" class="btn-quick-mark btn-mark-all-a" id="btnMarkAllAbsent">
+              <i class="fa-solid fa-xmark"></i> Mark All Absent
+            </button>
+            <div class="attendance-tally-bar" id="attendanceTallyBar">
+              <span class="tally-pill tally-total">Total: <strong id="tallyTotal">0</strong></span>
+              <span class="tally-pill tally-p">Present: <strong id="tallyPresent">0</strong></span>
+              <span class="tally-pill tally-a">Absent: <strong id="tallyAbsent">0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Attendance Marking Table -->
+        <div class="admin-card-container">
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th style="width: 70px;">Roll</th>
+                <th style="width: 140px;">Adm No</th>
+                <th>Student Full Name</th>
+                <th>Class &amp; Section</th>
+                <th style="width: 220px; text-align: center;">Mark Attendance</th>
+                <th>Remarks</th>
+              </tr>
+            </thead>
+            <tbody id="takeAttendanceTableBody">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW: APPLY FOR LEAVE (Teacher & Faculty)
+      ============================================== -->
+      <section class="admin-view-panel" id="view-apply-leave">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Faculty Leave Portal</h2>
+            <p>Submit leave applications, view leave balances, and track approval status</p>
+          </div>
+        </div>
+
+        <div class="leave-portal-grid">
+          <!-- Left Column: Leave Form -->
+          <div class="admin-card-container leave-form-card">
+            <div class="admin-card-header">
+              <h3><i class="fa-solid fa-pen-to-square" style="color:#7c3aed;"></i> Apply for New Leave</h3>
+              <span style="font-size:0.8rem; color:var(--admin-text-muted);">Session 2026–27</span>
+            </div>
+            <div style="padding: 1.5rem;">
+              <form id="formApplyLeave">
+                <div class="admin-form-group">
+                  <label class="admin-form-label">Leave Category *</label>
+                  <select id="leaveTypeSelect" class="admin-input-control" required>
+                    <option value="Casual Leave (CL)">Casual Leave (CL) - Personal / Family</option>
+                    <option value="Medical / Sick Leave (ML)">Medical / Sick Leave (ML)</option>
+                    <option value="Academic / Duty Leave (DL)">Academic / Duty Leave (DL) - Training / Exam</option>
+                    <option value="Earned Leave (EL)">Earned Leave (EL)</option>
+                  </select>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="admin-form-group">
+                    <label class="admin-form-label">Start Date *</label>
+                    <input type="date" id="leaveStartDate" class="admin-input-control" required>
+                  </div>
+                  <div class="admin-form-group">
+                    <label class="admin-form-label">End Date *</label>
+                    <input type="date" id="leaveEndDate" class="admin-input-control" required>
+                  </div>
+                </div>
+
+                <div class="form-grid-2">
+                  <div class="admin-form-group">
+                    <label class="admin-form-label">Total Days Requested *</label>
+                    <input type="number" id="leaveDaysCount" class="admin-input-control" min="1" value="1" required>
+                  </div>
+                  <div class="admin-form-group">
+                    <label class="admin-form-label">Substitute / Class Handover</label>
+                    <input type="text" id="leaveSubstitute" class="admin-input-control" placeholder="e.g. Handled by Dr. Sharma">
+                  </div>
+                </div>
+
+                <div class="admin-form-group">
+                  <label class="admin-form-label">Reason for Leave *</label>
+                  <textarea id="leaveReason" class="admin-input-control" rows="3" placeholder="Provide clear reason for administrative review..." required style="resize: vertical;"></textarea>
+                </div>
+
+                <button type="submit" class="btn-admin-primary" style="background:#7c3aed; width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem;">
+                  <i class="fa-solid fa-paper-plane"></i> Submit Leave Request to Admin
+                </button>
+              </form>
+            </div>
+          </div>
+
+          <!-- Right Column: Quotas -->
+          <div class="leave-balance-column">
+            <div class="kpi-card" style="border-left: 5px solid #16a34a; margin-bottom: 1rem;">
+              <div>
+                <div class="kpi-info-label">Casual Leave (CL)</div>
+                <div class="kpi-info-val" style="font-size:1.4rem;">8 / 12 Days</div>
+                <div class="kpi-info-sub">Remaining Balance</div>
+              </div>
+              <div class="kpi-icon-badge" style="background:#dcfce7; color:#16a34a;">
+                <i class="fa-solid fa-sun"></i>
+              </div>
+            </div>
+
+            <div class="kpi-card" style="border-left: 5px solid #0284c7; margin-bottom: 1rem;">
+              <div>
+                <div class="kpi-info-label">Medical Leave (ML)</div>
+                <div class="kpi-info-val" style="font-size:1.4rem;">7 / 10 Days</div>
+                <div class="kpi-info-sub">Doctor Certificate Required for &gt;2 days</div>
+              </div>
+              <div class="kpi-icon-badge" style="background:#e0f2fe; color:#0284c7;">
+                <i class="fa-solid fa-briefcase-medical"></i>
+              </div>
+            </div>
+
+            <div class="kpi-card" style="border-left: 5px solid #d97706; margin-bottom: 1rem;">
+              <div>
+                <div class="kpi-info-label">Duty Leave (DL)</div>
+                <div class="kpi-info-val" style="font-size:1.4rem;">Unlimited</div>
+                <div class="kpi-info-sub">Conferences &amp; Institutional Duties</div>
+              </div>
+              <div class="kpi-icon-badge" style="background:#fef3c7; color:#d97706;">
+                <i class="fa-solid fa-building-columns"></i>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Leave History Table -->
+        <div class="admin-card-container">
+          <div class="admin-card-header">
+            <h3><i class="fa-solid fa-clock-rotate-left" style="color:var(--admin-gold);"></i> My Leave Applications History</h3>
+          </div>
+          <table class="admin-data-table">
+            <thead>
+              <tr>
+                <th>Applied Date</th>
+                <th>Leave Type</th>
+                <th>Duration</th>
+                <th>Days</th>
+                <th>Reason</th>
+                <th>Substitute</th>
+                <th>Approval Status</th>
+              </tr>
+            </thead>
+            <tbody id="leaveHistoryTableBody">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- ==============================================
+       MODAL 1: ADD NEW STUDENT DIALOG
+  ============================================== -->
+  <div class="admin-modal-backdrop" id="modalAddStudent">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3><i class="fa-solid fa-user-plus" style="color:var(--admin-gold);"></i> Register New Student</h3>
+        <button type="button" class="btn-modal-close" id="btnCloseAddStudent">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="formAddStudent">
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Student Full Name *</label>
+              <input type="text" id="newStudentName" class="admin-input-control" placeholder="e.g. Priyanshu Kumar" required>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Admission Number *</label>
+              <input type="text" id="newAdmissionNo" class="admin-input-control" placeholder="e.g. NCS-2026-4892" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Class / Grade *</label>
+              <select id="newStudentClass" class="admin-input-control" required>
+                <option value="Grade 1">Grade 1</option>
+                <option value="Grade 2">Grade 2</option>
+                <option value="Grade 3">Grade 3</option>
+                <option value="Grade 4">Grade 4</option>
+                <option value="Grade 5" selected>Grade 5</option>
+                <option value="Grade 6">Grade 6</option>
+                <option value="Grade 7">Grade 7</option>
+                <option value="Grade 8">Grade 8</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Section</label>
+              <input type="text" id="newStudentSection" class="admin-input-control" value="Section A (Aryabhata Wing)">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Roll Number</label>
+              <input type="number" id="newStudentRoll" class="admin-input-control" value="1">
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Date of Birth</label>
+              <input type="text" id="newStudentDob" class="admin-input-control" placeholder="e.g. 10 Oct 2015">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Father / Guardian Name</label>
+              <input type="text" id="newFatherName" class="admin-input-control" placeholder="e.g. Sri Rajesh Kumar">
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Contact Phone *</label>
+              <input type="text" id="newContactPhone" class="admin-input-control" placeholder="+91 94310 12345" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Total Annual Composite Fee (₹)</label>
+              <input type="number" id="newTotalFee" class="admin-input-control" value="36000">
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Student Portal Password *</label>
+              <input type="text" id="newStudentPassword" class="admin-input-control" value="student123" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-admin-primary" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem; margin-top: 0.5rem;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Save Student Record
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================
+       MODAL 2: RECORD FEE PAYMENT DIALOG
+  ============================================== -->
+  <div class="admin-modal-backdrop" id="modalRecordPayment">
+    <div class="admin-modal-card" style="max-width: 500px;">
+      <div class="admin-modal-header">
+        <h3><i class="fa-solid fa-receipt" style="color:var(--admin-gold);"></i> Record Student Fee Payment</h3>
+        <button type="button" class="btn-modal-close" id="btnCloseRecordPayment">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="formRecordPayment">
+          <div class="admin-form-group">
+            <label class="admin-form-label">Student Admission Number *</label>
+            <input type="text" id="payAdmissionNo" class="admin-input-control" placeholder="e.g. NCS-2026-4891" required>
+          </div>
+
+          <div class="admin-form-group">
+            <label class="admin-form-label">Amount Paid (₹) *</label>
+            <input type="number" id="payAmount" class="admin-input-control" placeholder="e.g. 9000" required>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Payment Mode</label>
+              <select id="payMethod" class="admin-input-control">
+                <option value="Online UPI">Online UPI</option>
+                <option value="HDFC Payment Gateway">HDFC Gateway</option>
+                <option value="Campus Cash Desk">Campus Cash Desk</option>
+                <option value="Bank Demand Draft / Cheque">Demand Draft / Cheque</option>
+              </select>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Fee Term</label>
+              <input type="text" id="payTerm" class="admin-input-control" value="Term 3 Composite Tuition">
+            </div>
+          </div>
+
+          <button type="submit" class="btn-admin-gold" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem; margin-top: 0.5rem;">
+            <i class="fa-solid fa-check-double"></i> Confirm &amp; Update Fee Ledger
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================
+       MODAL 3: ADD NEW TEACHER / FACULTY DIALOG
+  ============================================== -->
+  <div class="admin-modal-backdrop" id="modalAddTeacher">
+    <div class="admin-modal-card">
+      <div class="admin-modal-header">
+        <h3><i class="fa-solid fa-chalkboard-user" style="color:#7c3aed;"></i> Register New Faculty / Teacher</h3>
+        <button type="button" class="btn-modal-close" id="btnCloseAddTeacher">&times;</button>
+      </div>
+      <div class="admin-modal-body">
+        <form id="formAddTeacher">
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Teacher Full Name *</label>
+              <input type="text" id="newTeacherName" class="admin-input-control" placeholder="e.g. Dr. Ananya Verma" required>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Teacher ID *</label>
+              <input type="text" id="newTeacherId" class="admin-input-control" placeholder="e.g. TCH-2026-101" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Subject / Department *</label>
+              <input type="text" id="newTeacherSubject" class="admin-input-control" placeholder="e.g. Mathematics &amp; Vedic Logic" required>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Designation</label>
+              <input type="text" id="newTeacherDesignation" class="admin-input-control" placeholder="e.g. Senior Faculty" value="Senior Faculty">
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Assigned Class / Incharge</label>
+              <input type="text" id="newTeacherClass" class="admin-input-control" placeholder="e.g. Grade 5 - Section A" value="Grade 5 - Section A">
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Contact Phone *</label>
+              <input type="text" id="newTeacherPhone" class="admin-input-control" placeholder="+91 94310 88888" required>
+            </div>
+          </div>
+
+          <div class="form-grid-2">
+            <div class="admin-form-group">
+              <label class="admin-form-label">Official Email (Login Username) *</label>
+              <input type="email" id="newTeacherEmail" class="admin-input-control" placeholder="e.g. ananya.verma@nalandaschool.edu" required>
+            </div>
+            <div class="admin-form-group">
+              <label class="admin-form-label">Portal Password *</label>
+              <input type="text" id="newTeacherPassword" class="admin-input-control" value="teacher123" required>
+            </div>
+          </div>
+
+          <button type="submit" class="btn-admin-primary" style="background:#7c3aed; width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem; margin-top: 0.5rem;">
+            <i class="fa-solid fa-cloud-arrow-up"></i> Register Teacher Record
+          </button>
+        </form>
+      </div>
+    </div>
+  </div>
+
+  <!-- ==============================================
+       MODAL 4: FULL STUDENT RESULT MARKSHEET DIALOG
+  ============================================== -->
+  <div class="admin-modal-backdrop" id="modalResultDetails">
+    <div class="admin-modal-card marksheet-modal-card">
+      <div class="admin-modal-header marksheet-header-banner">
+        <div style="display: flex; align-items: center; gap: 0.85rem;">
+          <div class="marksheet-badge-icon">
+            <i class="fa-solid fa-award"></i>
+          </div>
+          <div>
+            <h3 style="color: #ffffff; margin: 0; font-size: 1.25rem; font-weight: 800;">Scholastic Assessment Report Card</h3>
+            <p style="margin: 0.15rem 0 0; font-size: 0.82rem; color: #dcfce7;" id="marksheetModalExamName">Term 1 Conceptual Assessment 2026</p>
+          </div>
+        </div>
+        <button type="button" class="btn-modal-close" id="btnCloseResultModal" style="color: #ffffff; font-size: 1.6rem; opacity: 0.85;">&times;</button>
+      </div>
+
+      <div class="admin-modal-body" style="padding: 1.75rem;">
+        <!-- School Certificate Header for Print / Display -->
+        <div class="marksheet-school-banner">
+          <div class="marksheet-emblem-row">
+            <div class="marksheet-emblem-circle">
+              <i class="fa-solid fa-graduation-cap marksheet-emblem-icon"></i>
+            </div>
+            <div>
+              <h2 class="marksheet-school-name">NALANDA CONCEPT SCHOOL</h2>
+              <div class="marksheet-school-motto">Vedic Wisdom &bull; Experiential STEM &bull; CBSE Pattern Foundation</div>
+              <div class="marksheet-school-location">Rajgir Campus, Nalanda, Bihar 803116 &bull; Session 2026–27</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Student Metadata Details Grid -->
+        <div class="marksheet-student-grid">
+          <div class="marksheet-info-card">
+            <span class="info-label"><i class="fa-solid fa-user-graduate"></i> Student Full Name</span>
+            <span class="info-val" id="marksheetModalStudentName">Aarav Sharma</span>
+          </div>
+          <div class="marksheet-info-card">
+            <span class="info-label"><i class="fa-solid fa-id-card"></i> Admission Number</span>
+            <span class="info-val" id="marksheetModalAdmNo">NCS-2026-1001</span>
+          </div>
+          <div class="marksheet-info-card">
+            <span class="info-label"><i class="fa-solid fa-chalkboard"></i> Grade &amp; Section</span>
+            <span class="info-val" id="marksheetModalClass">Grade 5 (Section A)</span>
+          </div>
+          <div class="marksheet-info-card">
+            <span class="info-label"><i class="fa-solid fa-list-ol"></i> Roll Number</span>
+            <span class="info-val" id="marksheetModalRoll">#1</span>
+          </div>
+          <div class="marksheet-info-card">
+            <span class="info-label"><i class="fa-solid fa-cake-candles"></i> Date of Birth</span>
+            <span class="info-val" id="marksheetModalDob">14 Aug 2015</span>
+          </div>
+          <div class="marksheet-info-card">
+            <span class="info-label"><i class="fa-solid fa-user-shield"></i> Father / Guardian</span>
+            <span class="info-val" id="marksheetModalGuardian">Sri Ramesh Sharma</span>
+          </div>
+        </div>
+
+        <!-- Detailed Marksheet Table -->
+        <div class="marksheet-table-wrapper">
+          <table class="marksheet-table">
+            <thead>
+              <tr>
+                <th style="width: 45px; text-align: center;">#</th>
+                <th>Subject / Scholastic Domain</th>
+                <th style="width: 105px; text-align: center;">Max Marks</th>
+                <th style="width: 110px; text-align: center;">Obtained</th>
+                <th style="width: 95px; text-align: center;">Grade</th>
+                <th>Performance Remark</th>
+              </tr>
+            </thead>
+            <tbody id="marksheetModalTableBody">
+              <!-- Populated dynamically by JS -->
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Marksheet Summary Bar -->
+        <div class="marksheet-summary-container">
+          <div class="marksheet-summary-stat">
+            <span class="stat-lbl">Grand Total</span>
+            <span class="stat-num" id="marksheetModalTotalScore">542 / 600</span>
+          </div>
+          <div class="marksheet-summary-stat">
+            <span class="stat-lbl">Aggregate %</span>
+            <span class="stat-num" id="marksheetModalPercentage" style="color:var(--admin-primary);">90.33%</span>
+          </div>
+          <div class="marksheet-summary-stat">
+            <span class="stat-lbl">Overall Grade</span>
+            <span class="stat-num" id="marksheetModalOverallGrade" style="color:#d97706;">A1 (Distinction)</span>
+          </div>
+          <div class="marksheet-summary-stat">
+            <span class="stat-lbl">Assessment Status</span>
+            <span class="stat-num" style="color:#16a34a; font-size: 0.95rem;"><i class="fa-solid fa-circle-check"></i> Passed with Honors</span>
+          </div>
+        </div>
+
+        <!-- Evaluation Signatures -->
+        <div class="marksheet-footer-signatures">
+          <div class="marksheet-sig-box">
+            <div class="sig-line"></div>
+            <span class="sig-title">Class Teacher Signature</span>
+          </div>
+          <div class="marksheet-sig-box" style="text-align: center;">
+            <div class="official-seal-badge">
+              <i class="fa-solid fa-shield-halved"></i>
+              <span>OFFICIAL NALANDA VERIFIED</span>
+            </div>
+          </div>
+          <div class="marksheet-sig-box" style="text-align: right;">
+            <div class="sig-line" style="margin-left: auto;"></div>
+            <span class="sig-title">Principal / Controller of Exams</span>
+          </div>
+        </div>
+
+        <!-- Modal Bottom Action Controls -->
+        <div class="marksheet-action-bar">
+          <button type="button" class="btn-admin-secondary" id="btnCloseResultModal2">
+            <i class="fa-solid fa-xmark"></i> Close Marksheet
+          </button>
+          <button type="button" class="btn-admin-primary" onclick="window.print()">
+            <i class="fa-solid fa-print"></i> Print Full Marksheet
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- JavaScript -->
+  <script src="js/admin-dashboard.js"></script>
+</body>
+</html>

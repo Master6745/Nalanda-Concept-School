@@ -347,7 +347,33 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   // --- Auth Handlers ---
-  function showDashboard() {
+  async function showDashboard() {
+    const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
+    const token = localStorage.getItem('ncs_token');
+
+    if (token) {
+      try {
+        const res = await fetch(`${API_BASE}/api/student/dashboard`, {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json',
+          },
+        });
+        if (res.ok) {
+          const json = await res.json();
+          if (json.success && json.data) {
+            if (json.data.student) currentStudent = json.data.student;
+            if (json.data.results) currentResults = json.data.results;
+            if (json.data.fees) currentFees = json.data.fees;
+            if (json.data.payments) currentPayments = json.data.payments;
+            if (json.data.attendance) currentAttendance = json.data.attendance;
+          }
+        }
+      } catch (err) {
+        console.warn('Could not fetch live dashboard from server:', err);
+      }
+    }
+
     renderStudentDashboard();
     if (loginSection) loginSection.style.display = 'none';
     if (dashboardSection) {
@@ -364,10 +390,72 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   }
 
+  const loginAlertBox = document.getElementById('loginAlertBox');
+  const loginAlertText = document.getElementById('loginAlertText');
+
+  function showError(msg) {
+    if (loginAlertBox && loginAlertText) {
+      loginAlertText.textContent = msg;
+      loginAlertBox.style.display = 'block';
+    } else {
+      alert(msg);
+    }
+  }
+
+  function hideError() {
+    if (loginAlertBox) loginAlertBox.style.display = 'none';
+  }
+
+  if (loginUsername) loginUsername.addEventListener('input', hideError);
+  if (loginPassword) loginPassword.addEventListener('input', hideError);
+
   if (studentLoginForm) {
-    studentLoginForm.addEventListener('submit', (e) => {
+    studentLoginForm.addEventListener('submit', async (e) => {
       e.preventDefault();
-      showDashboard();
+      hideError();
+      const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
+      const username = loginUsername ? loginUsername.value.trim() : '';
+      const password = loginPassword ? loginPassword.value : '';
+      const activeRole = btnCategoryAdmin && btnCategoryAdmin.classList.contains('active') ? 'admin' : 'student';
+
+      const submitBtn = studentLoginForm.querySelector('button[type="submit"]');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying...</span>';
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ username, password, role: activeRole }),
+        });
+        const data = await res.json();
+        if (res.ok && data.success) {
+          if (data.token) localStorage.setItem('ncs_token', data.token);
+          if (data.user) localStorage.setItem('ncs_user', JSON.stringify(data.user));
+          if (data.user && data.user.role === 'admin') {
+            window.location.href = 'admin.html';
+            return;
+          }
+          if (data.student) currentStudent = data.student;
+          showDashboard();
+        } else {
+          showError(data.message || 'Invalid username or password.');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+        }
+      } catch (err) {
+        console.error('Server connection error:', err);
+        showError('Cannot connect to authentication server! Please start your backend server: cd server && npm start');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
+      }
     });
   }
 

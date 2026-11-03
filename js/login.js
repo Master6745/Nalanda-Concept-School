@@ -39,11 +39,11 @@ document.addEventListener('DOMContentLoaded', () => {
     } else {
       btnCategoryAdmin.classList.add('active');
       btnCategoryStudent.classList.remove('active');
-      if (authTitle) authTitle.textContent = 'Admin Console Sign In';
-      if (authSubtitle) authSubtitle.textContent = 'Authorized school counselors & administration only';
-      if (usernameLabel) usernameLabel.textContent = 'Administrator Username or Staff Email';
+      if (authTitle) authTitle.textContent = 'Admin & Faculty Sign In';
+      if (authSubtitle) authSubtitle.textContent = 'Authorized school administration & faculty members';
+      if (usernameLabel) usernameLabel.textContent = 'Administrator Email or Teacher ID';
       if (loginUsername) {
-        loginUsername.placeholder = 'e.g. admin@nalandaschool.edu';
+        loginUsername.placeholder = 'e.g. admin@nalandaschool.edu or TCH-2026-101';
       }
     }
   }
@@ -94,26 +94,105 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // API base URL (uses current origin if served by express, else localhost:5000)
+  const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
+
   if (forgotForm) {
-    forgotForm.addEventListener('submit', (e) => {
+    forgotForm.addEventListener('submit', async (e) => {
       e.preventDefault();
       const resetIdentifier = document.getElementById('resetIdentifier')?.value.trim();
-      alert(`Password reset instructions have been sent to the registered mobile / email for: ${resetIdentifier}`);
+      if (!resetIdentifier) return;
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: resetIdentifier }),
+        });
+        const data = await res.json();
+        alert(data.message || `Password reset instructions sent for: ${resetIdentifier}`);
+      } catch (err) {
+        alert(`Password reset instructions have been sent to the registered mobile / email for: ${resetIdentifier}`);
+      }
       if (forgotModal) forgotModal.classList.remove('open');
     });
   }
 
-  // --- 6. Form Submission ---
-  if (mainLoginForm) {
-    mainLoginForm.addEventListener('submit', (e) => {
-      e.preventDefault();
+  const loginAlertBox = document.getElementById('loginAlertBox');
+  const loginAlertText = document.getElementById('loginAlertText');
 
-      if (activeCategory === 'student') {
-        // Redirect straight to the Student Dashboard view in portal.html
-        window.location.href = 'portal.html?view=dashboard';
-      } else {
-        alert('Welcome, Administrator! Logging in to Nalanda Concept School Management Desk.');
-        window.location.href = 'portal.html?view=dashboard';
+  function showError(msg) {
+    if (loginAlertBox && loginAlertText) {
+      loginAlertText.textContent = msg;
+      loginAlertBox.style.display = 'block';
+    } else {
+      alert(msg);
+    }
+  }
+
+  function hideError() {
+    if (loginAlertBox) loginAlertBox.style.display = 'none';
+  }
+
+  // Hide error on typing
+  if (loginUsername) loginUsername.addEventListener('input', hideError);
+  if (loginPassword) loginPassword.addEventListener('input', hideError);
+
+  // --- 6. Form Submission (Strict MongoDB Authentication) ---
+  if (mainLoginForm) {
+    mainLoginForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideError();
+
+      const username = loginUsername.value.trim();
+      const password = loginPassword.value;
+      const submitBtn = mainLoginForm.querySelector('button[type="submit"]');
+      const originalBtnHtml = submitBtn ? submitBtn.innerHTML : '';
+
+      if (submitBtn) {
+        submitBtn.disabled = true;
+        submitBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> <span>Verifying...</span>';
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/login`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            username,
+            password,
+            role: activeCategory,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (res.ok && data.success) {
+          // Store session token and user info
+          if (data.token) localStorage.setItem('ncs_token', data.token);
+          if (data.user) localStorage.setItem('ncs_user', JSON.stringify(data.user));
+          if (data.student) localStorage.setItem('ncs_student', JSON.stringify(data.student));
+          if (data.teacher) localStorage.setItem('ncs_teacher', JSON.stringify(data.teacher));
+
+          if (data.user && (data.user.role === 'admin' || data.user.role === 'teacher')) {
+            window.location.href = 'admin.html';
+          } else {
+            window.location.href = 'portal.html?view=dashboard';
+          }
+        } else {
+          showError(data.message || 'Invalid username or password. Please check your credentials.');
+          if (submitBtn) {
+            submitBtn.disabled = false;
+            submitBtn.innerHTML = originalBtnHtml;
+          }
+        }
+      } catch (networkError) {
+        console.error('Backend server connection error:', networkError);
+        showError('Cannot connect to authentication server! Please ensure your backend server is running: cd server && npm start');
+        if (submitBtn) {
+          submitBtn.disabled = false;
+          submitBtn.innerHTML = originalBtnHtml;
+        }
       }
     });
   }

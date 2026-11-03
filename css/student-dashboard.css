@@ -61,9 +61,10 @@
 
 .portal-brand-tag {
   font-size: 0.65rem;
-  color: #a7f3d0;
+  font-weight: 800;
+  color: var(--accent-gold);
   text-transform: uppercase;
-  letter-spacing: 0.8px;
+  letter-spacing: 1.2px;
 }
 
 /* Header Right: Student Info & Photo */

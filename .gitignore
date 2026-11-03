@@ -15,3 +15,10 @@ desktop.ini
 # Temporary / Scratch Files
 *.tmp
 *.bak
+
+# Node & Environment
+node_modules/
+server/node_modules/
+.env
+server/.env
+npm-debug.log*
