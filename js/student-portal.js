@@ -494,9 +494,14 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
-  // Check URL parameters (e.g. ?view=dashboard to directly open dashboard)
+  // Check URL parameters (e.g. ?view=dashboard or ?view=results to directly open corresponding view)
   const urlParams = new URLSearchParams(window.location.search);
-  if (urlParams.get('view') === 'dashboard') {
+  const paramView = urlParams.get('view');
+  if (paramView === 'dashboard') {
     showDashboard();
+  } else if (paramView === 'results') {
+    showDashboard();
+    const resultLink = document.querySelector('.portal-nav-link[data-view="results"]');
+    if (resultLink) resultLink.click();
   }
 });

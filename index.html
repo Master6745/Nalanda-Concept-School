@@ -34,20 +34,20 @@
           </div>
           <div class="ticker-item">
             <span>Annual Science, Math & Robotics Concept Expo 2026 scheduled for this Saturday!</span>
-            <a href="#gallery" class="ticker-link">View Details <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="gallery.html" class="ticker-link">View Details <i class="fa-solid fa-arrow-right"></i></a>
           </div>
           <div class="ticker-item">
             <span>Nalanda Concept School wins 1st Prize in State Inter-School Championship! 🏆</span>
-            <a href="#gallery" class="ticker-link">See Photos <i class="fa-solid fa-arrow-right"></i></a>
+            <a href="gallery.html" class="ticker-link">See Photos <i class="fa-solid fa-arrow-right"></i></a>
           </div>
         </div>
       </div>
       
       <div class="announcement-right">
         <div class="quick-contact">
-          <a href="tel:+919431098765"><i class="fa-solid fa-phone"></i> +91 94310 98765</a>
+          <a href="tel:+916203066267"><i class="fa-solid fa-phone"></i> +91 62030 66267</a>
           <span class="divider">|</span>
-          <a href="mailto:info@nalandaschool.edu"><i class="fa-solid fa-envelope"></i> info@nalandaschool.edu</a>
+          <a href="mailto:sdeducation024@gmail.com"><i class="fa-solid fa-envelope"></i> sdeducation024@gmail.com</a>
         </div>
         <button class="announcement-close" id="closeAnnouncement" title="Dismiss banner" aria-label="Close Announcement">
           <i class="fa-solid fa-xmark"></i>
@@ -73,19 +73,84 @@
       <!-- Desktop Nav Menu -->
       <ul class="nav-links" id="navLinks">
         <li><a href="#" class="nav-item active">Home</a></li>
-        <li><a href="#about" class="nav-item">About Us</a></li>
-        <li><a href="#gallery" class="nav-item">Campus Gallery</a></li>
+
+        <!-- School Dropdown -->
+        <li class="nav-dropdown-item">
+          <a href="#about" class="nav-item nav-dropdown-toggle" id="schoolDropdownToggle" role="button" aria-haspopup="true" aria-expanded="false">
+            <span>School</span>
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+          </a>
+          <ul class="dropdown-menu" aria-labelledby="schoolDropdownToggle">
+            <li>
+              <a href="#about" class="dropdown-link">
+                <i class="fa-solid fa-school"></i>
+                <span>About School</span>
+              </a>
+            </li>
+            <li>
+              <a href="portal.html?view=results" class="dropdown-link">
+                <i class="fa-solid fa-square-poll-vertical"></i>
+                <span>Result</span>
+              </a>
+            </li>
+            <li>
+              <a href="admissions.html#fees" class="dropdown-link">
+                <i class="fa-solid fa-receipt"></i>
+                <span>Fee Structure</span>
+              </a>
+            </li>
+            <li>
+              <a href="#faculties" class="dropdown-link">
+                <i class="fa-solid fa-chalkboard-user"></i>
+                <span>Faculties</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
+        <li><a href="gallery.html" class="nav-item">Gallery</a></li>
         <li><a href="#features" class="nav-item">Why Choose Us</a></li>
-        <li><a href="#contact" class="nav-item">Contact & Location</a></li>
+        <li><a href="#contact" class="nav-item">Contacts</a></li>
+
+        <!-- More Dropdown -->
+        <li class="nav-dropdown-item">
+          <a href="#" class="nav-item nav-dropdown-toggle" id="moreDropdownToggle" role="button" aria-haspopup="true" aria-expanded="false">
+            <span>More</span>
+            <i class="fa-solid fa-chevron-down dropdown-arrow"></i>
+          </a>
+          <ul class="dropdown-menu dropdown-menu-right" aria-labelledby="moreDropdownToggle">
+            <li>
+              <a href="admissions.html#apply" class="dropdown-link dropdown-highlight">
+                <i class="fa-solid fa-file-signature"></i>
+                <span>Apply for Admission</span>
+              </a>
+            </li>
+            <li>
+              <a href="admissions.html#process" class="dropdown-link">
+                <i class="fa-solid fa-list-check"></i>
+                <span>Admission Steps</span>
+              </a>
+            </li>
+            <li>
+              <a href="admissions.html#track" class="dropdown-link">
+                <i class="fa-solid fa-magnifying-glass"></i>
+                <span>Track Status</span>
+              </a>
+            </li>
+          </ul>
+        </li>
+
         <li class="mobile-only-action">
-          <a href="admissions.html" class="btn btn-primary btn-block">Admissions Portal 2026-27</a>
+          <a href="login.html" class="btn btn-primary btn-block">
+            <i class="fa-solid fa-graduation-cap"></i> Student Portal
+          </a>
         </li>
       </ul>
 
       <div class="nav-actions">
-        <a href="admissions.html" class="btn btn-primary nav-cta">
-          <span>Admissions Portal</span>
-          <i class="fa-solid fa-arrow-up-right-from-square"></i>
+        <a href="login.html" class="btn btn-primary nav-cta" title="Student Portal Sign In">
+          <i class="fa-solid fa-graduation-cap"></i>
+          <span>Student Portal</span>
         </a>
         <button class="mobile-toggle" id="mobileToggle" aria-label="Toggle navigation menu">
           <i class="fa-solid fa-bars"></i>
@@ -106,7 +171,7 @@
         Rooted in deep conceptual understanding and holistic mentorship, Nalanda Concept School empowers students from Pre-Primary to High School with critical inquiry, experiential STEM labs, sports excellence, and moral integrity.
       </p>
       <div class="hero-buttons">
-        <a href="#gallery" class="btn btn-primary btn-lg"><i class="fa-solid fa-images"></i> Explore Campus Tour</a>
+        <a href="gallery.html" class="btn btn-primary btn-lg"><i class="fa-solid fa-images"></i> Explore Gallery</a>
         <a href="#features" class="btn btn-outline btn-lg"><i class="fa-solid fa-compass"></i> Discover Salient Features</a>
       </div>
       
@@ -136,162 +201,113 @@
   </section>
 
   <!-- ==============================================
-       3. GALLERY DISPLAY & PREVIEW SECTION
+       CAMPUS GLIMPSE SECTION (SLIDESHOW)
   ============================================== -->
-  <section class="gallery-section" id="gallery">
+  <section class="glimpse-section" id="glimpse">
     <div class="container">
       <div class="section-header text-center">
-        <span class="section-tag">Campus Life & Infrastructure</span>
-        <h2 class="section-title">A Glimpse Into Our Vibrant School</h2>
+        <span class="section-tag">Campus Glimpse</span>
+        <h2 class="section-title">A Glimpse Into Nalanda Concept School</h2>
         <p class="section-subtitle">
-          Experience our state-of-the-art learning environments, lush green campus, and vibrant student activities. Click any photo to open the interactive full-screen preview.
+          Explore our vibrant learning spaces, world-class science labs, sports arena, and serene campus grounds in this photo gallery.
         </p>
       </div>
 
-      <!-- Gallery Filter Buttons -->
-      <div class="gallery-filters">
-        <button class="filter-btn active" data-filter="all">All Photos</button>
-        <button class="filter-btn" data-filter="campus">Campus & Grounds</button>
-        <button class="filter-btn" data-filter="academics">Smart Labs & Classes</button>
-        <button class="filter-btn" data-filter="sports">Sports & Athletics</button>
-        <button class="filter-btn" data-filter="arts">Arts & Activities</button>
-      </div>
-
-      <!-- Gallery Grid -->
-      <div class="gallery-grid" id="galleryGrid">
-        
-        <!-- Item 1 -->
-        <div class="gallery-card" data-category="campus" data-index="0">
-          <div class="gallery-image-wrap">
-            <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1000&q=80" alt="Main Academic Quad & Nalanda Heritage Block" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-category-badge">Campus</span>
-              <h3 class="gallery-image-title">Main Academic Quad & Nalanda Heritage Block</h3>
-              <p class="gallery-image-sub">Lush green campus inspired by the classical red brick architecture of Nalanda</p>
-              <div class="preview-btn">
-                <i class="fa-solid fa-expand"></i> Preview
+      <!-- Slideshow Window (5 distinct images) -->
+      <div class="glimpse-slideshow-container">
+        <div class="glimpse-slideshow-window" id="glimpseSlideshow" tabindex="0" aria-label="Campus Glimpse Slideshow">
+          
+          <!-- Slide 1: Campus Infrastructure -->
+          <div class="glimpse-slide active" data-index="0">
+            <img src="https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=80" alt="Nalanda Campus & Architectural Grounds">
+            <div class="glimpse-caption">
+              <div class="glimpse-caption-content">
+                <span class="glimpse-badge"><i class="fa-solid fa-school"></i> Campus & Grounds</span>
+                <h3 class="glimpse-slide-title">Main Academic Quad & Nalanda Heritage Block</h3>
+                <p class="glimpse-slide-desc">Lush green expansive campus inspired by Nalanda's classical legacy, built with modern architectural excellence.</p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Item 2 -->
-        <div class="gallery-card" data-category="academics" data-index="1">
-          <div class="gallery-image-wrap">
-            <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1000&q=80" alt="Aryabhata STEM & Science Innovation Labs" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-category-badge">Academics</span>
-              <h3 class="gallery-image-title">Aryabhata STEM & Science Labs</h3>
-              <p class="gallery-image-sub">Hands-on physics, chemistry, biology and computer coding research</p>
-              <div class="preview-btn">
-                <i class="fa-solid fa-expand"></i> Preview
+          <!-- Slide 2: STEM Labs -->
+          <div class="glimpse-slide" data-index="1">
+            <img src="https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1400&q=80" alt="Aryabhata STEM & Science Innovation Labs">
+            <div class="glimpse-caption">
+              <div class="glimpse-caption-content">
+                <span class="glimpse-badge"><i class="fa-solid fa-flask"></i> Science & Innovation</span>
+                <h3 class="glimpse-slide-title">Aryabhata STEM & Innovation Labs</h3>
+                <p class="glimpse-slide-desc">Hands-on practical research across physics, chemistry, biology, robotics, and computational logic.</p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Item 3 -->
-        <div class="gallery-card" data-category="sports" data-index="2">
-          <div class="gallery-image-wrap">
-            <img src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1000&q=80" alt="Birsa Munda Sports Complex & Cricket Ground" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-category-badge">Sports</span>
-              <h3 class="gallery-image-title">Birsa Munda Sports & Cricket Arena</h3>
-              <p class="gallery-image-sub">Cricket turf ground, football arena, athletic track, and morning yoga</p>
-              <div class="preview-btn">
-                <i class="fa-solid fa-expand"></i> Preview
+          <!-- Slide 3: Smart Classrooms -->
+          <div class="glimpse-slide" data-index="2">
+            <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1400&q=80" alt="Interactive Smart Concept Classrooms">
+            <div class="glimpse-caption">
+              <div class="glimpse-caption-content">
+                <span class="glimpse-badge"><i class="fa-solid fa-chalkboard-user"></i> Digital Learning</span>
+                <h3 class="glimpse-slide-title">Interactive Smart Concept Classrooms</h3>
+                <p class="glimpse-slide-desc">Digitally enabled multimedia smartboards fostering active participation and deep conceptual mastery.</p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Item 4 -->
-        <div class="gallery-card" data-category="academics" data-index="3">
-          <div class="gallery-image-wrap">
-            <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1000&q=80" alt="Dharmaganja Central Knowledge Library" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-category-badge">Academics</span>
-              <h3 class="gallery-image-title">Dharmaganja Central Library</h3>
-              <p class="gallery-image-sub">Over 35,000 reference volumes, Olympiad resources, and silent study chambers</p>
-              <div class="preview-btn">
-                <i class="fa-solid fa-expand"></i> Preview
+          <!-- Slide 4: Sports Arena -->
+          <div class="glimpse-slide" data-index="3">
+            <img src="https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80" alt="Birsa Munda Sports Complex & Cricket Ground">
+            <div class="glimpse-caption">
+              <div class="glimpse-caption-content">
+                <span class="glimpse-badge"><i class="fa-solid fa-volleyball"></i> Sports & Athletics</span>
+                <h3 class="glimpse-slide-title">Birsa Munda Sports Arena & Cricket Complex</h3>
+                <p class="glimpse-slide-desc">Dedicated cricket turf, football grounds, athletic track, and morning yoga for holistic fitness.</p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Item 5 -->
-        <div class="gallery-card" data-category="arts" data-index="4">
-          <div class="gallery-image-wrap">
-            <img src="https://images.unsplash.com/photo-1511578314322-379afb476865?auto=format&fit=crop&w=1000&q=80" alt="Chanakya Cultural Auditorium" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-category-badge">Arts</span>
-              <h3 class="gallery-image-title">Chanakya Cultural Auditorium</h3>
-              <p class="gallery-image-sub">Air-conditioned 900-seat amphitheatre for music, drama, debates & youth parliament</p>
-              <div class="preview-btn">
-                <i class="fa-solid fa-expand"></i> Preview
+          <!-- Slide 5: Central Library -->
+          <div class="glimpse-slide" data-index="4">
+            <img src="https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=80" alt="Dharmaganja Central Knowledge Library">
+            <div class="glimpse-caption">
+              <div class="glimpse-caption-content">
+                <span class="glimpse-badge"><i class="fa-solid fa-book-open"></i> Central Library</span>
+                <h3 class="glimpse-slide-title">Dharmaganja Central Knowledge Library</h3>
+                <p class="glimpse-slide-desc">Over 35,000 reference titles, competitive exam materials, and peaceful study sanctuaries.</p>
               </div>
             </div>
           </div>
-        </div>
 
-        <!-- Item 6 -->
-        <div class="gallery-card" data-category="academics" data-index="5">
-          <div class="gallery-image-wrap">
-            <img src="https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1000&q=80" alt="Interactive Smart Concept Classrooms" loading="lazy">
-            <div class="gallery-overlay">
-              <span class="gallery-category-badge">Academics</span>
-              <h3 class="gallery-image-title">Smart Concept Classrooms</h3>
-              <p class="gallery-image-sub">Digitally enabled multimedia smartboards fostering deep conceptual clarity</p>
-              <div class="preview-btn">
-                <i class="fa-solid fa-expand"></i> Preview
-              </div>
-            </div>
+          <!-- Navigation Controls -->
+          <button class="glimpse-nav glimpse-nav-prev" id="glimpsePrev" aria-label="Previous Slide">
+            <i class="fa-solid fa-chevron-left"></i>
+          </button>
+          <button class="glimpse-nav glimpse-nav-next" id="glimpseNext" aria-label="Next Slide">
+            <i class="fa-solid fa-chevron-right"></i>
+          </button>
+
+          <!-- Progress Bar -->
+          <div class="glimpse-progress-bar">
+            <div class="glimpse-progress-fill" id="glimpseProgress"></div>
           </div>
         </div>
 
+        <!-- Dot Navigation Indicators -->
+        <div class="glimpse-dots" id="glimpseDots" role="tablist" aria-label="Slide indicators">
+          <button class="glimpse-dot active" data-index="0" aria-label="Go to Slide 1: Campus & Grounds" title="Campus & Grounds"></button>
+          <button class="glimpse-dot" data-index="1" aria-label="Go to Slide 2: Science & Innovation" title="Science & Innovation"></button>
+          <button class="glimpse-dot" data-index="2" aria-label="Go to Slide 3: Digital Learning" title="Digital Learning"></button>
+          <button class="glimpse-dot" data-index="3" aria-label="Go to Slide 4: Sports & Athletics" title="Sports & Athletics"></button>
+          <button class="glimpse-dot" data-index="4" aria-label="Go to Slide 5: Central Library" title="Central Library"></button>
+        </div>
       </div>
     </div>
   </section>
 
   <!-- ==============================================
-       LIGHTBOX / PREVIEW MODAL
-  ============================================== -->
-  <div class="lightbox-modal" id="lightboxModal" aria-hidden="true" role="dialog">
-    <div class="lightbox-backdrop" id="lightboxBackdrop"></div>
-    <div class="lightbox-content">
-      <button class="lightbox-close" id="lightboxClose" aria-label="Close Preview">
-        <i class="fa-solid fa-xmark"></i>
-      </button>
-
-      <button class="lightbox-nav lightbox-prev" id="lightboxPrev" aria-label="Previous Image">
-        <i class="fa-solid fa-chevron-left"></i>
-      </button>
-
-      <div class="lightbox-main">
-        <div class="lightbox-img-wrapper">
-          <img src="" alt="Full preview" id="lightboxImg">
-        </div>
-        <div class="lightbox-caption">
-          <div class="caption-text">
-            <span class="lightbox-badge" id="lightboxCategory">Campus</span>
-            <h3 id="lightboxTitle">Image Title</h3>
-            <p id="lightboxDescription">Description goes here</p>
-          </div>
-          <div class="lightbox-counter" id="lightboxCounter">1 / 6</div>
-        </div>
-      </div>
-
-      <button class="lightbox-nav lightbox-next" id="lightboxNext" aria-label="Next Image">
-        <i class="fa-solid fa-chevron-right"></i>
-      </button>
-    </div>
-  </div>
-
-  <!-- ==============================================
        4. SALIENT FEATURES OF THE SCHOOL
   ============================================== -->
   <section class="features-section" id="features">
+    <div id="about" style="position: relative; top: -90px; visibility: hidden;"></div>
     <div class="container">
       <div class="section-header text-center">
         <span class="section-tag">Distinctive Advantage</span>
@@ -399,15 +415,16 @@
           <h3>Ready to experience our campus in person?</h3>
           <p>Book a guided family campus tour with our admissions counselor today.</p>
         </div>
-        <a href="#contact" class="btn btn-light btn-lg">Schedule Campus Tour <i class="fa-solid fa-calendar-check"></i></a>
+        <a href="https://wa.me/916203066267?text=Hello%20Sir%2C%20I%20would%20like%20to%20schedule%20a%20campus%20tour%20at%20Nalanda%20Concept%20School." target="_blank" rel="noopener noreferrer" class="btn btn-light btn-lg">Schedule Campus Tour <i class="fa-brands fa-whatsapp"></i></a>
       </div>
     </div>
   </section>
 
   <!-- ==============================================
-       WORDS OF INSPIRATION (DIRECTOR & PRINCIPAL)
+       WORDS OF INSPIRATION (DIRECTOR & PRINCIPAL & FACULTIES)
   ============================================== -->
   <section class="leadership-section" id="inspiration">
+    <div id="faculties" style="position: relative; top: -90px; visibility: hidden;"></div>
     <div class="container">
       <div class="section-header text-center compact-header">
         <span class="section-tag">Words of Inspiration</span>
@@ -423,15 +440,15 @@
         <article class="leadership-card director-card">
           <div class="leader-profile-bar">
             <div class="leader-avatar-wrap">
-              <img src="https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=600&q=85" alt="Sri K. S. Rao, Director" loading="lazy">
+              <img src="images/director.jpg" alt="Akhilesh Kumar, Director" loading="lazy" style="object-position: center 15%;">
             </div>
             <div class="leader-info">
               <div class="leader-badge-row">
                 <span class="leadership-badge director-badge"><i class="fa-solid fa-user-tie"></i> Director</span>
                 <span class="leader-tenure-pill"><i class="fa-solid fa-award"></i> 26+ Yrs Exp.</span>
               </div>
-              <h3 class="leader-name">Sri K. S. Rao</h3>
-              <span class="leader-credentials-sub">Ph.D. Educational Leadership &bull; Founder</span>
+              <h3 class="leader-name">Akhilesh Kumar</h3>
+              <span class="leader-credentials-sub">Educational Leadership &bull; Founder</span>
             </div>
           </div>
 
@@ -452,11 +469,11 @@
 
               <div class="leader-footer-compact">
                 <div class="signature-box">
-                  <div class="signature-stylized">K. S. Rao</div>
+                  <div class="signature-stylized">Akhilesh Kumar</div>
                   <span class="signature-caption">Director, Nalanda Concept School</span>
                 </div>
-                <a href="mailto:director@nalandaschool.edu" class="leader-contact-link-compact" title="Email Director">
-                  <i class="fa-solid fa-envelope"></i> director@nalandaschool.edu
+                <a href="tel:+916203066267" class="leader-contact-link-compact" title="Call Director">
+                  <i class="fa-solid fa-phone"></i> +91 62030 66267
                 </a>
               </div>
             </div>
@@ -467,15 +484,15 @@
         <article class="leadership-card principal-card">
           <div class="leader-profile-bar">
             <div class="leader-avatar-wrap">
-              <img src="https://images.unsplash.com/photo-1573496359142-b8d87734a5a2?auto=format&fit=crop&w=600&q=85" alt="Dr. Ananya Reddy, Principal" loading="lazy">
+              <img src="images/principal.jpg" alt="Nishant Ranjan, Principal" loading="lazy">
             </div>
             <div class="leader-info">
               <div class="leader-badge-row">
                 <span class="leadership-badge principal-badge"><i class="fa-solid fa-graduation-cap"></i> Principal</span>
                 <span class="leader-tenure-pill"><i class="fa-solid fa-book-bookmark"></i> Curriculum Specialist</span>
               </div>
-              <h3 class="leader-name">Dr. Ananya Reddy</h3>
-              <span class="leader-credentials-sub">M.Ed. Curriculum Design &bull; Gold Medalist</span>
+              <h3 class="leader-name">Nishant Ranjan</h3>
+              <span class="leader-credentials-sub">Curriculum Design &bull; Educational Administration</span>
             </div>
           </div>
 
@@ -496,11 +513,11 @@
 
               <div class="leader-footer-compact">
                 <div class="signature-box">
-                  <div class="signature-stylized">Ananya Reddy</div>
+                  <div class="signature-stylized">Nishant Ranjan</div>
                   <span class="signature-caption">Principal, Nalanda Concept School</span>
                 </div>
-                <a href="mailto:principal@nalandaschool.edu" class="leader-contact-link-compact" title="Email Principal">
-                  <i class="fa-solid fa-envelope"></i> principal@nalandaschool.edu
+                <a href="tel:+917903713671" class="leader-contact-link-compact" title="Call Principal">
+                  <i class="fa-solid fa-phone"></i> +91 79037 13671
                 </a>
               </div>
             </div>
@@ -549,7 +566,7 @@
           <h4 class="footer-heading">Quick Links</h4>
           <ul class="footer-link-list">
             <li><a href="#inspiration"><i class="fa-solid fa-angle-right"></i> Words of Inspiration</a></li>
-            <li><a href="#gallery"><i class="fa-solid fa-angle-right"></i> Photo & Media Gallery</a></li>
+            <li><a href="gallery.html"><i class="fa-solid fa-angle-right"></i> Photo & Media Gallery</a></li>
             <li><a href="#features"><i class="fa-solid fa-angle-right"></i> Salient Features & Labs</a></li>
             <li><a href="#about"><i class="fa-solid fa-angle-right"></i> Vision & Heritage</a></li>
             <li><a href="admissions.html"><i class="fa-solid fa-angle-right"></i> Online Admissions Portal 2026-27</a></li>
@@ -575,30 +592,28 @@
               <div class="contact-icon"><i class="fa-solid fa-location-dot"></i></div>
               <div class="contact-body">
                 <strong>Main Campus Address:</strong>
-                <span>Nalanda Concept School Campus, NH-31, Near New Nalanda University, Rajgir Road, Nalanda, Bihar – 803111, India</span>
-                <span class="text-muted" style="font-size:0.8rem; margin-top:2px;">(Patna City Office: 3rd Floor, Loknayak Jai Prakash Bhawan, Dak Bungalow, Patna 800001)</span>
+                <span>Near Four lane Bypass ,nahub More ,Railway station road,Rajgir ,nalanda,Bihar,803116</span>
               </div>
             </li>
             <li>
               <div class="contact-icon"><i class="fa-solid fa-phone"></i></div>
               <div class="contact-body">
                 <strong>General Enquiries:</strong>
-                <a href="tel:+919431098765">+91 94310 98765</a> / <a href="tel:+916112255400">+91 (06112) 255-400</a>
+                <a href="tel:+916203066267">+91 62030 66267</a> / <a href="tel:+917834911251">+91 78349 11251</a>
               </div>
             </li>
             <li>
               <div class="contact-icon"><i class="fa-solid fa-envelope"></i></div>
               <div class="contact-body">
                 <strong>Email Address:</strong>
-                <a href="mailto:info@nalandaschool.edu">info@nalandaschool.edu</a><br>
-                <a href="mailto:admissions@nalandaschool.edu">admissions@nalandaschool.edu</a>
+                <a href="mailto:sdeducation024@gmail.com">sdeducation024@gmail.com</a>
               </div>
             </li>
             <li>
               <div class="contact-icon"><i class="fa-solid fa-bed"></i></div>
               <div class="contact-body">
                 <strong>Residential & Boarding Desk:</strong>
-                <span>+91 94310 98770 (Hostel Warden & Student Care)</span>
+                <a href="tel:+916203066267">+91 62030 66267</a>
               </div>
             </li>
           </ul>
@@ -608,21 +623,21 @@
         <div class="footer-col footer-map-col">
           <h4 class="footer-heading">Find Our Campus</h4>
           <p class="map-helper-text">
-            Situated on the historic Rajgir-Nalanda educational highway, conveniently reachable from Patna and across Bihar.
+            Situated near the Four Lane Bypass &amp; Railway Station Road in Rajgir, easily accessible from across Nalanda and Bihar.
           </p>
           <div class="map-viewer-wrapper">
             <iframe 
-              src="https://www.google.com/maps/embed?pb=!1m18!1m12!1m3!1d14470.835474681652!2d85.43881267863116!3d25.135766292415174!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!3m3!1m2!1s0x39f2f558bc1a3b1f%3A0xc15e21544a4f1be6!2sNalanda%20University%2C%20Rajgir%2C%20Bihar%20803116!5e0!3m2!1sen!2sin!4v1700000000000!5m2!1sen!2sin" 
+              src="https://www.google.com/maps/embed?pb=!1m14!1m12!1m3!1d232.62807057734474!2d85.41465424072685!3d25.04653494156088!2m3!1f0!2f0!3f0!3m2!1i1024!2i768!4f13.1!5e1!3m2!1sen!2sin!4v1793688988677!5m2!1sen!2sin" 
               width="100%" 
               height="230" 
               style="border:0;" 
               allowfullscreen="" 
               loading="lazy" 
-              referrerpolicy="no-referrer-when-downgrade"
-              title="Nalanda Concept School Campus Map Location, Bihar">
+              referrerpolicy="strict-origin-when-cross-origin"
+              title="Nalanda Concept School Exact Campus Map Location">
             </iframe>
             <div class="map-action-bar">
-              <a href="https://maps.google.com/?q=Nalanda+University+Rajgir+Bihar" target="_blank" rel="noopener noreferrer" class="map-directions-btn">
+              <a href="https://maps.google.com/?q=25.0465349,85.4146542" target="_blank" rel="noopener noreferrer" class="map-directions-btn">
                 <i class="fa-solid fa-diamond-turn-right"></i> Get Driving Directions
               </a>
               <span class="visitor-parking-badge"><i class="fa-solid fa-square-parking"></i> Visitor Parking Available</span>
@@ -654,6 +669,47 @@
   <button class="scroll-top-btn" id="scrollTopBtn" title="Back to top" aria-label="Back to top">
     <i class="fa-solid fa-arrow-up"></i>
   </button>
+
+  <!-- ==============================================
+       FIXED ADMISSION BOX POPUP
+       (Remains fixed on screen during scrolling until clicked cross)
+  ============================================== -->
+  <aside class="admission-box-popup" id="admissionBoxPopup" aria-label="Admissions Open Notice">
+    <div class="admission-popup-card">
+      <button type="button" class="admission-popup-close" id="closeAdmissionPopup" aria-label="Close Admissions Notice" title="Dismiss notice">
+        <i class="fa-solid fa-xmark"></i>
+      </button>
+      
+      <div class="admission-popup-header">
+        <span class="admission-popup-badge">
+          <span class="live-dot"></span> ADMISSIONS OPEN 2026-27
+        </span>
+      </div>
+
+      <div class="admission-popup-body">
+        <h3 class="admission-popup-title">Admissions Open 2026-27</h3>
+        <p class="admission-popup-desc">
+          Enroll your child at Nalanda Concept School. Offering concept-driven CBSE curriculum, modern STEM labs, and sports excellence.
+        </p>
+        
+        <ul class="admission-popup-features">
+          <li><i class="fa-solid fa-circle-check"></i> Nursery to Class X Admissions</li>
+          <li><i class="fa-solid fa-circle-check"></i> Day-Boarding & Residential Wing</li>
+          <li><i class="fa-solid fa-circle-check"></i> Safe GPS School Bus Transport</li>
+        </ul>
+      </div>
+
+      <div class="admission-popup-actions">
+        <a href="admissions.html" class="btn btn-primary admission-popup-btn">
+          <span>Apply for Admission</span>
+          <i class="fa-solid fa-arrow-right"></i>
+        </a>
+        <div class="admission-popup-contact">
+          <i class="fa-solid fa-phone"></i> Helpline: <a href="tel:+916203066267">+91 62030 66267</a>
+        </div>
+      </div>
+    </div>
+  </aside>
 
   <!-- JavaScript -->
   <script src="js/main.js"></script>
