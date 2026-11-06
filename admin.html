@@ -105,6 +105,12 @@
             <span>Attendance Log</span>
           </a>
         </li>
+        <li class="admin-nav-item" id="navItemNotices">
+          <a href="#notices" class="admin-nav-link btn-admin-only" data-view="notices">
+            <i class="fa-solid fa-bullhorn"></i>
+            <span>Notice Board</span>
+          </a>
+        </li>
       </ul>
 
       <div class="admin-sidebar-footer">
@@ -712,6 +718,79 @@
               <!-- Populated dynamically by JS -->
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW: NOTICE BOARD MANAGEMENT (Admin Only)
+      ============================================== -->
+      <section class="admin-view-panel" id="view-notices">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2><i class="fa-solid fa-bullhorn" style="color:var(--admin-gold);"></i> Notice Board Management</h2>
+            <p>Publish, manage, and remove school notices & circulars. Uploaded documents are stored securely on Google Drive.</p>
+          </div>
+        </div>
+
+        <div class="admin-grid-2col" style="gap: 1.5rem;">
+          <!-- Left Column: Publish New Notice -->
+          <div class="admin-card-container">
+            <div class="admin-card-header">
+              <h3><i class="fa-solid fa-cloud-arrow-up" style="color:#16a34a;"></i> Publish New Notice</h3>
+            </div>
+            <form id="formPublishNotice" style="padding: 1.25rem;">
+              <div class="admin-form-group">
+                <label class="admin-form-label">Notice Heading *</label>
+                <input type="text" id="noticeTitle" class="admin-input-control" placeholder="e.g. Half-Yearly Examination Schedule 2026-27" required maxlength="200">
+              </div>
+
+              <div class="admin-form-group">
+                <label class="admin-form-label">Category</label>
+                <select id="noticeCategory" class="admin-input-control">
+                  <option value="General">General</option>
+                  <option value="Academic">Academic</option>
+                  <option value="Examination">Examination</option>
+                  <option value="Holiday">Holiday</option>
+                  <option value="Circular">Circular</option>
+                  <option value="Admission">Admission</option>
+                  <option value="Event">Event</option>
+                  <option value="Other">Other</option>
+                </select>
+              </div>
+
+              <div class="admin-form-group">
+                <label class="admin-form-label">Upload Document (PDF, Image, or Word) *</label>
+                <div id="noticeDropZone" style="border: 2px dashed #cbd5e1; border-radius: 12px; padding: 2rem 1rem; text-align: center; cursor: pointer; transition: all 0.3s ease; background: #f8fafc;">
+                  <i class="fa-solid fa-file-arrow-up" style="font-size: 2rem; color: #94a3b8; margin-bottom: 0.5rem; display:block;"></i>
+                  <p style="color: #64748b; margin: 0; font-size: 0.9rem;">Click or drag & drop your file here</p>
+                  <p id="noticeFileName" style="color: #0a4d2e; font-weight: 700; margin: 0.5rem 0 0; font-size: 0.88rem; display:none;"></p>
+                  <input type="file" id="noticeFileInput" accept=".pdf,.jpg,.jpeg,.png,.webp,.doc,.docx" style="display: none;">
+                </div>
+              </div>
+
+              <div id="noticeUploadStatus" style="display: none; padding: 0.75rem; border-radius: 8px; margin-bottom: 1rem; font-size: 0.88rem; font-weight: 600;"></div>
+
+              <button type="submit" id="btnPublishNotice" class="btn-admin-primary" style="width: 100%; justify-content: center; padding: 0.85rem; font-size: 1rem;">
+                <i class="fa-solid fa-paper-plane"></i> Publish Notice
+              </button>
+            </form>
+          </div>
+
+          <!-- Right Column: Published Notices List -->
+          <div class="admin-card-container">
+            <div class="admin-card-header">
+              <h3><i class="fa-solid fa-list-check" style="color:var(--admin-gold);"></i> Published Notices</h3>
+              <button type="button" class="btn-admin-outline-sm" id="btnRefreshNotices" title="Refresh list">
+                <i class="fa-solid fa-arrows-rotate"></i>
+              </button>
+            </div>
+            <div id="adminNoticesList" style="padding: 1rem; max-height: 520px; overflow-y: auto;">
+              <div style="text-align: center; padding: 2rem; color: #94a3b8;">
+                <i class="fa-solid fa-spinner fa-spin" style="font-size: 1.5rem; display:block; margin-bottom: 0.5rem;"></i>
+                Loading notices...
+              </div>
+            </div>
+          </div>
         </div>
       </section>
 

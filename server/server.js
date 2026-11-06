@@ -7,12 +7,13 @@ const { connectDB } = require('./config/db');
 const authRoutes = require('./routes/auth');
 const studentRoutes = require('./routes/student');
 const adminRoutes = require('./routes/admin');
+const noticeRoutes = require('./routes/notices');
 
 const app = express();
 
 // Middleware
 app.use(cors({
-  origin: '*', // Allow frontend development requests
+  origin: (origin, callback) => callback(null, true), // Dynamically allow all origins (file://, localhost, live-server)
   credentials: true,
 }));
 app.use(express.json());
@@ -25,6 +26,7 @@ app.use(express.static(path.join(__dirname, '..')));
 app.use('/api/auth', authRoutes);
 app.use('/api/student', studentRoutes);
 app.use('/api/admin', adminRoutes);
+app.use('/api/notices', noticeRoutes);
 
 // Root health check endpoint
 app.get('/api/health', (req, res) => {

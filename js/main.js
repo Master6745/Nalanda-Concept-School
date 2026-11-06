@@ -10,22 +10,31 @@ document.addEventListener('DOMContentLoaded', () => {
      ========================================================== */
   const announcementBar = document.getElementById('announcementBar');
   const closeAnnouncementBtn = document.getElementById('closeAnnouncement');
-  const tickerItems = document.querySelectorAll('.ticker-item');
-  let currentTickerIndex = 0;
+  const tickerWrapper = document.getElementById('announcementTickerWrapper') || document.querySelector('.ticker-wrapper');
   let tickerTimer = null;
 
-  if (tickerItems.length > 1) {
+  function runTickerRotation() {
+    if (tickerTimer) clearInterval(tickerTimer);
+    if (!tickerWrapper) return;
+    const items = tickerWrapper.querySelectorAll('.ticker-item');
+    if (items.length <= 1) return;
+
+    let currentIndex = 0;
+    items.forEach((it, idx) => it.classList.toggle('active', idx === 0));
+
     tickerTimer = setInterval(() => {
-      tickerItems[currentTickerIndex].classList.remove('active');
-      currentTickerIndex = (currentTickerIndex + 1) % tickerItems.length;
-      tickerItems[currentTickerIndex].classList.add('active');
+      items[currentIndex].classList.remove('active');
+      currentIndex = (currentIndex + 1) % items.length;
+      items[currentIndex].classList.add('active');
     }, 4500);
   }
+
+  runTickerRotation();
 
   if (closeAnnouncementBtn && announcementBar) {
     closeAnnouncementBtn.addEventListener('click', () => {
       announcementBar.classList.add('closed');
-      clearInterval(tickerTimer);
+      if (tickerTimer) clearInterval(tickerTimer);
     });
   }
 
@@ -747,5 +756,125 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   DriveGalleryNamespace.init();
+
+  /* ==========================================================
+     NOTICE BOARD LOADER (Home Page)
+     ========================================================== */
+  const homeNoticesList = document.getElementById('homeNoticesList');
+  if (homeNoticesList) {
+    loadHomeNotices();
+  }
+
+  async function loadHomeNotices() {
+    try {
+      const apiBase = window.location.port === '5000' ? '' : 'http://localhost:5000';
+
+      let res;
+      try {
+        res = await fetch(`${apiBase}/api/notices`);
+      } catch (e) {
+        if (apiBase.includes('localhost')) {
+          res = await fetch('http://127.0.0.1:5000/api/notices');
+        } else {
+          throw e;
+        }
+      }
+
+      const data = await res.json();
+
+      if (!data.success || !data.notices || data.notices.length === 0) {
+        homeNoticesList.innerHTML = `
+          <div class="notices-empty">
+            <i class="fa-regular fa-folder-open"></i>
+            <span>No notices or circulars published at the moment. Please check back later.</span>
+          </div>
+        `;
+        return;
+      }
+
+      const now = new Date();
+      const categoryColors = {
+        General: { bg: '#f1f5f9', text: '#475569' },
+        Academic: { bg: '#dbeafe', text: '#1d4ed8' },
+        Examination: { bg: '#f3e8ff', text: '#6d28d9' },
+        Holiday: { bg: '#dcfce7', text: '#15803d' },
+        Circular: { bg: '#cffafe', text: '#0e7490' },
+        Admission: { bg: '#fef3c7', text: '#b45309' },
+        Event: { bg: '#fce7f3', text: '#be185d' },
+        Other: { bg: '#f3f4f6', text: '#374151' }
+      };
+
+      homeNoticesList.innerHTML = data.notices.map(notice => {
+        const publishDate = new Date(notice.publishDate);
+        const formattedDate = publishDate.toLocaleDateString('en-IN', {
+          day: '2-digit',
+          month: 'short',
+          year: 'numeric'
+        });
+
+        // Check if published within last 7 days
+        const diffDays = Math.floor((now - publishDate) / (1000 * 60 * 60 * 24));
+        const isNew = diffDays <= 7;
+
+        const cat = categoryColors[notice.category] || categoryColors.General;
+
+        return `
+          <a href="${notice.driveViewLink}" target="_blank" rel="noopener noreferrer" class="notice-item-card" title="Click to view document: ${notice.title}">
+            <div class="notice-left-col">
+              <div class="notice-icon-box">
+                <i class="fa-solid fa-file-pdf"></i>
+              </div>
+              <div class="notice-details">
+                <div class="notice-meta-row">
+                  <span class="notice-category-badge" style="background:${cat.bg}; color:${cat.text};">
+                    ${notice.category}
+                  </span>
+                  <span class="notice-date-badge">
+                    <i class="fa-regular fa-calendar"></i> ${formattedDate}
+                  </span>
+                  ${isNew ? '<span class="notice-new-tag">NEW</span>' : ''}
+                </div>
+                <h3 class="notice-heading-text">${notice.title}</h3>
+              </div>
+            </div>
+            <div class="notice-action-btn">
+              <span>View Document</span>
+              <i class="fa-solid fa-arrow-up-right-from-square"></i>
+            </div>
+          </a>
+        `;
+      }).join('');
+
+      // Also display the first two notices in the top announcement bar with the admission announcement
+      if (tickerWrapper && data.notices.length > 0) {
+        const admissionHtml = `
+          <div class="ticker-item active">
+            <span>Admissions Open for Session 2026-27!</span>
+            <a href="admissions.html" class="ticker-link">Apply Now <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        `;
+
+        const topNotices = data.notices.slice(0, 2);
+        const noticesTickerHtml = topNotices.map(n => `
+          <div class="ticker-item">
+            <span><strong style="color:var(--secondary); font-weight:800;">[Notice]</strong> ${n.title}</span>
+            <a href="${n.driveViewLink}" target="_blank" rel="noopener noreferrer" class="ticker-link">View Notice <i class="fa-solid fa-arrow-right"></i></a>
+          </div>
+        `).join('');
+
+        tickerWrapper.innerHTML = admissionHtml + noticesTickerHtml;
+        runTickerRotation();
+      }
+
+    } catch (err) {
+      console.warn('Could not load notices from server:', err);
+      homeNoticesList.innerHTML = `
+        <div class="notices-empty">
+          <i class="fa-solid fa-triangle-exclamation" style="color: #d97706;"></i>
+          <span>Notice board is currently updating. Please check back shortly.</span>
+        </div>
+      `;
+    }
+  }
 
 });

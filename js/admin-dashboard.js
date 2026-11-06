@@ -59,11 +59,13 @@ document.addEventListener('DOMContentLoaded', () => {
     if (navItemTakeAttendance) navItemTakeAttendance.style.display = 'block';
     if (navItemApplyLeave) navItemApplyLeave.style.display = 'block';
 
-    // 1. Remove Teacher Directory and Fee Ledger links from Sidebar
+    // 1. Remove Teacher Directory, Fee Ledger, and Notice Board links from Sidebar
     const navItemTeachers = document.getElementById('navItemTeachers');
     const navItemFees = document.getElementById('navItemFees');
+    const navItemNotices = document.getElementById('navItemNotices');
     if (navItemTeachers) navItemTeachers.style.display = 'none';
     if (navItemFees) navItemFees.style.display = 'none';
+    if (navItemNotices) navItemNotices.style.display = 'none';
 
     // 2. Adjust Overview Headers & Titles
     const overviewTitle = document.getElementById('overviewTitle');
@@ -131,9 +133,9 @@ document.addEventListener('DOMContentLoaded', () => {
   const viewPanels = document.querySelectorAll('.admin-view-panel');
 
   function switchView(targetView) {
-    // Security Guard: Prevent teachers from accessing Teacher Directory or Fees
-    if (isTeacher && (targetView === 'teachers' || targetView === 'fees')) {
-      alert('Access Restricted: Teacher accounts do not have access to institutional finance or faculty directory management.');
+    // Security Guard: Prevent teachers from accessing Teacher Directory, Fees, or Notice Board
+    if (isTeacher && (targetView === 'teachers' || targetView === 'fees' || targetView === 'notices')) {
+      alert('Access Restricted: Teacher accounts do not have access to institutional finance, faculty directory, or official notice board management.');
       return;
     }
 
@@ -1699,6 +1701,240 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
+  // =========================================
+  // NOTICE BOARD MANAGEMENT (Admin Only)
+  // =========================================
+  const formPublishNotice = document.getElementById('formPublishNotice');
+  const noticeTitle = document.getElementById('noticeTitle');
+  const noticeCategory = document.getElementById('noticeCategory');
+  const noticeFileInput = document.getElementById('noticeFileInput');
+  const noticeDropZone = document.getElementById('noticeDropZone');
+  const noticeFileName = document.getElementById('noticeFileName');
+  const noticeUploadStatus = document.getElementById('noticeUploadStatus');
+  const btnPublishNotice = document.getElementById('btnPublishNotice');
+  const adminNoticesList = document.getElementById('adminNoticesList');
+  const btnRefreshNotices = document.getElementById('btnRefreshNotices');
+
+  // Drop zone interactions
+  if (noticeDropZone && noticeFileInput) {
+    noticeDropZone.addEventListener('click', () => noticeFileInput.click());
+
+    noticeDropZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      noticeDropZone.style.borderColor = '#0a4d2e';
+      noticeDropZone.style.background = '#f0fdf4';
+    });
+
+    noticeDropZone.addEventListener('dragleave', () => {
+      noticeDropZone.style.borderColor = '#cbd5e1';
+      noticeDropZone.style.background = '#f8fafc';
+    });
+
+    noticeDropZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      noticeDropZone.style.borderColor = '#cbd5e1';
+      noticeDropZone.style.background = '#f8fafc';
+      if (e.dataTransfer.files && e.dataTransfer.files.length > 0) {
+        noticeFileInput.files = e.dataTransfer.files;
+        handleNoticeFileSelect();
+      }
+    });
+
+    noticeFileInput.addEventListener('change', handleNoticeFileSelect);
+  }
+
+  function handleNoticeFileSelect() {
+    if (noticeFileInput.files && noticeFileInput.files.length > 0) {
+      const file = noticeFileInput.files[0];
+      const sizeMB = (file.size / (1024 * 1024)).toFixed(2);
+      if (noticeFileName) {
+        noticeFileName.textContent = `${file.name} (${sizeMB} MB)`;
+        noticeFileName.style.display = 'block';
+      }
+      noticeDropZone.style.borderColor = '#16a34a';
+      noticeDropZone.style.background = '#f0fdf4';
+    }
+  }
+
+  function showNoticeStatus(msg, type) {
+    if (!noticeUploadStatus) return;
+    noticeUploadStatus.style.display = 'block';
+    noticeUploadStatus.textContent = msg;
+    if (type === 'success') {
+      noticeUploadStatus.style.background = '#dcfce7';
+      noticeUploadStatus.style.color = '#166534';
+    } else if (type === 'error') {
+      noticeUploadStatus.style.background = '#fee2e2';
+      noticeUploadStatus.style.color = '#991b1b';
+    } else {
+      noticeUploadStatus.style.background = '#dbeafe';
+      noticeUploadStatus.style.color = '#1e40af';
+    }
+  }
+
+  // Publish notice form submit
+  if (formPublishNotice) {
+    formPublishNotice.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const title = noticeTitle ? noticeTitle.value.trim() : '';
+      const category = noticeCategory ? noticeCategory.value : 'General';
+
+      if (!title) {
+        showNoticeStatus('Please enter a notice heading.', 'error');
+        return;
+      }
+      if (!noticeFileInput || !noticeFileInput.files || noticeFileInput.files.length === 0) {
+        showNoticeStatus('Please select a document file to upload.', 'error');
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append('title', title);
+      formData.append('category', category);
+      formData.append('file', noticeFileInput.files[0]);
+
+      if (btnPublishNotice) {
+        btnPublishNotice.disabled = true;
+        btnPublishNotice.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading to Google Drive...';
+      }
+      showNoticeStatus('Uploading document to Google Drive...', 'info');
+
+      try {
+        const res = await fetch(`${API_BASE}/api/notices/upload`, {
+          method: 'POST',
+          headers: { 'Authorization': `Bearer ${token}` },
+          body: formData,
+        });
+
+        const data = await res.json();
+
+        if (data.success) {
+          showNoticeStatus('Notice published successfully!', 'success');
+          formPublishNotice.reset();
+          if (noticeFileName) { noticeFileName.style.display = 'none'; noticeFileName.textContent = ''; }
+          if (noticeDropZone) { noticeDropZone.style.borderColor = '#cbd5e1'; noticeDropZone.style.background = '#f8fafc'; }
+          loadAdminNotices();
+        } else {
+          showNoticeStatus(data.message || 'Failed to publish notice.', 'error');
+        }
+      } catch (err) {
+        console.error('Notice upload error:', err);
+        showNoticeStatus('Network error. Please check your connection.', 'error');
+      } finally {
+        if (btnPublishNotice) {
+          btnPublishNotice.disabled = false;
+          btnPublishNotice.innerHTML = '<i class="fa-solid fa-paper-plane"></i> Publish Notice';
+        }
+      }
+    });
+  }
+
+  // Load all notices for admin panel
+  async function loadAdminNotices() {
+    if (!adminNoticesList) return;
+    adminNoticesList.innerHTML = '<div style="text-align:center; padding:2rem; color:#94a3b8;"><i class="fa-solid fa-spinner fa-spin" style="font-size:1.5rem; display:block; margin-bottom:0.5rem;"></i> Loading notices...</div>';
+
+    try {
+      const res = await fetch(`${API_BASE}/api/notices/all`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await res.json();
+
+      if (!data.success || !data.notices || data.notices.length === 0) {
+        adminNoticesList.innerHTML = '<div style="text-align:center; padding:2rem; color:#94a3b8;"><i class="fa-solid fa-inbox" style="font-size:2rem; display:block; margin-bottom:0.5rem;"></i> No notices published yet.</div>';
+        return;
+      }
+
+      adminNoticesList.innerHTML = data.notices.map(n => {
+        const date = new Date(n.publishDate).toLocaleDateString('en-IN', { day: '2-digit', month: 'short', year: 'numeric' });
+        const statusBadge = n.isActive
+          ? '<span style="background:#dcfce7; color:#166534; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">ACTIVE</span>'
+          : '<span style="background:#fee2e2; color:#991b1b; padding:2px 8px; border-radius:12px; font-size:0.72rem; font-weight:700;">HIDDEN</span>';
+
+        const categoryColors = {
+          General: '#64748b', Academic: '#2563eb', Examination: '#7c3aed', Holiday: '#16a34a',
+          Circular: '#0891b2', Admission: '#d97706', Event: '#db2777', Other: '#6b7280'
+        };
+        const catColor = categoryColors[n.category] || '#64748b';
+
+        return `
+          <div style="display:flex; align-items:flex-start; gap:12px; padding:12px; border-bottom:1px solid #f1f5f9; transition: background 0.2s;" onmouseenter="this.style.background='#f8fafc'" onmouseleave="this.style.background='transparent'">
+            <div style="width:42px; height:42px; border-radius:10px; background:linear-gradient(135deg, #0a4d2e, #166534); display:flex; align-items:center; justify-content:center; flex-shrink:0;">
+              <i class="fa-solid fa-file-pdf" style="color:#fff; font-size:1rem;"></i>
+            </div>
+            <div style="flex:1; min-width:0;">
+              <div style="display:flex; align-items:center; gap:6px; flex-wrap:wrap; margin-bottom:3px;">
+                <a href="${n.driveViewLink}" target="_blank" rel="noopener" style="font-weight:700; font-size:0.88rem; color:#1e293b; text-decoration:none; overflow:hidden; text-overflow:ellipsis; white-space:nowrap;" title="${n.title}">${n.title}</a>
+              </div>
+              <div style="display:flex; align-items:center; gap:8px; flex-wrap:wrap; font-size:0.76rem;">
+                <span style="color:${catColor}; font-weight:700;">${n.category}</span>
+                <span style="color:#94a3b8;">&bull;</span>
+                <span style="color:#94a3b8;">${date}</span>
+                ${statusBadge}
+              </div>
+            </div>
+            <div style="display:flex; gap:6px; flex-shrink:0;">
+              <button type="button" onclick="toggleNotice('${n._id}')" title="${n.isActive ? 'Hide' : 'Show'} Notice" style="width:32px; height:32px; border-radius:8px; border:1px solid #e2e8f0; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.82rem; color:${n.isActive ? '#d97706' : '#16a34a'}; transition: all 0.2s;">
+                <i class="fa-solid fa-${n.isActive ? 'eye-slash' : 'eye'}"></i>
+              </button>
+              <button type="button" onclick="deleteNotice('${n._id}', '${n.title.replace(/'/g, "\\'")}')" title="Delete Notice" style="width:32px; height:32px; border-radius:8px; border:1px solid #fecaca; background:#fff; cursor:pointer; display:flex; align-items:center; justify-content:center; font-size:0.82rem; color:#dc2626; transition: all 0.2s;">
+                <i class="fa-solid fa-trash-can"></i>
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+    } catch (err) {
+      console.error('Load notices error:', err);
+      adminNoticesList.innerHTML = '<div style="text-align:center; padding:2rem; color:#dc2626;">Failed to load notices.</div>';
+    }
+  }
+
+  // Toggle notice active/hidden
+  window.toggleNotice = async function(id) {
+    try {
+      const res = await fetch(`${API_BASE}/api/notices/${id}/toggle`, {
+        method: 'PATCH',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) {
+        loadAdminNotices();
+      } else {
+        alert(data.message || 'Failed to toggle notice.');
+      }
+    } catch (err) {
+      console.error('Toggle notice error:', err);
+      alert('Network error.');
+    }
+  };
+
+  // Delete notice
+  window.deleteNotice = async function(id, title) {
+    if (!confirm(`Are you sure you want to permanently delete this notice?\n\n"${title}"\n\nThis will also remove the file from Google Drive.`)) return;
+
+    try {
+      const res = await fetch(`${API_BASE}/api/notices/${id}`, {
+        method: 'DELETE',
+        headers: { 'Authorization': `Bearer ${token}` },
+      });
+      const data = await res.json();
+      if (data.success) {
+        loadAdminNotices();
+      } else {
+        alert(data.message || 'Failed to delete notice.');
+      }
+    } catch (err) {
+      console.error('Delete notice error:', err);
+      alert('Network error.');
+    }
+  };
+
+  if (btnRefreshNotices) {
+    btnRefreshNotices.addEventListener('click', loadAdminNotices);
+  }
+
   // Initial Load
   loadDashboardStats();
   loadStudents();
@@ -1706,5 +1942,6 @@ document.addEventListener('DOMContentLoaded', () => {
   loadTeacherLeaves();
   if (!isTeacher) {
     loadTeachers();
+    loadAdminNotices();
   }
 });

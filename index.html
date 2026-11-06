@@ -27,18 +27,10 @@
     <div class="container announcement-container">
       <div class="announcement-left">
         <span class="badge"><i class="fa-solid fa-bullhorn"></i> Announcement</span>
-        <div class="ticker-wrapper">
+        <div class="ticker-wrapper" id="announcementTickerWrapper">
           <div class="ticker-item active">
-            <span>Admissions Open for Academic Year 2026-27 at Nalanda Concept School! Register for Assessment.</span>
+            <span>Admissions Open for Session 2026-27!</span>
             <a href="admissions.html" class="ticker-link">Apply Now <i class="fa-solid fa-arrow-right"></i></a>
-          </div>
-          <div class="ticker-item">
-            <span>Annual Science, Math & Robotics Concept Expo 2026 scheduled for this Saturday!</span>
-            <a href="gallery.html" class="ticker-link">View Details <i class="fa-solid fa-arrow-right"></i></a>
-          </div>
-          <div class="ticker-item">
-            <span>Nalanda Concept School wins 1st Prize in State Inter-School Championship! 🏆</span>
-            <a href="gallery.html" class="ticker-link">See Photos <i class="fa-solid fa-arrow-right"></i></a>
           </div>
         </div>
       </div>
@@ -85,6 +77,12 @@
               <a href="#about" class="dropdown-link">
                 <i class="fa-solid fa-school"></i>
                 <span>About School</span>
+              </a>
+            </li>
+            <li>
+              <a href="#notices" class="dropdown-link">
+                <i class="fa-solid fa-bullhorn"></i>
+                <span>Notice Board</span>
               </a>
             </li>
             <li>
@@ -298,6 +296,38 @@
           <button class="glimpse-dot" data-index="2" aria-label="Go to Slide 3: Digital Learning" title="Digital Learning"></button>
           <button class="glimpse-dot" data-index="3" aria-label="Go to Slide 4: Sports & Athletics" title="Sports & Athletics"></button>
           <button class="glimpse-dot" data-index="4" aria-label="Go to Slide 5: Central Library" title="Central Library"></button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ==============================================
+       NOTICE BOARD & CIRCULARS SECTION
+  ============================================== -->
+  <section class="notices-section" id="notices">
+    <div class="container">
+      <div class="section-header text-center">
+        <span class="section-tag"><i class="fa-solid fa-bullhorn"></i> Official Announcements</span>
+        <h2 class="section-title">Notice Board &amp; Circulars</h2>
+        <p class="section-subtitle">
+          Important academic notifications, examination schedules, and official circulars published by the administration.
+        </p>
+      </div>
+
+      <div class="notices-board-wrapper">
+        <div class="notices-board-header">
+          <div class="notices-board-title">
+            <i class="fa-solid fa-clipboard-list"></i>
+            <span>Official Announcements</span>
+          </div>
+          <span class="notices-live-badge"><span class="pulse-dot"></span> Live Feed</span>
+        </div>
+
+        <div id="homeNoticesList" class="notices-list-container">
+          <div class="notices-loading">
+            <i class="fa-solid fa-spinner fa-spin"></i>
+            <span>Loading official notices...</span>
+          </div>
         </div>
       </div>
     </div>
