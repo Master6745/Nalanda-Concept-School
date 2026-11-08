@@ -494,6 +494,293 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   });
 
+  // --- 7. Toast Notification Helper ---
+  function showPortalToast(message, isSuccess = true) {
+    const existing = document.querySelector('.portal-toast');
+    if (existing) existing.remove();
+    const toast = document.createElement('div');
+    toast.className = 'portal-toast';
+    if (!isSuccess) toast.style.background = '#991b1b';
+    toast.innerHTML = `<i class="fa-solid fa-${isSuccess ? 'circle-check' : 'circle-exclamation'}"></i> <span>${message}</span>`;
+    document.body.appendChild(toast);
+    setTimeout(() => {
+      toast.style.transition = 'opacity 0.4s ease';
+      toast.style.opacity = '0';
+      setTimeout(() => toast.remove(), 400);
+    }, 3500);
+  }
+
+  // Client-side image resizer for avatar optimization (under 100KB)
+  function resizeImageToDataUrl(file, maxWidth = 400, maxHeight = 400, quality = 0.85) {
+    return new Promise((resolve, reject) => {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          let width = img.width;
+          let height = img.height;
+          if (width > height) {
+            if (width > maxWidth) {
+              height = Math.round((height * maxWidth) / width);
+              width = maxWidth;
+            }
+          } else {
+            if (height > maxHeight) {
+              width = Math.round((width * maxHeight) / height);
+              height = maxHeight;
+            }
+          }
+          const canvas = document.createElement('canvas');
+          canvas.width = width;
+          canvas.height = height;
+          const ctx = canvas.getContext('2d');
+          ctx.drawImage(img, 0, 0, width, height);
+          resolve(canvas.toDataURL('image/jpeg', quality));
+        };
+        img.onerror = reject;
+        img.src = e.target.result;
+      };
+      reader.onerror = reject;
+      reader.readAsDataURL(file);
+    });
+  }
+
+  // --- 8. Profile Photo Upload Handler ---
+  const btnTriggerPhotoUpload = document.getElementById('btnTriggerPhotoUpload');
+  const studentPhotoFileInput = document.getElementById('studentPhotoFileInput');
+
+  if (btnTriggerPhotoUpload && studentPhotoFileInput) {
+    btnTriggerPhotoUpload.addEventListener('click', () => {
+      studentPhotoFileInput.click();
+    });
+  }
+
+  if (studentPhotoFileInput) {
+    studentPhotoFileInput.addEventListener('change', async (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (!file) return;
+
+      // Validate image type
+      if (!file.type.startsWith('image/')) {
+        alert('Please choose a valid image file (JPG, PNG, WebP).');
+        studentPhotoFileInput.value = '';
+        return;
+      }
+
+      const originalBtnHtml = btnTriggerPhotoUpload ? btnTriggerPhotoUpload.innerHTML : '';
+      if (btnTriggerPhotoUpload) {
+        btnTriggerPhotoUpload.disabled = true;
+        btnTriggerPhotoUpload.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Uploading...';
+      }
+
+      try {
+        const resizedDataUrl = await resizeImageToDataUrl(file, 400, 400, 0.88);
+        const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
+        const token = localStorage.getItem('ncs_token');
+
+        if (token) {
+          const res = await fetch(`${API_BASE}/api/student/photo`, {
+            method: 'POST',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify({ photo: resizedDataUrl }),
+          });
+          const data = await res.json();
+          if (res.ok && data.success) {
+            currentStudent.profile_photo = data.profile_photo;
+          } else {
+            // Local fallback
+            currentStudent.profile_photo = resizedDataUrl;
+          }
+        } else {
+          currentStudent.profile_photo = resizedDataUrl;
+        }
+
+        // Update preview in DOM
+        const profPhoto = document.getElementById('profPhoto');
+        const headerPhoto = document.getElementById('headerStudentPhoto');
+        if (profPhoto) profPhoto.src = currentStudent.profile_photo;
+        if (headerPhoto) headerPhoto.src = currentStudent.profile_photo;
+
+        showPortalToast('Profile photo updated successfully!');
+      } catch (err) {
+        console.error('Photo upload error:', err);
+        showPortalToast('Failed to process image. Please try again.', false);
+      } finally {
+        if (btnTriggerPhotoUpload) {
+          btnTriggerPhotoUpload.disabled = false;
+          btnTriggerPhotoUpload.innerHTML = originalBtnHtml;
+        }
+        studentPhotoFileInput.value = '';
+      }
+    });
+  }
+
+  // --- 9. Edit Personal Details Modal Handler ---
+  const btnOpenEditProfileModal = document.getElementById('btnOpenEditProfileModal');
+  const btnCloseEditProfileModal = document.getElementById('btnCloseEditProfileModal');
+  const btnCancelEditProfile = document.getElementById('btnCancelEditProfile');
+  const editProfileModal = document.getElementById('editProfileModal');
+  const editProfileForm = document.getElementById('editProfileForm');
+  const editProfileAlertBox = document.getElementById('editProfileAlertBox');
+  const editProfileAlertText = document.getElementById('editProfileAlertText');
+
+  function openEditProfileModal() {
+    if (!editProfileModal) return;
+    if (editProfileAlertBox) editProfileAlertBox.style.display = 'none';
+
+    // Populate Read-only academic info
+    const modalAdm = document.getElementById('modalAdm');
+    const modalClass = document.getElementById('modalClass');
+    const modalRoll = document.getElementById('modalRoll');
+    if (modalAdm) modalAdm.textContent = currentStudent.admission_number || '';
+    if (modalClass) modalClass.textContent = `${currentStudent.class} - ${currentStudent.section}`;
+    if (modalRoll) modalRoll.textContent = currentStudent.roll_number || '';
+
+    // Populate Editable fields
+    const editStudentName = document.getElementById('editStudentName');
+    const editStudentDob = document.getElementById('editStudentDob');
+    const editFatherName = document.getElementById('editFatherName');
+    const editFatherOcc = document.getElementById('editFatherOcc');
+    const editMotherName = document.getElementById('editMotherName');
+    const editMotherOcc = document.getElementById('editMotherOcc');
+    const editContactPhone = document.getElementById('editContactPhone');
+    const editEmail = document.getElementById('editEmail');
+    const editAddress = document.getElementById('editAddress');
+
+    if (editStudentName) editStudentName.value = currentStudent.name || '';
+    if (editStudentDob) editStudentDob.value = currentStudent.dob || '';
+    if (editFatherName) editFatherName.value = currentStudent.parent_details?.father_name || '';
+    if (editFatherOcc) editFatherOcc.value = currentStudent.parent_details?.father_occupation || '';
+    if (editMotherName) editMotherName.value = currentStudent.parent_details?.mother_name || '';
+    if (editMotherOcc) editMotherOcc.value = currentStudent.parent_details?.mother_occupation || '';
+    if (editContactPhone) editContactPhone.value = currentStudent.parent_details?.contact_phone || '';
+    if (editEmail) editEmail.value = currentStudent.parent_details?.email || '';
+    if (editAddress) editAddress.value = currentStudent.address || '';
+
+    editProfileModal.classList.add('open');
+    editStudentName?.focus();
+  }
+
+  function closeEditProfileModal() {
+    if (editProfileModal) editProfileModal.classList.remove('open');
+  }
+
+  if (btnOpenEditProfileModal) {
+    btnOpenEditProfileModal.addEventListener('click', openEditProfileModal);
+  }
+
+  if (btnCloseEditProfileModal) {
+    btnCloseEditProfileModal.addEventListener('click', closeEditProfileModal);
+  }
+
+  if (btnCancelEditProfile) {
+    btnCancelEditProfile.addEventListener('click', closeEditProfileModal);
+  }
+
+  if (editProfileModal) {
+    editProfileModal.addEventListener('click', (e) => {
+      if (e.target === editProfileModal) closeEditProfileModal();
+    });
+  }
+
+  if (editProfileForm) {
+    editProfileForm.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      if (editProfileAlertBox) editProfileAlertBox.style.display = 'none';
+
+      const name = document.getElementById('editStudentName')?.value.trim();
+      const dob = document.getElementById('editStudentDob')?.value.trim();
+      const father_name = document.getElementById('editFatherName')?.value.trim();
+      const father_occupation = document.getElementById('editFatherOcc')?.value.trim();
+      const mother_name = document.getElementById('editMotherName')?.value.trim();
+      const mother_occupation = document.getElementById('editMotherOcc')?.value.trim();
+      const contact_phone = document.getElementById('editContactPhone')?.value.trim();
+      const email = document.getElementById('editEmail')?.value.trim();
+      const address = document.getElementById('editAddress')?.value.trim();
+
+      if (!name || !dob || !contact_phone || !address) {
+        if (editProfileAlertBox && editProfileAlertText) {
+          editProfileAlertText.textContent = 'Please fill out all required fields marked with *';
+          editProfileAlertBox.style.display = 'block';
+        }
+        return;
+      }
+
+      const saveBtn = document.getElementById('btnSaveProfile');
+      const originalSaveHtml = saveBtn ? saveBtn.innerHTML : '';
+      if (saveBtn) {
+        saveBtn.disabled = true;
+        saveBtn.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Saving...';
+      }
+
+      const payload = {
+        name,
+        dob,
+        father_name,
+        father_occupation,
+        mother_name,
+        mother_occupation,
+        contact_phone,
+        email,
+        address,
+      };
+
+      try {
+        const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
+        const token = localStorage.getItem('ncs_token');
+
+        if (token) {
+          const res = await fetch(`${API_BASE}/api/student/profile`, {
+            method: 'PUT',
+            headers: {
+              'Authorization': `Bearer ${token}`,
+              'Content-Type': 'application/json',
+            },
+            body: JSON.stringify(payload),
+          });
+          const data = await res.json();
+          if (!res.ok || !data.success) {
+            throw new Error(data.message || 'Failed to update personal details');
+          }
+          if (data.student) currentStudent = data.student;
+        } else {
+          // Local fallback
+          currentStudent.name = name;
+          currentStudent.dob = dob;
+          currentStudent.address = address;
+          currentStudent.parent_details = {
+            ...currentStudent.parent_details,
+            father_name,
+            father_occupation,
+            mother_name,
+            mother_occupation,
+            contact_phone,
+            email,
+          };
+        }
+
+        // Re-render UI with new values
+        renderStudentDashboard();
+        closeEditProfileModal();
+        showPortalToast('Personal details updated successfully!');
+      } catch (err) {
+        console.error('Update profile error:', err);
+        if (editProfileAlertBox && editProfileAlertText) {
+          editProfileAlertText.textContent = err.message || 'Connection error. Please try again.';
+          editProfileAlertBox.style.display = 'block';
+        }
+      } finally {
+        if (saveBtn) {
+          saveBtn.disabled = false;
+          saveBtn.innerHTML = originalSaveHtml;
+        }
+      }
+    });
+  }
+
   // Check URL parameters (e.g. ?view=dashboard or ?view=results to directly open corresponding view)
   const urlParams = new URLSearchParams(window.location.search);
   const paramView = urlParams.get('view');

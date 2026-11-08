@@ -442,15 +442,34 @@
           <div class="dashboard-card-section">
             <div class="card-section-header">
               <h2 class="card-section-title"><i class="fa-solid fa-id-card"></i> Student Official Profile</h2>
-              <span class="badge-status-pill success">Verified Enrollment</span>
+              <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+                <span class="badge-status-pill success">Verified Enrollment</span>
+                <!-- SEPARATE BUTTON FOR EDITING PERSONAL DETAILS -->
+                <button type="button" class="btn btn-accent btn-sm" id="btnOpenEditProfileModal" style="display: inline-flex; align-items: center; gap: 0.45rem; font-weight: 700; padding: 0.45rem 0.95rem; border-radius: 8px;">
+                  <i class="fa-solid fa-user-pen"></i> Edit Personal Details
+                </button>
+              </div>
             </div>
 
             <div class="profile-card-grid">
-              <!-- Left Column: Avatar -->
+              <!-- Left Column: Avatar & Photo Upload -->
               <div class="profile-avatar-column">
-                <div class="profile-large-photo">
-                  <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80" alt="Student Profile Photo" id="profPhoto">
+                <div class="profile-photo-wrapper">
+                  <div class="profile-large-photo">
+                    <img src="https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80" alt="Student Profile Photo" id="profPhoto">
+                  </div>
+                  <!-- Camera Icon Badge for Quick Upload -->
+                  <label for="studentPhotoFileInput" class="profile-photo-badge-btn" title="Change Profile Photo" aria-label="Upload photo">
+                    <i class="fa-solid fa-camera"></i>
+                  </label>
+                  <input type="file" id="studentPhotoFileInput" accept="image/png,image/jpeg,image/webp" style="display: none;">
                 </div>
+
+                <!-- SEPARATE UPLOAD BUTTON FOR CHANGING PHOTO -->
+                <button type="button" class="btn btn-outline btn-sm" id="btnTriggerPhotoUpload" style="font-size: 0.8rem; padding: 0.4rem 0.85rem; border-radius: 8px; margin-bottom: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+                  <i class="fa-solid fa-cloud-arrow-up"></i> Upload Photo
+                </button>
+
                 <h3 class="profile-name-title" id="profName">Aarav Sharma</h3>
                 <span style="font-size: 0.82rem; font-weight: 700; color: var(--primary);">Admission No: <span id="profAdm">NCS-2026-4891</span></span>
                 <span class="badge-res-hostel" style="margin-top: 0.5rem;"><i class="fa-solid fa-bed"></i> Residential Student</span>
@@ -679,6 +698,102 @@
 
     </div>
 
+  </div>
+
+  <!-- ==============================================
+       EDIT PERSONAL DETAILS MODAL DIALOG
+  ============================================== -->
+  <div class="profile-modal-backdrop" id="editProfileModal">
+    <div class="profile-modal-box">
+      <div class="profile-modal-header">
+        <h3 class="profile-modal-title">
+          <i class="fa-solid fa-user-pen" style="color: var(--accent-gold);"></i> Edit Personal Details
+        </h3>
+        <button type="button" class="btn-close-modal" id="btnCloseEditProfileModal" aria-label="Close dialog" style="background: none; border: none; font-size: 1.25rem; color: #64748b; cursor: pointer;">
+          <i class="fa-solid fa-xmark"></i>
+        </button>
+      </div>
+
+      <div class="profile-modal-body">
+        <!-- Status Alert inside modal -->
+        <div id="editProfileAlertBox" style="display: none; background: #fee2e2; border: 1.5px solid #f87171; color: #991b1b; padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; margin-bottom: 1rem;">
+          <i class="fa-solid fa-circle-exclamation"></i>
+          <span id="editProfileAlertText" style="margin-left: 0.35rem;"></span>
+        </div>
+
+        <!-- Academic Info Notice (Read-Only) -->
+        <div style="background: #f1f5f9; border: 1px solid #e2e8f0; border-radius: 8px; padding: 0.75rem 1rem; margin-bottom: 1.25rem; font-size: 0.82rem; color: #475569; display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
+          <div><strong style="color: var(--primary);">Admission No:</strong> <span id="modalAdm">NCS-2026-4891</span></div>
+          <div><strong style="color: var(--primary);">Class:</strong> <span id="modalClass">Grade 5</span></div>
+          <div><strong style="color: var(--primary);">Roll No:</strong> <span id="modalRoll">12</span></div>
+        </div>
+
+        <form id="editProfileForm">
+          <div class="modal-grid-2">
+            <!-- Student Name -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editStudentName">Student Full Name *</label>
+              <input type="text" id="editStudentName" class="modal-form-input" required>
+            </div>
+
+            <!-- Date of Birth -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editStudentDob">Date of Birth *</label>
+              <input type="text" id="editStudentDob" class="modal-form-input" placeholder="e.g. 14 Aug 2015" required>
+            </div>
+
+            <!-- Father's Name -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editFatherName">Father's Name</label>
+              <input type="text" id="editFatherName" class="modal-form-input">
+            </div>
+
+            <!-- Father's Occupation -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editFatherOcc">Father's Occupation</label>
+              <input type="text" id="editFatherOcc" class="modal-form-input" placeholder="e.g. Senior Officer">
+            </div>
+
+            <!-- Mother's Name -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editMotherName">Mother's Name</label>
+              <input type="text" id="editMotherName" class="modal-form-input">
+            </div>
+
+            <!-- Mother's Occupation -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editMotherOcc">Mother's Occupation</label>
+              <input type="text" id="editMotherOcc" class="modal-form-input" placeholder="e.g. Academician">
+            </div>
+
+            <!-- Primary Contact Phone (Linked to OTP) -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editContactPhone">Primary Contact Phone *</label>
+              <input type="tel" id="editContactPhone" class="modal-form-input" placeholder="e.g. 9431098765" required>
+            </div>
+
+            <!-- Parent Email -->
+            <div class="modal-form-group">
+              <label class="modal-form-label" for="editEmail">Parent Email Address</label>
+              <input type="email" id="editEmail" class="modal-form-input" placeholder="e.g. parent@example.com">
+            </div>
+          </div>
+
+          <!-- Permanent / Residential Address -->
+          <div class="modal-form-group" style="margin-top: 0.5rem;">
+            <label class="modal-form-label" for="editAddress">Permanent / Hostel Address *</label>
+            <textarea id="editAddress" class="modal-form-input" rows="2" style="resize: vertical;" required></textarea>
+          </div>
+
+          <div class="profile-modal-footer" style="padding-left: 0; padding-right: 0; padding-bottom: 0; background: transparent; border: none;">
+            <button type="button" class="btn btn-outline btn-sm" id="btnCancelEditProfile">Cancel</button>
+            <button type="submit" class="btn btn-primary btn-sm" id="btnSaveProfile">
+              <i class="fa-solid fa-floppy-disk"></i> Save Changes
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
   </div>
 
   <!-- JavaScript -->

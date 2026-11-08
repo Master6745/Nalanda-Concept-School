@@ -170,4 +170,86 @@ router.get('/dashboard', protect, async (req, res) => {
   }
 });
 
+// @route   PUT /api/student/profile
+// @desc    Update student personal & parent details
+router.put('/profile', protect, async (req, res) => {
+  try {
+    const { name, dob, father_name, father_occupation, mother_name, mother_occupation, contact_phone, email, address } = req.body;
+
+    if (getStatus()) {
+      let student = await Student.findOne({ user_id: req.user.id });
+      if (!student) {
+        return res.status(404).json({ success: false, message: 'Student record not found.' });
+      }
+
+      if (name && name.trim()) student.name = name.trim();
+      if (dob && dob.trim()) student.dob = dob.trim();
+      if (address && address.trim()) student.address = address.trim();
+
+      if (!student.parent_details) student.parent_details = {};
+      if (father_name !== undefined) student.parent_details.father_name = father_name.trim();
+      if (father_occupation !== undefined) student.parent_details.father_occupation = father_occupation.trim();
+      if (mother_name !== undefined) student.parent_details.mother_name = mother_name.trim();
+      if (mother_occupation !== undefined) student.parent_details.mother_occupation = mother_occupation.trim();
+      if (contact_phone !== undefined) student.parent_details.contact_phone = contact_phone.trim();
+      if (email !== undefined) student.parent_details.email = email.trim();
+
+      await student.save();
+
+      return res.json({
+        success: true,
+        message: 'Personal details updated successfully!',
+        student,
+      });
+    }
+
+    // Local fallback
+    return res.json({
+      success: true,
+      message: 'Personal details updated successfully (local mode)!',
+      student: req.body,
+    });
+  } catch (error) {
+    console.error('Update student profile error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// @route   POST /api/student/photo
+// @desc    Upload / change student profile photo
+router.post('/photo', protect, async (req, res) => {
+  try {
+    const { photo } = req.body;
+    if (!photo || typeof photo !== 'string') {
+      return res.status(400).json({ success: false, message: 'Valid image data or URL is required.' });
+    }
+
+    if (getStatus()) {
+      let student = await Student.findOne({ user_id: req.user.id });
+      if (!student) {
+        return res.status(404).json({ success: false, message: 'Student record not found.' });
+      }
+
+      student.profile_photo = photo;
+      await student.save();
+
+      return res.json({
+        success: true,
+        message: 'Profile photo updated successfully!',
+        profile_photo: student.profile_photo,
+      });
+    }
+
+    // Local fallback
+    return res.json({
+      success: true,
+      message: 'Profile photo updated successfully (local mode)!',
+      profile_photo: photo,
+    });
+  } catch (error) {
+    console.error('Update student photo error:', error);
+    res.status(500).json({ success: false, message: error.message });
+  }
+});
+
 module.exports = router;

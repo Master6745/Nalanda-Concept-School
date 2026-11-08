@@ -76,15 +76,15 @@
         <!-- 2. FILL BOX 1: USERNAME (NO HIDE BUTTON) -->
         <div class="login-form-group">
           <label class="login-field-label" for="loginUsername">
-            <span id="usernameLabel">Student Username or Admission No.</span>
+            <span id="usernameLabel">Admission No. or Registered Phone Number</span>
           </label>
           <div class="input-with-toggle-wrap">
-            <i class="fa-solid fa-user input-icon-leading"></i>
+            <i class="fa-solid fa-id-card input-icon-leading"></i>
             <input 
               type="text" 
               id="loginUsername" 
               class="login-text-input" 
-              placeholder="e.g. NCS-2026-4891 or aarav.sharma" 
+              placeholder="e.g. NCS-2026-1001 or 9876543210" 
               required
               autocomplete="username"
             >
@@ -148,36 +148,108 @@
   </main>
 
   <!-- ==============================================
-       FORGOT PASSWORD MODAL DIALOG
+       FORGOT PASSWORD / OTP RESET MODAL DIALOG
   ============================================== -->
   <div class="forgot-modal-backdrop" id="forgotModal">
     <div class="forgot-modal-box">
       <div class="forgot-modal-header">
         <h3 class="forgot-modal-title">
-          <i class="fa-solid fa-key" style="color: #d97706;"></i> Password Recovery
+          <i class="fa-solid fa-mobile-screen-button" style="color: #d97706;"></i> Mobile OTP Password Reset
         </h3>
         <button type="button" class="btn-close-modal" id="btnCloseForgotModal" aria-label="Close dialog">
           <i class="fa-solid fa-xmark"></i>
         </button>
       </div>
 
-      <p class="forgot-desc">
-        Enter your registered <strong>Admission Number</strong> or <strong>Staff Email</strong>. A secure verification OTP and password reset link will be sent to the registered mobile / email address.
-      </p>
+      <!-- Internal Alert Banner -->
+      <div id="forgotAlertBox" style="display: none; background: #fee2e2; border: 1.5px solid #f87171; color: #991b1b; padding: 0.65rem 0.85rem; border-radius: 8px; font-size: 0.82rem; font-weight: 600; margin-bottom: 1rem;">
+        <i class="fa-solid fa-circle-exclamation"></i>
+        <span id="forgotAlertText" style="margin-left: 0.35rem;"></span>
+      </div>
 
-      <form id="forgotForm">
-        <div class="login-form-group">
-          <label class="login-field-label">Admission Number or Email <span style="color:#e11d48;">*</span></label>
-          <div class="input-with-toggle-wrap">
-            <i class="fa-solid fa-id-card input-icon-leading"></i>
-            <input type="text" id="resetIdentifier" class="login-text-input" style="padding-right: 1rem;" placeholder="e.g. NCS-2026-4891" required>
+      <!-- STEP 1: REQUEST OTP -->
+      <div id="forgotStep1">
+        <p class="forgot-desc">
+          Enter your registered <strong>Admission Number</strong> or <strong>Mobile Number</strong>. We will send a secure 6-digit verification OTP to the registered mobile.
+        </p>
+
+        <form id="forgotStep1Form">
+          <div class="login-form-group">
+            <label class="login-field-label" for="resetIdentifier">Admission No. or Registered Phone <span style="color:#e11d48;">*</span></label>
+            <div class="input-with-toggle-wrap">
+              <i class="fa-solid fa-id-card input-icon-leading"></i>
+              <input type="text" id="resetIdentifier" class="login-text-input" style="padding-right: 1rem;" placeholder="e.g. 6745 or 9876543210" required>
+            </div>
           </div>
+
+          <button type="submit" class="btn-submit-login" id="btnSendOtp" style="padding: 0.75rem;">
+            <span>Send Verification OTP</span>
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </div>
+
+      <!-- STEP 2: VERIFY OTP & ENTER NEW PASSWORD -->
+      <div id="forgotStep2" style="display: none;">
+        <div class="otp-badge-notice">
+          <i class="fa-solid fa-shield-halved" style="font-size: 1.1rem; color: #16a34a;"></i>
+          <span>OTP sent to: <strong id="maskedPhoneText">+91 ******0000</strong></span>
         </div>
 
-        <button type="submit" class="btn-submit-login" style="padding: 0.75rem;">
-          <i class="fa-solid fa-paper-plane"></i> Send Password Reset Link
-        </button>
-      </form>
+        <div id="devOtpBadge" class="dev-otp-pill" style="display: none;">
+          <i class="fa-solid fa-code"></i>
+          <span>Dev Mode OTP: <strong id="devOtpValue">000000</strong></span>
+        </div>
+
+        <form id="forgotStep2Form">
+          <!-- 6-Digit OTP -->
+          <div class="login-form-group">
+            <label class="login-field-label" for="resetOtp">Enter 6-Digit OTP <span style="color:#e11d48;">*</span></label>
+            <div class="input-with-toggle-wrap">
+              <i class="fa-solid fa-key input-icon-leading"></i>
+              <input type="text" id="resetOtp" class="login-text-input" placeholder="Enter 6-digit OTP" maxlength="6" pattern="[0-9]{6}" inputmode="numeric" required style="letter-spacing: 0.25rem; font-weight: 700; font-size: 1.1rem; padding-right: 1rem;">
+            </div>
+          </div>
+
+          <!-- New Password -->
+          <div class="login-form-group">
+            <label class="login-field-label" for="resetNewPassword">New Password <span style="color:#e11d48;">*</span></label>
+            <div class="input-with-toggle-wrap">
+              <i class="fa-solid fa-lock input-icon-leading"></i>
+              <input type="password" id="resetNewPassword" class="login-text-input has-eye" placeholder="At least 6 characters" minlength="6" required>
+              <button type="button" class="btn-password-eye" id="btnToggleResetNewPassword" title="Show or hide password" aria-label="Toggle password visibility">
+                <i class="fa-solid fa-eye-slash"></i>
+              </button>
+            </div>
+          </div>
+
+          <!-- Confirm New Password -->
+          <div class="login-form-group">
+            <label class="login-field-label" for="resetConfirmPassword">Confirm New Password <span style="color:#e11d48;">*</span></label>
+            <div class="input-with-toggle-wrap">
+              <i class="fa-solid fa-lock-open input-icon-leading"></i>
+              <input type="password" id="resetConfirmPassword" class="login-text-input" placeholder="Re-enter new password" minlength="6" required style="padding-right: 1rem;">
+            </div>
+          </div>
+
+          <!-- Submit Button -->
+          <button type="submit" class="btn-submit-login" id="btnVerifyReset" style="padding: 0.75rem;">
+            <span>Reset Password & Sign In</span>
+            <i class="fa-solid fa-check-double"></i>
+          </button>
+
+          <!-- Resend & Back Row -->
+          <div class="otp-actions-row">
+            <button type="button" class="btn-link-action" id="btnBackToStep1">
+              <i class="fa-solid fa-arrow-left"></i> Change ID / Number
+            </button>
+            <button type="button" class="btn-link-action" id="btnResendOtp">
+              <i class="fa-solid fa-rotate-right"></i> <span id="resendTimerText">Resend OTP</span>
+            </button>
+          </div>
+        </form>
+      </div>
+
     </div>
   </div>
 

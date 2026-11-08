@@ -5,6 +5,8 @@ const bcrypt = require('bcryptjs');
 const User = require('../models/User');
 const Student = require('../models/Student');
 const Teacher = require('../models/Teacher');
+const PasswordResetOtp = require('../models/PasswordResetOtp');
+const { sendPasswordResetOtp, maskPhoneNumber } = require('../services/smsService');
 const { getStatus } = require('../config/db');
 const { protect } = require('../middleware/authMiddleware');
 
@@ -58,6 +60,87 @@ const generateToken = (userId, username, role) => {
   );
 };
 
+// Helper to safely escape regex special characters
+function escapeRegex(str) {
+  return str.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+}
+
+// Helper to match phone numbers with flexible formatting (+91, spaces, hyphens)
+function buildPhoneRegex(digits) {
+  const last10 = digits.slice(-10);
+  return last10.split('').join('\\D*');
+}
+
+// Helper to look up an account and associated contact phone by Admission No, Phone, or Username
+async function findUserAndContact(identifier) {
+  if (!identifier) return null;
+  const rawInput = identifier.trim();
+  const digitsOnly = rawInput.replace(/\D/g, '');
+  const escapedInput = escapeRegex(rawInput);
+  const cleanUsername = rawInput.toLowerCase();
+
+  let user = null;
+  let student = null;
+  let teacher = null;
+  let phone = null;
+
+  // 1. Check Student collection
+  const studentConditions = [
+    { admission_number: { $regex: `^${escapedInput}$`, $options: 'i' } }
+  ];
+  if (digitsOnly.length >= 7) {
+    studentConditions.push({
+      'parent_details.contact_phone': { $regex: buildPhoneRegex(digitsOnly) }
+    });
+  }
+  if (rawInput.length >= 2) {
+    studentConditions.push({
+      name: { $regex: `^${escapedInput}$`, $options: 'i' }
+    });
+  }
+
+  student = await Student.findOne({ $or: studentConditions });
+  if (student) {
+    user = await User.findById(student.user_id);
+    phone = student.parent_details ? student.parent_details.contact_phone : null;
+    return { user, student, teacher: null, phone, role: 'student', displayName: student.name };
+  }
+
+  // 2. Check Teacher collection
+  const teacherConditions = [
+    { teacher_id: { $regex: `^${escapedInput}$`, $options: 'i' } },
+    { email: { $regex: `^${escapedInput}$`, $options: 'i' } }
+  ];
+  if (digitsOnly.length >= 7) {
+    teacherConditions.push({ contact_phone: { $regex: buildPhoneRegex(digitsOnly) } });
+  }
+  teacher = await Teacher.findOne({ $or: teacherConditions });
+  if (teacher) {
+    user = await User.findById(teacher.user_id);
+    phone = teacher.contact_phone;
+    return { user, student: null, teacher, phone, role: 'teacher', displayName: teacher.name };
+  }
+
+  // 3. Check User directly by username
+  user = await User.findOne({ username: cleanUsername });
+  if (user) {
+    if (user.role === 'student') {
+      student = await Student.findOne({ user_id: user._id });
+      phone = student?.parent_details?.contact_phone;
+      return { user, student, teacher: null, phone, role: 'student', displayName: student?.name || user.username };
+    } else if (user.role === 'teacher') {
+      teacher = await Teacher.findOne({ user_id: user._id });
+      phone = teacher?.contact_phone;
+      return { user, student: null, teacher, phone, role: 'teacher', displayName: teacher?.name || user.username };
+    } else {
+      // Admin account
+      return { user, student: null, teacher: null, phone: null, role: 'admin', displayName: 'Administrator' };
+    }
+  }
+
+  return null;
+}
+
 // @route   POST /api/auth/login
 // @desc    Authenticate user & get token
 router.post('/login', async (req, res) => {
@@ -76,7 +159,6 @@ router.post('/login', async (req, res) => {
 
     // 1. If MongoDB is connected, query MongoDB
     if (getStatus()) {
-      // Find user by username or match student by admission number or teacher by teacher ID
       let user = null;
       let teacher = null;
       let student = null;
@@ -88,17 +170,52 @@ router.post('/login', async (req, res) => {
           role: { $in: ['admin', 'teacher'] },
         });
 
-        // Also check if teacher entered their Teacher ID (e.g. TCH-2026-101)
+        // Also check if teacher entered their Teacher ID (e.g. TCH-2026-101) or Phone
         if (!user) {
-          teacher = await Teacher.findOne({ teacher_id: username.trim().toUpperCase() });
+          const rawInput = username.trim();
+          const digitsOnly = rawInput.replace(/\D/g, '');
+          const escapedInput = escapeRegex(rawInput);
+          const teacherConditions = [
+            { teacher_id: { $regex: `^${escapedInput}$`, $options: 'i' } }
+          ];
+          if (digitsOnly.length >= 7) {
+            teacherConditions.push({ contact_phone: { $regex: buildPhoneRegex(digitsOnly) } });
+          }
+          teacher = await Teacher.findOne({ $or: teacherConditions });
           if (teacher) {
             user = await User.findById(teacher.user_id);
           }
         }
       } else {
+        const rawInput = username.trim();
+        const digitsOnly = rawInput.replace(/\D/g, '');
+        const escapedInput = escapeRegex(rawInput);
+
+        // 1. Direct username match in User collection
         user = await User.findOne({ username: cleanUsername, role: selectedRole });
+
+        // 2. If not found, match in Student collection by:
+        //    - Admission Number (e.g. NCS-2026-1001, 6745)
+        //    - Phone Number (e.g. 7903713671, +91 94310 11111, 9431011111)
+        //    - Student Name (e.g. Aarav Sharma, Nishant)
         if (!user) {
-          student = await Student.findOne({ admission_number: username.trim().toUpperCase() });
+          const studentConditions = [
+            { admission_number: { $regex: `^${escapedInput}$`, $options: 'i' } }
+          ];
+
+          // Match by phone number regardless of +91, spaces, or dashes
+          if (digitsOnly.length >= 7) {
+            studentConditions.push({
+              'parent_details.contact_phone': { $regex: buildPhoneRegex(digitsOnly) }
+            });
+          }
+          if (rawInput.length >= 2) {
+            studentConditions.push({
+              name: { $regex: `^${escapedInput}$`, $options: 'i' }
+            });
+          }
+
+          student = await Student.findOne({ $or: studentConditions });
           if (student) {
             user = await User.findById(student.user_id);
           }
@@ -192,22 +309,244 @@ router.post('/login', async (req, res) => {
   }
 });
 
-// @route   POST /api/auth/forgot-password
-// @desc    Initiate password recovery
-router.post('/forgot-password', (req, res) => {
-  const { identifier } = req.body;
-  if (!identifier) {
-    return res.status(400).json({
+// @route   POST /api/auth/send-otp
+// @desc    Generate and send 6-digit OTP to registered mobile number
+router.post('/send-otp', async (req, res) => {
+  try {
+    const { identifier } = req.body;
+    if (!identifier || !identifier.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please provide your Admission Number or Registered Mobile Number.',
+      });
+    }
+
+    const cleanInput = identifier.trim();
+
+    if (!getStatus()) {
+      // Offline / mock mode
+      return res.json({
+        success: true,
+        message: 'OTP sent to registered mobile (local mode: 123456)',
+        maskedPhone: '+91 ******9876',
+        devMode: true,
+        devOtp: '123456',
+      });
+    }
+
+    const match = await findUserAndContact(cleanInput);
+    if (!match || !match.user) {
+      return res.status(404).json({
+        success: false,
+        message: 'No student or staff account found matching this identifier. Please verify your Admission No. or contact the school office.',
+      });
+    }
+
+    const { user, phone, displayName } = match;
+
+    if (!phone || phone.replace(/\D/g, '').length < 7) {
+      return res.status(400).json({
+        success: false,
+        message: 'No registered mobile number was found for this account. Please contact the school office to register your phone number.',
+      });
+    }
+
+    // Generate secure 6-digit OTP
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+
+    // Clean up any existing OTP for this user
+    await PasswordResetOtp.deleteMany({ user_id: user._id });
+
+    // Store new OTP with 10-minute expiry
+    await PasswordResetOtp.create({
+      user_id: user._id,
+      identifier: cleanInput.toLowerCase(),
+      phone,
+      otp,
+    });
+
+    // Send via SMS Service (live SMS if API key present, or dev console)
+    const smsResult = await sendPasswordResetOtp(phone, otp);
+
+    return res.json({
+      success: true,
+      message: `Verification code sent to registered mobile (${smsResult.maskedPhone})`,
+      maskedPhone: smsResult.maskedPhone,
+      studentName: displayName,
+      devMode: smsResult.devMode,
+      devOtp: smsResult.devOtp, // Only present in devMode for instant testing
+    });
+  } catch (error) {
+    console.error('Send OTP error:', error);
+    return res.status(500).json({
       success: false,
-      message: 'Admission number or email is required',
+      message: 'Failed to generate and send OTP. Please try again.',
+      error: error.message,
     });
   }
+});
 
-  // Simulate password recovery OTP/Link delivery
-  return res.json({
-    success: true,
-    message: `Password reset instructions and verification code sent to registered contact for: ${identifier}`,
-  });
+// Alias /forgot-password to /send-otp
+router.post('/forgot-password', async (req, res) => {
+  try {
+    const { identifier } = req.body;
+    if (!identifier || !identifier.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Admission number or phone is required',
+      });
+    }
+    const cleanInput = identifier.trim();
+    if (!getStatus()) {
+      return res.json({
+        success: true,
+        message: 'OTP sent (local mode)',
+        maskedPhone: '+91 ******9876',
+        devMode: true,
+        devOtp: '123456',
+      });
+    }
+    const match = await findUserAndContact(cleanInput);
+    if (!match || !match.user) {
+      return res.status(404).json({
+        success: false,
+        message: 'No account found matching this identifier.',
+      });
+    }
+    const { user, phone, displayName } = match;
+    if (!phone || phone.replace(/\D/g, '').length < 7) {
+      return res.status(400).json({
+        success: false,
+        message: 'No registered mobile number found for this account.',
+      });
+    }
+    const otp = Math.floor(100000 + Math.random() * 900000).toString();
+    await PasswordResetOtp.deleteMany({ user_id: user._id });
+    await PasswordResetOtp.create({
+      user_id: user._id,
+      identifier: cleanInput.toLowerCase(),
+      phone,
+      otp,
+    });
+    const smsResult = await sendPasswordResetOtp(phone, otp);
+    return res.json({
+      success: true,
+      message: `Verification code sent to registered mobile (${smsResult.maskedPhone})`,
+      maskedPhone: smsResult.maskedPhone,
+      studentName: displayName,
+      devMode: smsResult.devMode,
+      devOtp: smsResult.devOtp,
+    });
+  } catch (error) {
+    console.error('Forgot password error:', error);
+    return res.status(500).json({ success: false, message: error.message });
+  }
+});
+
+// @route   POST /api/auth/verify-reset-otp
+// @desc    Verify OTP and update user's password
+router.post('/verify-reset-otp', async (req, res) => {
+  try {
+    const { identifier, otp, newPassword } = req.body;
+
+    if (!identifier || !identifier.trim()) {
+      return res.status(400).json({
+        success: false,
+        message: 'Admission Number or Registered Mobile Number is required.',
+      });
+    }
+
+    if (!otp || !otp.trim() || otp.trim().length !== 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'Please enter the valid 6-digit OTP.',
+      });
+    }
+
+    if (!newPassword || newPassword.length < 6) {
+      return res.status(400).json({
+        success: false,
+        message: 'New password must be at least 6 characters long.',
+      });
+    }
+
+    const cleanInput = identifier.trim();
+
+    if (!getStatus()) {
+      // Local fallback mode
+      if (otp.trim() === '123456') {
+        return res.json({
+          success: true,
+          message: 'Password reset successfully (local mode)!',
+        });
+      }
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid OTP for local mode. Use 123456.',
+      });
+    }
+
+    const match = await findUserAndContact(cleanInput);
+    if (!match || !match.user) {
+      return res.status(404).json({
+        success: false,
+        message: 'Account not found. Please try requesting a new OTP.',
+      });
+    }
+
+    const { user } = match;
+
+    // Retrieve active OTP record
+    const otpRecord = await PasswordResetOtp.findOne({ user_id: user._id });
+    if (!otpRecord) {
+      return res.status(400).json({
+        success: false,
+        message: 'OTP has expired or was not requested. Please request a new OTP.',
+      });
+    }
+
+    // Check maximum invalid attempts
+    if (otpRecord.attempts >= 3) {
+      await PasswordResetOtp.deleteOne({ _id: otpRecord._id });
+      return res.status(400).json({
+        success: false,
+        message: 'Too many incorrect attempts. For security, please request a new OTP.',
+      });
+    }
+
+    // Compare OTP
+    if (otpRecord.otp !== otp.trim()) {
+      otpRecord.attempts += 1;
+      await otpRecord.save();
+      const remaining = 3 - otpRecord.attempts;
+      return res.status(400).json({
+        success: false,
+        message: `Incorrect OTP. ${remaining} attempt(s) remaining.`,
+      });
+    }
+
+    // OTP verified! Update user password
+    const salt = await bcrypt.genSalt(10);
+    user.password_hash = await bcrypt.hash(newPassword, salt);
+    await user.save();
+
+    // Clean up OTP record
+    await PasswordResetOtp.deleteOne({ _id: otpRecord._id });
+
+    console.log(`[Auth] Password successfully reset for user: ${user.username}`);
+
+    return res.json({
+      success: true,
+      message: 'Your password has been successfully reset! You can now log in with your new password.',
+    });
+  } catch (error) {
+    console.error('Reset password error:', error);
+    return res.status(500).json({
+      success: false,
+      message: 'Failed to reset password. Please try again.',
+      error: error.message,
+    });
+  }
 });
 
 // @route   GET /api/auth/me

@@ -32,16 +32,16 @@ document.addEventListener('DOMContentLoaded', () => {
       btnCategoryAdmin.classList.remove('active');
       if (authTitle) authTitle.textContent = 'Student Portal Sign In';
       if (authSubtitle) authSubtitle.textContent = 'Enter your student credentials to view your dashboard';
-      if (usernameLabel) usernameLabel.textContent = 'Student Username or Admission No.';
+      if (usernameLabel) usernameLabel.textContent = 'Admission No. or Registered Phone Number';
       if (loginUsername) {
-        loginUsername.placeholder = 'e.g. NCS-2026-4891 or aarav.sharma';
+        loginUsername.placeholder = 'e.g. NCS-2026-1001 or 9876543210';
       }
     } else {
       btnCategoryAdmin.classList.add('active');
       btnCategoryStudent.classList.remove('active');
       if (authTitle) authTitle.textContent = 'Admin & Faculty Sign In';
       if (authSubtitle) authSubtitle.textContent = 'Authorized school administration & faculty members';
-      if (usernameLabel) usernameLabel.textContent = 'Administrator Email or Teacher ID';
+      if (usernameLabel) usernameLabel.textContent = 'Administrator Email, Teacher ID, or Phone';
       if (loginUsername) {
         loginUsername.placeholder = 'e.g. admin@nalandaschool.edu or TCH-2026-101';
       }
@@ -71,50 +71,286 @@ document.addEventListener('DOMContentLoaded', () => {
     });
   }
 
-  // --- 3. Forgot Password Modal ---
+  // --- 3. Mobile OTP Password Recovery Flow ---
+  const forgotStep1 = document.getElementById('forgotStep1');
+  const forgotStep2 = document.getElementById('forgotStep2');
+  const forgotStep1Form = document.getElementById('forgotStep1Form');
+  const forgotStep2Form = document.getElementById('forgotStep2Form');
+  const forgotAlertBox = document.getElementById('forgotAlertBox');
+  const forgotAlertText = document.getElementById('forgotAlertText');
+  const btnSendOtp = document.getElementById('btnSendOtp');
+  const btnVerifyReset = document.getElementById('btnVerifyReset');
+  const btnBackToStep1 = document.getElementById('btnBackToStep1');
+  const btnResendOtp = document.getElementById('btnResendOtp');
+  const resendTimerText = document.getElementById('resendTimerText');
+  const maskedPhoneText = document.getElementById('maskedPhoneText');
+  const devOtpBadge = document.getElementById('devOtpBadge');
+  const devOtpValue = document.getElementById('devOtpValue');
+  const btnToggleResetNewPassword = document.getElementById('btnToggleResetNewPassword');
+  const resetNewPassword = document.getElementById('resetNewPassword');
+
+  let currentResetIdentifier = '';
+  let resendCountdownTimer = null;
+
+  function showForgotError(msg) {
+    if (forgotAlertBox && forgotAlertText) {
+      forgotAlertText.textContent = msg;
+      forgotAlertBox.style.display = 'block';
+    }
+  }
+
+  function hideForgotError() {
+    if (forgotAlertBox) forgotAlertBox.style.display = 'none';
+  }
+
+  function resetForgotModal() {
+    hideForgotError();
+    if (forgotStep1) forgotStep1.style.display = 'block';
+    if (forgotStep2) forgotStep2.style.display = 'none';
+    if (devOtpBadge) devOtpBadge.style.display = 'none';
+    if (resendCountdownTimer) clearInterval(resendCountdownTimer);
+    if (btnResendOtp) {
+      btnResendOtp.disabled = false;
+      if (resendTimerText) resendTimerText.textContent = 'Resend OTP';
+    }
+    const resetOtp = document.getElementById('resetOtp');
+    const resetConfirmPassword = document.getElementById('resetConfirmPassword');
+    if (resetOtp) resetOtp.value = '';
+    if (resetNewPassword) resetNewPassword.value = '';
+    if (resetConfirmPassword) resetConfirmPassword.value = '';
+  }
+
+  function startResendTimer() {
+    if (!btnResendOtp || !resendTimerText) return;
+    let secondsLeft = 60;
+    btnResendOtp.disabled = true;
+    resendTimerText.textContent = `Resend in ${secondsLeft}s`;
+
+    if (resendCountdownTimer) clearInterval(resendCountdownTimer);
+    resendCountdownTimer = setInterval(() => {
+      secondsLeft -= 1;
+      if (secondsLeft <= 0) {
+        clearInterval(resendCountdownTimer);
+        btnResendOtp.disabled = false;
+        resendTimerText.textContent = 'Resend OTP';
+      } else {
+        resendTimerText.textContent = `Resend in ${secondsLeft}s`;
+      }
+    }, 1000);
+  }
+
   if (btnForgotPassword && forgotModal) {
     btnForgotPassword.addEventListener('click', (e) => {
       e.preventDefault();
+      resetForgotModal();
       forgotModal.classList.add('open');
+      document.getElementById('resetIdentifier')?.focus();
     });
   }
 
   if (btnCloseForgotModal && forgotModal) {
     btnCloseForgotModal.addEventListener('click', () => {
       forgotModal.classList.remove('open');
+      resetForgotModal();
     });
   }
 
-  // Close modal when clicking on backdrop
   if (forgotModal) {
     forgotModal.addEventListener('click', (e) => {
       if (e.target === forgotModal) {
         forgotModal.classList.remove('open');
+        resetForgotModal();
       }
+    });
+  }
+
+  // Toggle eye on new password in modal
+  if (btnToggleResetNewPassword && resetNewPassword) {
+    btnToggleResetNewPassword.addEventListener('click', () => {
+      if (resetNewPassword.type === 'password') {
+        resetNewPassword.type = 'text';
+        btnToggleResetNewPassword.innerHTML = '<i class="fa-solid fa-eye"></i>';
+      } else {
+        resetNewPassword.type = 'password';
+        btnToggleResetNewPassword.innerHTML = '<i class="fa-solid fa-eye-slash"></i>';
+      }
+    });
+  }
+
+  // Go back to Step 1
+  if (btnBackToStep1) {
+    btnBackToStep1.addEventListener('click', () => {
+      hideForgotError();
+      if (forgotStep1) forgotStep1.style.display = 'block';
+      if (forgotStep2) forgotStep2.style.display = 'none';
     });
   }
 
   // API base URL (uses current origin if served by express, else localhost:5000)
   const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
 
-  if (forgotForm) {
-    forgotForm.addEventListener('submit', async (e) => {
+  // STEP 1: Send OTP handler
+  if (forgotStep1Form) {
+    forgotStep1Form.addEventListener('submit', async (e) => {
       e.preventDefault();
-      const resetIdentifier = document.getElementById('resetIdentifier')?.value.trim();
-      if (!resetIdentifier) return;
+      hideForgotError();
+      const identifierInput = document.getElementById('resetIdentifier');
+      const identifierVal = identifierInput?.value.trim();
+      if (!identifierVal) return;
+
+      const originalBtnHtml = btnSendOtp?.innerHTML;
+      if (btnSendOtp) {
+        btnSendOtp.disabled = true;
+        btnSendOtp.innerHTML = '<span>Sending OTP...</span> <i class="fa-solid fa-spinner fa-spin"></i>';
+      }
 
       try {
-        const res = await fetch(`${API_BASE}/api/auth/forgot-password`, {
+        const res = await fetch(`${API_BASE}/api/auth/send-otp`, {
           method: 'POST',
           headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ identifier: resetIdentifier }),
+          body: JSON.stringify({ identifier: identifierVal }),
         });
         const data = await res.json();
-        alert(data.message || `Password reset instructions sent for: ${resetIdentifier}`);
+
+        if (!res.ok || !data.success) {
+          showForgotError(data.message || 'Could not send OTP. Please check your credentials.');
+          return;
+        }
+
+        // OTP sent successfully
+        currentResetIdentifier = identifierVal;
+        if (maskedPhoneText) maskedPhoneText.textContent = data.maskedPhone || 'registered mobile';
+        
+        // Show dev OTP pill if running in local/test mode
+        if (data.devOtp && devOtpBadge && devOtpValue) {
+          devOtpValue.textContent = data.devOtp;
+          devOtpBadge.style.display = 'flex';
+        } else if (devOtpBadge) {
+          devOtpBadge.style.display = 'none';
+        }
+
+        // Switch to Step 2
+        if (forgotStep1) forgotStep1.style.display = 'none';
+        if (forgotStep2) forgotStep2.style.display = 'block';
+        startResendTimer();
+        document.getElementById('resetOtp')?.focus();
       } catch (err) {
-        alert(`Password reset instructions have been sent to the registered mobile / email for: ${resetIdentifier}`);
+        showForgotError('Server connection error. Please make sure the portal backend is running.');
+      } finally {
+        if (btnSendOtp) {
+          btnSendOtp.disabled = false;
+          btnSendOtp.innerHTML = originalBtnHtml;
+        }
       }
-      if (forgotModal) forgotModal.classList.remove('open');
+    });
+  }
+
+  // Resend OTP button
+  if (btnResendOtp) {
+    btnResendOtp.addEventListener('click', async () => {
+      if (!currentResetIdentifier || btnResendOtp.disabled) return;
+      hideForgotError();
+      const originalText = resendTimerText.textContent;
+      resendTimerText.textContent = 'Sending...';
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/send-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ identifier: currentResetIdentifier }),
+        });
+        const data = await res.json();
+        if (data.success) {
+          if (data.devOtp && devOtpValue) devOtpValue.textContent = data.devOtp;
+          startResendTimer();
+        } else {
+          showForgotError(data.message || 'Failed to resend OTP.');
+          resendTimerText.textContent = originalText;
+        }
+      } catch (err) {
+        showForgotError('Connection error while resending OTP.');
+        resendTimerText.textContent = originalText;
+      }
+    });
+  }
+
+  // STEP 2: Verify OTP & Reset Password handler
+  if (forgotStep2Form) {
+    forgotStep2Form.addEventListener('submit', async (e) => {
+      e.preventDefault();
+      hideForgotError();
+
+      const otp = document.getElementById('resetOtp')?.value.trim();
+      const newPass = document.getElementById('resetNewPassword')?.value;
+      const confirmPass = document.getElementById('resetConfirmPassword')?.value;
+
+      if (!otp || otp.length !== 6) {
+        showForgotError('Please enter the 6-digit verification OTP.');
+        return;
+      }
+
+      if (!newPass || newPass.length < 6) {
+        showForgotError('New password must be at least 6 characters long.');
+        return;
+      }
+
+      if (newPass !== confirmPass) {
+        showForgotError('Passwords do not match. Please re-enter.');
+        return;
+      }
+
+      const originalBtnHtml = btnVerifyReset?.innerHTML;
+      if (btnVerifyReset) {
+        btnVerifyReset.disabled = true;
+        btnVerifyReset.innerHTML = '<span>Resetting Password...</span> <i class="fa-solid fa-spinner fa-spin"></i>';
+      }
+
+      try {
+        const res = await fetch(`${API_BASE}/api/auth/verify-reset-otp`, {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            identifier: currentResetIdentifier,
+            otp,
+            newPassword: newPass,
+          }),
+        });
+
+        const data = await res.json();
+
+        if (!res.ok || !data.success) {
+          showForgotError(data.message || 'OTP verification failed. Please check the code.');
+          return;
+        }
+
+        // Success!
+        forgotModal.classList.remove('open');
+        resetForgotModal();
+
+        // Pre-fill username on main login form
+        if (loginUsername) loginUsername.value = currentResetIdentifier;
+        if (loginPassword) loginPassword.value = '';
+
+        // Show green success alert on main login card
+        if (loginAlertBox && loginAlertText) {
+          loginAlertBox.style.background = '#ecfdf5';
+          loginAlertBox.style.borderColor = '#10b981';
+          loginAlertBox.style.color = '#065f46';
+          loginAlertText.innerHTML = `<i class="fa-solid fa-circle-check" style="color: #10b981;"></i> <strong>Password Reset Successful!</strong> Please log in with your new password.`;
+          loginAlertBox.style.display = 'block';
+        } else {
+          alert('Password successfully reset! You can now log in with your new password.');
+        }
+
+        loginPassword?.focus();
+      } catch (err) {
+        showForgotError('Connection error while resetting password. Please try again.');
+      } finally {
+        if (btnVerifyReset) {
+          btnVerifyReset.disabled = false;
+          btnVerifyReset.innerHTML = originalBtnHtml;
+        }
+      }
     });
   }
 
