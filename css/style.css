@@ -1547,6 +1547,33 @@ button {
   transform: translateY(-8px);
 }
 
+/* Translucent thematic Indian school background picture with enhanced opacity */
+.feature-card::before {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background-size: cover;
+  background-position: center;
+  background-repeat: no-repeat;
+  opacity: 0.22;
+  transition: opacity 0.35s ease, transform 0.45s ease;
+  z-index: 1;
+  pointer-events: none;
+}
+
+.feature-card:hover::before {
+  opacity: 0.34;
+  transform: scale(1.05);
+}
+
+.feature-header-row,
+.feature-title,
+.feature-desc,
+.feature-highlights {
+  position: relative;
+  z-index: 2;
+}
+
 .feature-header-row {
   display: flex;
   align-items: center;
@@ -1609,6 +1636,9 @@ button {
   border-color: #fecdd3;
   border-top: 4px solid #e11d48;
 }
+.feature-card.theme-faculty::before {
+  background-image: url('../images/features/faculty.jpg');
+}
 .feature-card.theme-faculty:hover {
   border-color: #f43f5e;
   box-shadow: 0 20px 35px -8px rgba(225, 29, 72, 0.22);
@@ -1635,6 +1665,9 @@ button {
   background: linear-gradient(150deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%);
   border-color: #fde68a;
   border-top: 4px solid #d97706;
+}
+.feature-card.theme-teaching::before {
+  background-image: url('../images/features/teaching.jpg');
 }
 .feature-card.theme-teaching:hover {
   border-color: #f59e0b;
@@ -1663,6 +1696,9 @@ button {
   border-color: #bfdbfe;
   border-top: 4px solid #2563eb;
 }
+.feature-card.theme-computer::before {
+  background-image: url('../images/features/computer.jpg');
+}
 .feature-card.theme-computer:hover {
   border-color: #3b82f6;
   box-shadow: 0 20px 35px -8px rgba(37, 99, 235, 0.22);
@@ -1689,6 +1725,9 @@ button {
   background: linear-gradient(150deg, #ffffff 0%, #faf5ff 55%, #ede9fe 100%);
   border-color: #ddd6fe;
   border-top: 4px solid #7c3aed;
+}
+.feature-card.theme-competitive::before {
+  background-image: url('../images/features/competitive.jpg');
 }
 .feature-card.theme-competitive:hover {
   border-color: #8b5cf6;
@@ -1717,6 +1756,9 @@ button {
   border-color: #99f6e4;
   border-top: 4px solid #0d9488;
 }
+.feature-card.theme-library::before {
+  background-image: url('../images/features/library.jpg');
+}
 .feature-card.theme-library:hover {
   border-color: #14b8a6;
   box-shadow: 0 20px 35px -8px rgba(13, 148, 136, 0.22);
@@ -1743,6 +1785,9 @@ button {
   background: linear-gradient(150deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%);
   border-color: #bbf7d0;
   border-top: 4px solid #059669;
+}
+.feature-card.theme-security::before {
+  background-image: url('../images/features/security.jpg');
 }
 .feature-card.theme-security:hover {
   border-color: #10b981;
@@ -1771,6 +1816,9 @@ button {
   border-color: #bae6fd;
   border-top: 4px solid #0284c7;
 }
+.feature-card.theme-ac::before {
+  background-image: url('../images/features/ac.jpg');
+}
 .feature-card.theme-ac:hover {
   border-color: #0ea5e9;
   box-shadow: 0 20px 35px -8px rgba(2, 132, 199, 0.24);
@@ -1797,6 +1845,9 @@ button {
   background: linear-gradient(150deg, #ffffff 0%, #fff7ed 55%, #ffedd5 100%);
   border-color: #fed7aa;
   border-top: 4px solid #ea580c;
+}
+.feature-card.theme-sports::before {
+  background-image: url('../images/features/sports.jpg');
 }
 .feature-card.theme-sports:hover {
   border-color: #f97316;
@@ -1825,6 +1876,9 @@ button {
   border-color: #c7d2fe;
   border-top: 4px solid #4f46e5;
 }
+.feature-card.theme-transport::before {
+  background-image: url('../images/features/transport.jpg');
+}
 .feature-card.theme-transport:hover {
   border-color: #6366f1;
   box-shadow: 0 20px 35px -8px rgba(79, 70, 229, 0.22);
@@ -1852,18 +1906,21 @@ button {
   color: #0f172a;
   margin-bottom: 0.65rem;
   letter-spacing: -0.2px;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.85);
 }
 
 .feature-desc {
   font-size: 0.92rem;
-  color: #475569;
+  color: #1e293b;
   line-height: 1.6;
   margin-bottom: 1.25rem;
   flex: 1;
+  font-weight: 500;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
 }
 
 .feature-highlights {
-  border-top: 1px dashed rgba(100, 116, 139, 0.25);
+  border-top: 1px dashed rgba(100, 116, 139, 0.3);
   padding-top: 1rem;
 }
 
@@ -1872,14 +1929,17 @@ button {
   align-items: center;
   gap: 0.55rem;
   font-size: 0.85rem;
-  font-weight: 600;
-  color: #334155;
+  font-weight: 700;
+  color: #1e293b;
   margin-bottom: 0.45rem;
+  text-shadow: 0 1px 1px rgba(255, 255, 255, 0.8);
 }
 
 /* Features CTA Banner */
 .features-cta {
-  background: linear-gradient(135deg, #0a4d2e 0%, #15803d 100%);
+  background: 
+    linear-gradient(135deg, rgba(7, 59, 34, 0.92) 0%, rgba(21, 128, 61, 0.88) 100%),
+    url('https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=80') center center / cover no-repeat;
   color: #ffffff;
   border-radius: var(--radius-lg);
   padding: 2.5rem 3rem;
@@ -1907,7 +1967,9 @@ button {
    (Directly Framed from Official School Administration Poster)
 ========================================================== */
 .poster-hero-card {
-  background: linear-gradient(135deg, #073b22 0%, #0a4d2e 55%, #14532d 100%);
+  background: 
+    linear-gradient(135deg, rgba(5, 46, 27, 0.92) 0%, rgba(10, 77, 46, 0.86) 50%, rgba(20, 83, 45, 0.93) 100%),
+    url('https://images.unsplash.com/photo-1580582932707-520aed937b7b?auto=format&fit=crop&w=1600&q=80') center center / cover no-repeat;
   border-radius: var(--radius-lg);
   padding: 2.25rem 2.5rem;
   color: #ffffff;
@@ -1976,7 +2038,7 @@ button {
 
 .poster-main-banner-title {
   text-align: center;
-  margin-bottom: 2rem;
+  margin-bottom: 1.5rem;
 }
 
 .poster-main-banner-title .tag-school {
