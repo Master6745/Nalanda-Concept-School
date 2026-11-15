@@ -1516,7 +1516,10 @@ button {
    ========================================================== */
 .features-section {
   padding: 5.5rem 0;
-  background-color: var(--bg-body);
+  background: radial-gradient(circle at 12% 18%, rgba(254, 243, 199, 0.45) 0%, transparent 40%),
+              radial-gradient(circle at 88% 70%, rgba(209, 250, 229, 0.45) 0%, transparent 40%),
+              var(--bg-body);
+  position: relative;
 }
 
 .features-grid {
@@ -1527,95 +1530,351 @@ button {
 }
 
 .feature-card {
-  background: var(--bg-card);
-  border: 1px solid var(--border-color);
+  position: relative;
+  overflow: hidden;
   border-radius: var(--radius-lg);
-  padding: 2rem;
-  transition: var(--transition);
+  padding: 2.15rem 1.85rem;
+  transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              box-shadow 0.35s cubic-bezier(0.16, 1, 0.3, 1), 
+              border-color 0.35s ease;
   display: flex;
   flex-direction: column;
+  border: 1.5px solid rgba(226, 232, 240, 0.9);
+  box-shadow: 0 4px 14px rgba(0, 0, 0, 0.04);
 }
 
 .feature-card:hover {
-  transform: translateY(-6px);
-  box-shadow: var(--shadow-lg);
-  border-color: var(--accent-gold);
+  transform: translateY(-8px);
+}
+
+.feature-header-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  gap: 0.75rem;
+}
+
+.theme-badge {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: 0.72rem;
+  font-weight: 800;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  padding: 0.3rem 0.75rem;
+  border-radius: 9999px;
+  box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
+}
+
+.card-watermark {
+  position: absolute;
+  right: -10px;
+  top: -10px;
+  font-size: 6.5rem;
+  opacity: 0.05;
+  pointer-events: none;
+  transition: transform 0.4s ease, opacity 0.4s ease;
+  line-height: 1;
+}
+
+.feature-card:hover .card-watermark {
+  transform: scale(1.12) rotate(6deg);
+  opacity: 0.13;
 }
 
 .feature-icon {
-  width: 56px;
-  height: 56px;
-  border-radius: var(--radius-md);
+  width: 54px;
+  height: 54px;
+  border-radius: 12px;
   display: flex;
   align-items: center;
   justify-content: center;
-  font-size: 1.5rem;
-  margin-bottom: 1.5rem;
+  font-size: 1.45rem;
+  flex-shrink: 0;
+  transition: transform 0.3s ease;
 }
 
-.feature-icon.bg-blue {
-  background-color: #eff6ff;
-  color: #2563eb;
+.feature-card:hover .feature-icon {
+  transform: scale(1.08);
 }
 
-.feature-icon.bg-amber {
-  background-color: #fef3c7;
-  color: #d97706;
+/* ==========================================================
+   CATCHY DISTINCT THEMED BACKGROUNDS FOR THE 9 THEMES
+========================================================== */
+/* Theme 1: Expert Faculty (Crimson / Ruby) */
+.feature-card.theme-faculty {
+  background: linear-gradient(150deg, #ffffff 0%, #fff1f2 55%, #ffe4e6 100%);
+  border-color: #fecdd3;
+  border-top: 4px solid #e11d48;
 }
-
-.feature-icon.bg-emerald {
-  background-color: #d1fae5;
-  color: #059669;
+.feature-card.theme-faculty:hover {
+  border-color: #f43f5e;
+  box-shadow: 0 20px 35px -8px rgba(225, 29, 72, 0.22);
 }
-
-.feature-icon.bg-purple {
-  background-color: #ede9fe;
-  color: #7c3aed;
+.feature-card.theme-faculty .feature-icon {
+  background: linear-gradient(135deg, #f43f5e 0%, #be123c 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(225, 29, 72, 0.32);
 }
-
-.feature-icon.bg-rose {
-  background-color: #ffe4e6;
+.theme-badge.badge-faculty {
+  background: #ffe4e6;
+  color: #9f1239;
+  border: 1px solid #fecdd3;
+}
+.feature-card.theme-faculty .card-watermark {
+  color: #e11d48;
+}
+.feature-card.theme-faculty .feature-highlights li i {
   color: #e11d48;
 }
 
-.feature-icon.bg-cyan {
-  background-color: #cffafe;
-  color: #0891b2;
+/* Theme 2: Advance Teaching Techniques (Amber / Gold Sunburst) */
+.feature-card.theme-teaching {
+  background: linear-gradient(150deg, #ffffff 0%, #fffbeb 55%, #fef3c7 100%);
+  border-color: #fde68a;
+  border-top: 4px solid #d97706;
+}
+.feature-card.theme-teaching:hover {
+  border-color: #f59e0b;
+  box-shadow: 0 20px 35px -8px rgba(217, 119, 6, 0.24);
+}
+.feature-card.theme-teaching .feature-icon {
+  background: linear-gradient(135deg, #f59e0b 0%, #b45309 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(217, 119, 6, 0.32);
+}
+.theme-badge.badge-teaching {
+  background: #fef3c7;
+  color: #92400e;
+  border: 1px solid #fde68a;
+}
+.feature-card.theme-teaching .card-watermark {
+  color: #d97706;
+}
+.feature-card.theme-teaching .feature-highlights li i {
+  color: #d97706;
+}
+
+/* Theme 3: Smart Computer Lab (Cyan / Blue Tech) */
+.feature-card.theme-computer {
+  background: linear-gradient(150deg, #ffffff 0%, #eff6ff 55%, #dbeafe 100%);
+  border-color: #bfdbfe;
+  border-top: 4px solid #2563eb;
+}
+.feature-card.theme-computer:hover {
+  border-color: #3b82f6;
+  box-shadow: 0 20px 35px -8px rgba(37, 99, 235, 0.22);
+}
+.feature-card.theme-computer .feature-icon {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(37, 99, 235, 0.32);
+}
+.theme-badge.badge-computer {
+  background: #dbeafe;
+  color: #1e40af;
+  border: 1px solid #bfdbfe;
+}
+.feature-card.theme-computer .card-watermark {
+  color: #2563eb;
+}
+.feature-card.theme-computer .feature-highlights li i {
+  color: #2563eb;
+}
+
+/* Theme 4: Competitive Approach (Royal Violet / Purple) */
+.feature-card.theme-competitive {
+  background: linear-gradient(150deg, #ffffff 0%, #faf5ff 55%, #ede9fe 100%);
+  border-color: #ddd6fe;
+  border-top: 4px solid #7c3aed;
+}
+.feature-card.theme-competitive:hover {
+  border-color: #8b5cf6;
+  box-shadow: 0 20px 35px -8px rgba(124, 58, 237, 0.22);
+}
+.feature-card.theme-competitive .feature-icon {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(124, 58, 237, 0.32);
+}
+.theme-badge.badge-competitive {
+  background: #ede9fe;
+  color: #5b21b6;
+  border: 1px solid #ddd6fe;
+}
+.feature-card.theme-competitive .card-watermark {
+  color: #7c3aed;
+}
+.feature-card.theme-competitive .feature-highlights li i {
+  color: #7c3aed;
+}
+
+/* Theme 5: Digital Library (Teal / Knowledge Sea) */
+.feature-card.theme-library {
+  background: linear-gradient(150deg, #ffffff 0%, #f0fdfa 55%, #ccfbf1 100%);
+  border-color: #99f6e4;
+  border-top: 4px solid #0d9488;
+}
+.feature-card.theme-library:hover {
+  border-color: #14b8a6;
+  box-shadow: 0 20px 35px -8px rgba(13, 148, 136, 0.22);
+}
+.feature-card.theme-library .feature-icon {
+  background: linear-gradient(135deg, #14b8a6 0%, #0f766e 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(13, 148, 136, 0.32);
+}
+.theme-badge.badge-library {
+  background: #ccfbf1;
+  color: #115e59;
+  border: 1px solid #99f6e4;
+}
+.feature-card.theme-library .card-watermark {
+  color: #0d9488;
+}
+.feature-card.theme-library .feature-highlights li i {
+  color: #0d9488;
+}
+
+/* Theme 6: Safe & Secure Campus (Emerald / Guardian Shield) */
+.feature-card.theme-security {
+  background: linear-gradient(150deg, #ffffff 0%, #f0fdf4 55%, #dcfce7 100%);
+  border-color: #bbf7d0;
+  border-top: 4px solid #059669;
+}
+.feature-card.theme-security:hover {
+  border-color: #10b981;
+  box-shadow: 0 20px 35px -8px rgba(5, 150, 105, 0.22);
+}
+.feature-card.theme-security .feature-icon {
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(5, 150, 105, 0.32);
+}
+.theme-badge.badge-security {
+  background: #dcfce7;
+  color: #166534;
+  border: 1px solid #bbf7d0;
+}
+.feature-card.theme-security .card-watermark {
+  color: #059669;
+}
+.feature-card.theme-security .feature-highlights li i {
+  color: #059669;
+}
+
+/* Theme 7: Fully A/C Compartment (Glacier Sky / Ice Blue) */
+.feature-card.theme-ac {
+  background: linear-gradient(150deg, #ffffff 0%, #f0f9ff 55%, #e0f2fe 100%);
+  border-color: #bae6fd;
+  border-top: 4px solid #0284c7;
+}
+.feature-card.theme-ac:hover {
+  border-color: #0ea5e9;
+  box-shadow: 0 20px 35px -8px rgba(2, 132, 199, 0.24);
+}
+.feature-card.theme-ac .feature-icon {
+  background: linear-gradient(135deg, #0ea5e9 0%, #0369a1 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(2, 132, 199, 0.32);
+}
+.theme-badge.badge-ac {
+  background: #e0f2fe;
+  color: #075985;
+  border: 1px solid #bae6fd;
+}
+.feature-card.theme-ac .card-watermark {
+  color: #0284c7;
+}
+.feature-card.theme-ac .feature-highlights li i {
+  color: #0284c7;
+}
+
+/* Theme 8: Sport Play Ground (Sunset Orange / Energy) */
+.feature-card.theme-sports {
+  background: linear-gradient(150deg, #ffffff 0%, #fff7ed 55%, #ffedd5 100%);
+  border-color: #fed7aa;
+  border-top: 4px solid #ea580c;
+}
+.feature-card.theme-sports:hover {
+  border-color: #f97316;
+  box-shadow: 0 20px 35px -8px rgba(234, 88, 12, 0.24);
+}
+.feature-card.theme-sports .feature-icon {
+  background: linear-gradient(135deg, #f97316 0%, #c2410c 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(234, 88, 12, 0.32);
+}
+.theme-badge.badge-sports {
+  background: #ffedd5;
+  color: #9a3412;
+  border: 1px solid #fed7aa;
+}
+.feature-card.theme-sports .card-watermark {
+  color: #ea580c;
+}
+.feature-card.theme-sports .feature-highlights li i {
+  color: #ea580c;
+}
+
+/* Theme 9: Transport Facilities (Royal Indigo / Safe Commute) */
+.feature-card.theme-transport {
+  background: linear-gradient(150deg, #ffffff 0%, #eef2ff 55%, #e0e7ff 100%);
+  border-color: #c7d2fe;
+  border-top: 4px solid #4f46e5;
+}
+.feature-card.theme-transport:hover {
+  border-color: #6366f1;
+  box-shadow: 0 20px 35px -8px rgba(79, 70, 229, 0.22);
+}
+.feature-card.theme-transport .feature-icon {
+  background: linear-gradient(135deg, #6366f1 0%, #4338ca 100%);
+  color: #ffffff;
+  box-shadow: 0 6px 14px rgba(79, 70, 229, 0.32);
+}
+.theme-badge.badge-transport {
+  background: #e0e7ff;
+  color: #3730a3;
+  border: 1px solid #c7d2fe;
+}
+.feature-card.theme-transport .card-watermark {
+  color: #4f46e5;
+}
+.feature-card.theme-transport .feature-highlights li i {
+  color: #4f46e5;
 }
 
 .feature-title {
   font-size: 1.25rem;
-  font-weight: 700;
-  color: var(--primary-dark);
-  margin-bottom: 0.75rem;
+  font-weight: 800;
+  color: #0f172a;
+  margin-bottom: 0.65rem;
+  letter-spacing: -0.2px;
 }
 
 .feature-desc {
   font-size: 0.92rem;
-  color: var(--text-muted);
+  color: #475569;
   line-height: 1.6;
   margin-bottom: 1.25rem;
   flex: 1;
 }
 
 .feature-highlights {
-  border-top: 1px solid #f1f5f9;
+  border-top: 1px dashed rgba(100, 116, 139, 0.25);
   padding-top: 1rem;
 }
 
 .feature-highlights li {
   display: flex;
   align-items: center;
-  gap: 0.5rem;
+  gap: 0.55rem;
   font-size: 0.85rem;
   font-weight: 600;
   color: #334155;
-  margin-bottom: 0.4rem;
-}
-
-.feature-highlights li i {
-  color: var(--accent-emerald);
-  font-size: 0.75rem;
+  margin-bottom: 0.45rem;
 }
 
 /* Features CTA Banner */
@@ -1641,6 +1900,245 @@ button {
 .cta-text p {
   color: #e2ede7;
   font-size: 1rem;
+}
+
+/* ==========================================================
+   OFFICIAL BANNER & PREMIER ENTRANCE EXAM PREPARATION
+   (Directly Framed from Official School Administration Poster)
+========================================================== */
+.poster-hero-card {
+  background: linear-gradient(135deg, #073b22 0%, #0a4d2e 55%, #14532d 100%);
+  border-radius: var(--radius-lg);
+  padding: 2.25rem 2.5rem;
+  color: #ffffff;
+  margin-bottom: 2.75rem;
+  box-shadow: 0 20px 40px -12px rgba(10, 77, 46, 0.4);
+  border: 2px solid #f59e0b;
+  position: relative;
+  overflow: hidden;
+}
+
+.poster-hero-card::after {
+  content: '';
+  position: absolute;
+  top: -80px;
+  right: -80px;
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle, rgba(245, 158, 11, 0.22) 0%, transparent 70%);
+  border-radius: 50%;
+  pointer-events: none;
+}
+
+.poster-top-badges {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 1rem;
+  margin-bottom: 1.5rem;
+}
+
+.badge-class-range {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #fef3c7;
+  color: #92400e;
+  font-weight: 800;
+  font-size: 0.85rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 9999px;
+  border: 1.5px solid #fde68a;
+  text-transform: uppercase;
+  letter-spacing: 0.5px;
+  box-shadow: 0 2px 8px rgba(245, 158, 11, 0.2);
+}
+
+.badge-seats-limited {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  background: #dc2626;
+  color: #ffffff;
+  font-weight: 800;
+  font-size: 0.82rem;
+  padding: 0.45rem 1.1rem;
+  border-radius: 9999px;
+  animation: pulseGlow 2.2s infinite ease-in-out;
+  box-shadow: 0 0 14px rgba(220, 38, 38, 0.45);
+}
+
+@keyframes pulseGlow {
+  0%, 100% { transform: scale(1); }
+  50% { transform: scale(1.03); }
+}
+
+.poster-main-banner-title {
+  text-align: center;
+  margin-bottom: 2rem;
+}
+
+.poster-main-banner-title .tag-school {
+  font-size: 0.95rem;
+  font-weight: 800;
+  letter-spacing: 2px;
+  color: #fbbf24;
+  text-transform: uppercase;
+  display: block;
+  margin-bottom: 0.4rem;
+}
+
+.poster-main-banner-title h3 {
+  font-size: 2.2rem;
+  font-weight: 900;
+  color: #ffffff;
+  letter-spacing: 1px;
+  text-shadow: 0 3px 6px rgba(0, 0, 0, 0.35);
+  margin-bottom: 0.5rem;
+}
+
+.poster-main-banner-title h3 span.gold {
+  color: #facc15;
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+
+.poster-main-banner-title p {
+  font-size: 1.05rem;
+  color: #d1fae5;
+  max-width: 780px;
+  margin: 0 auto;
+}
+
+/* Competitive Exam Preparation Grid */
+.exam-prep-container {
+  background: rgba(255, 255, 255, 0.08);
+  border: 1.5px solid rgba(255, 255, 255, 0.18);
+  border-radius: var(--radius-md);
+  padding: 1.5rem;
+  backdrop-filter: blur(8px);
+}
+
+.exam-prep-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 1.25rem;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+}
+
+.exam-prep-header h4 {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: #fef08a;
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  margin: 0;
+}
+
+.exam-prep-header p {
+  font-size: 0.88rem;
+  color: #e2ede7;
+  margin: 0;
+}
+
+.exam-prep-grid {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 1rem;
+}
+
+.exam-prep-card {
+  background: #ffffff;
+  border-radius: 12px;
+  padding: 1.15rem 0.9rem;
+  color: #1e293b;
+  text-align: center;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.18);
+  border: 2px solid rgba(255, 255, 255, 0.95);
+  transition: transform 0.25s ease, box-shadow 0.25s ease, border-color 0.25s ease;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+
+.exam-prep-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 12px 24px rgba(0, 0, 0, 0.22);
+  border-color: #f59e0b;
+}
+
+.exam-badge-icon {
+  width: 44px;
+  height: 44px;
+  border-radius: 10px;
+  margin: 0 auto 0.65rem;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 1.3rem;
+  color: #ffffff;
+}
+
+.exam-badge-icon.icon-navodaya {
+  background: linear-gradient(135deg, #ec4899 0%, #db2777 100%);
+}
+
+.exam-badge-icon.icon-simultala {
+  background: linear-gradient(135deg, #3b82f6 0%, #1d4ed8 100%);
+}
+
+.exam-badge-icon.icon-rkmission {
+  background: linear-gradient(135deg, #10b981 0%, #047857 100%);
+}
+
+.exam-badge-icon.icon-sainik {
+  background: linear-gradient(135deg, #ef4444 0%, #b91c1c 100%);
+}
+
+.exam-badge-icon.icon-bhu {
+  background: linear-gradient(135deg, #8b5cf6 0%, #6d28d9 100%);
+}
+
+.exam-name {
+  font-weight: 800;
+  font-size: 0.98rem;
+  color: #0f172a;
+  margin-bottom: 0.3rem;
+}
+
+.exam-subtext {
+  font-size: 0.76rem;
+  color: #64748b;
+  line-height: 1.4;
+  margin: 0;
+}
+
+/* Feature Icon Color Variants */
+.feature-icon.bg-sky {
+  background-color: #e0f2fe;
+  color: #0284c7;
+}
+
+.feature-icon.bg-orange {
+  background-color: #ffedd5;
+  color: #ea580c;
+}
+
+.feature-icon.bg-green {
+  background-color: #dcfce7;
+  color: #16a34a;
+}
+
+/* Features CTA Action Box */
+.poster-action-box {
+  display: flex;
+  align-items: center;
+  gap: 1.5rem;
+  flex-wrap: wrap;
 }
 
 /* ==========================================================
@@ -2506,6 +3004,10 @@ body.has-admission-popup .scroll-top-btn {
     grid-template-columns: repeat(2, 1fr);
   }
 
+  .exam-prep-grid {
+    grid-template-columns: repeat(3, 1fr);
+  }
+
   .leadership-grid {
     gap: 1.5rem;
   }
@@ -2531,6 +3033,18 @@ body.has-admission-popup .scroll-top-btn {
 }
 
 @media (max-width: 768px) {
+  .poster-hero-card {
+    padding: 1.75rem 1.25rem;
+  }
+
+  .poster-main-banner-title h3 {
+    font-size: 1.75rem;
+  }
+
+  .exam-prep-grid {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
   .leadership-card {
     grid-template-columns: 1fr;
     gap: 1.5rem;
@@ -2981,6 +3495,13 @@ body.has-admission-popup .scroll-top-btn {
     width: 36px;
     height: 36px;
     justify-content: center;
+  }
+  .exam-prep-grid {
+    grid-template-columns: 1fr;
+  }
+  .poster-action-box {
+    flex-direction: column;
+    align-items: stretch;
   }
 }
 

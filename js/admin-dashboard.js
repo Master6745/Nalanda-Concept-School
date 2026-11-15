@@ -56,8 +56,10 @@ document.addEventListener('DOMContentLoaded', () => {
     // Show Teacher-only features in Sidebar
     const navItemTakeAttendance = document.getElementById('navItemTakeAttendance');
     const navItemApplyLeave = document.getElementById('navItemApplyLeave');
+    const navItemPublishMarks = document.getElementById('navItemPublishMarks');
     if (navItemTakeAttendance) navItemTakeAttendance.style.display = 'block';
     if (navItemApplyLeave) navItemApplyLeave.style.display = 'block';
+    if (navItemPublishMarks) navItemPublishMarks.style.display = 'block';
 
     // 1. Remove Teacher Directory, Fee Ledger, and Notice Board links from Sidebar
     const navItemTeachers = document.getElementById('navItemTeachers');
@@ -140,8 +142,8 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     // Security Guard: Prevent admin from entering teacher-only views
-    if (!isTeacher && (targetView === 'take-attendance' || targetView === 'apply-leave')) {
-      alert('Access Restricted: Daily attendance marking and faculty leave applications are available in the Teacher / Faculty Portal.');
+    if (!isTeacher && (targetView === 'take-attendance' || targetView === 'apply-leave' || targetView === 'publish-marks')) {
+      alert('Access Restricted: Daily attendance marking, faculty leave applications, and subject mark publishing are exclusively available in the Teacher / Faculty Portal.');
       return;
     }
 
@@ -161,6 +163,8 @@ document.addEventListener('DOMContentLoaded', () => {
       renderTakeAttendanceTable();
     } else if (targetView === 'apply-leave') {
       loadTeacherLeaves();
+    } else if (targetView === 'publish-marks') {
+      initPublishMarksView();
     }
   }
 
@@ -180,6 +184,11 @@ document.addEventListener('DOMContentLoaded', () => {
   const btnQuickApplyLeave = document.getElementById('btnQuickApplyLeave');
   if (btnQuickApplyLeave) {
     btnQuickApplyLeave.addEventListener('click', () => switchView('apply-leave'));
+  }
+
+  const btnQuickPublishMarks = document.getElementById('btnQuickPublishMarks');
+  if (btnQuickPublishMarks) {
+    btnQuickPublishMarks.addEventListener('click', () => switchView('publish-marks'));
   }
 
   // --- 3. Sign Out Handler ---
@@ -1933,6 +1942,475 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (btnRefreshNotices) {
     btnRefreshNotices.addEventListener('click', loadAdminNotices);
+  }
+
+  // ==============================================
+  // --- 16. Teacher Feature: Publish Subject Marks ---
+  // ==============================================
+  const publishExamSelect = document.getElementById('publishExamSelect');
+  const publishCustomExamInput = document.getElementById('publishCustomExamInput');
+  const publishClassSelect = document.getElementById('publishClassSelect');
+  const publishSubjectInput = document.getElementById('publishSubjectInput');
+  const publishMaxMarks = document.getElementById('publishMaxMarks');
+  const btnReloadPublishSheet = document.getElementById('btnReloadPublishSheet');
+  const btnPublishSubjectMarks = document.getElementById('btnPublishSubjectMarks');
+  const publishMarksTableBody = document.getElementById('publishMarksTableBody');
+  const publishStatusBanner = document.getElementById('publishStatusBanner');
+
+  const pubSummaryTotal = document.getElementById('pubSummaryTotal');
+  const pubSummaryFilled = document.getElementById('pubSummaryFilled');
+  const pubSummaryAvg = document.getElementById('pubSummaryAvg');
+  const pubTeacherGreeting = document.getElementById('pubTeacherGreeting');
+
+  let currentPublishRoster = [];
+
+  function getSubjectGradeLabel(obtained, max) {
+    if (!max || max <= 0 || obtained === null || obtained === undefined || obtained === '') return '-';
+    const num = Number(obtained);
+    if (isNaN(num)) return '-';
+    const pct = (num / Number(max)) * 100;
+    if (pct >= 91) return 'A1';
+    if (pct >= 81) return 'A2';
+    if (pct >= 71) return 'B1';
+    if (pct >= 61) return 'B2';
+    if (pct >= 51) return 'C1';
+    if (pct >= 41) return 'C2';
+    if (pct >= 33) return 'D';
+    return 'E';
+  }
+
+  function getGradeBg(grade) {
+    if (grade === 'A1') return '#ecfdf5';
+    if (grade === 'A2') return '#f0fdf4';
+    if (grade === 'B1' || grade === 'B2') return '#eff6ff';
+    if (grade === 'C1' || grade === 'C2') return '#fefce8';
+    if (grade === 'D') return '#fff7ed';
+    if (grade === 'E') return '#fef2f2';
+    return '#f1f5f9';
+  }
+
+  function getGradeColor(grade) {
+    if (grade === 'A1') return '#047857';
+    if (grade === 'A2') return '#16a34a';
+    if (grade === 'B1' || grade === 'B2') return '#2563eb';
+    if (grade === 'C1' || grade === 'C2') return '#ca8a04';
+    if (grade === 'D') return '#ea580c';
+    if (grade === 'E') return '#dc2626';
+    return '#64748b';
+  }
+
+  function getEffectiveExamName() {
+    if (!publishExamSelect) return 'Term 1 Conceptual Assessment 2026';
+    if (publishExamSelect.value === '__CUSTOM__') {
+      return (publishCustomExamInput && publishCustomExamInput.value.trim()) || 'Custom Examination';
+    }
+    return publishExamSelect.value;
+  }
+
+  function initPublishMarksView() {
+    if (!isTeacher) return;
+
+    if (pubTeacherGreeting && currentTeacher) {
+      pubTeacherGreeting.textContent = `${currentTeacher.name || 'Faculty Member'} — ${currentTeacher.subject || 'Subject'} Register`;
+    }
+
+    // Populate Class select
+    if (publishClassSelect) {
+      const classes = getUniqueClassesList();
+      const currentVal = publishClassSelect.value;
+      publishClassSelect.innerHTML = classes.map(c => `<option value="${c}">${c}</option>`).join('');
+
+      if (currentVal && classes.includes(currentVal)) {
+        publishClassSelect.value = currentVal;
+      } else if (currentTeacher && currentTeacher.assigned_class) {
+        const found = classes.find(c => currentTeacher.assigned_class.toLowerCase().includes(c.toLowerCase()));
+        if (found) publishClassSelect.value = found;
+      }
+    }
+
+    // Auto-fill teacher subject if empty
+    if (publishSubjectInput && !publishSubjectInput.value && currentTeacher && currentTeacher.subject) {
+      const sLower = currentTeacher.subject.toLowerCase();
+      if (sLower.includes('math')) {
+        publishSubjectInput.value = 'Mathematics & Vedic Logic';
+      } else if (sLower.includes('sci') || sLower.includes('stem')) {
+        publishSubjectInput.value = 'Science & Experiential STEM';
+      } else if (sLower.includes('eng')) {
+        publishSubjectInput.value = 'English Language & Literature';
+      } else if (sLower.includes('social') || sLower.includes('heritage')) {
+        publishSubjectInput.value = 'Social Sciences & Bihar Heritage';
+      } else if (sLower.includes('hin') || sLower.includes('sanskrit')) {
+        publishSubjectInput.value = 'Hindi / Classical Sanskrit';
+      } else if (sLower.includes('comp') || sLower.includes('robot') || sLower.includes('code')) {
+        publishSubjectInput.value = 'Computer & Robotics Coding';
+      } else {
+        publishSubjectInput.value = currentTeacher.subject;
+      }
+    }
+
+    loadPublishMarksRoster();
+  }
+
+  async function loadPublishMarksRoster() {
+    if (!publishMarksTableBody) return;
+    const selectedClass = publishClassSelect ? publishClassSelect.value : 'Grade 5';
+    const selectedExam = getEffectiveExamName();
+    const selectedSubject = publishSubjectInput ? publishSubjectInput.value.trim() : '';
+
+    publishMarksTableBody.innerHTML = `
+      <tr>
+        <td colspan="8" style="text-align: center; padding: 2.5rem; color: #64748b;">
+          <i class="fa-solid fa-spinner fa-spin fa-2x" style="color: #0a4d2e; margin-bottom: 0.5rem; display: block;"></i>
+          Loading student roster for ${selectedClass}...
+        </td>
+      </tr>
+    `;
+
+    try {
+      const url = `${API_BASE}/api/admin/results/class-subject?classGrade=${encodeURIComponent(selectedClass)}&examination=${encodeURIComponent(selectedExam)}&subjectName=${encodeURIComponent(selectedSubject)}`;
+      const res = await fetch(url, {
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+      });
+      const data = await res.json();
+
+      if (!data.success || !Array.isArray(data.students) || data.students.length === 0) {
+        publishMarksTableBody.innerHTML = `
+          <tr>
+            <td colspan="8" style="text-align: center; padding: 2rem; color: #64748b;">
+              <i class="fa-solid fa-user-slash" style="font-size: 1.8rem; color: #94a3b8; display: block; margin-bottom: 0.5rem;"></i>
+              No students enrolled in ${selectedClass}. Try selecting another grade.
+            </td>
+          </tr>
+        `;
+        currentPublishRoster = [];
+        updatePublishSummary();
+        return;
+      }
+
+      currentPublishRoster = data.students;
+      renderPublishMarksTable();
+    } catch (err) {
+      console.error('Error fetching class roster for marks:', err);
+      publishMarksTableBody.innerHTML = `
+        <tr>
+          <td colspan="8" style="text-align: center; padding: 2rem; color: #ef4444;">
+            <i class="fa-solid fa-triangle-exclamation" style="font-size: 1.8rem; display: block; margin-bottom: 0.5rem;"></i>
+            Failed to load student roster: ${err.message}
+          </td>
+        </tr>
+      `;
+    }
+  }
+
+  function renderPublishMarksTable() {
+    if (!publishMarksTableBody) return;
+    const maxMarks = Number(publishMaxMarks ? publishMaxMarks.value : 100) || 100;
+
+    publishMarksTableBody.innerHTML = currentPublishRoster.map((st, idx) => {
+      const hasExisting = st.obtained_marks !== null && st.obtained_marks !== undefined;
+      const initialVal = hasExisting ? st.obtained_marks : '';
+      const initialGrade = hasExisting ? getSubjectGradeLabel(st.obtained_marks, maxMarks) : '-';
+      const statusBadge = hasExisting
+        ? `<span class="badge-status-published" id="statusBadge-${st.admission_number}" style="display:inline-flex; align-items:center; gap:0.25rem; background:#dcfce7; color:#166534; font-size:0.75rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:9999px;"><i class="fa-solid fa-check"></i> Published</span>`
+        : `<span class="badge-status-pending" id="statusBadge-${st.admission_number}" style="display:inline-flex; align-items:center; gap:0.25rem; background:#f1f5f9; color:#64748b; font-size:0.75rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:9999px;"><i class="fa-regular fa-clock"></i> Not Entered</span>`;
+
+      return `
+        <tr data-adm="${st.admission_number}">
+          <td style="text-align: center;"><span class="roll-badge">#${st.roll_number || (idx + 1)}</span></td>
+          <td><strong style="color: #0f172a; font-family: monospace; font-size: 0.9rem;">${st.admission_number}</strong></td>
+          <td>
+            <div style="font-weight: 800; color: #0a4d2e; font-size: 0.95rem;">${st.name}</div>
+          </td>
+          <td><span class="grade-pill-tag">${st.class} &bull; ${st.section || 'A'}</span></td>
+          <td style="text-align: center; font-weight: 700; color: #475569;" class="cell-max-marks">${maxMarks}</td>
+          <td style="text-align: center;">
+            <input
+              type="number"
+              class="admin-input-control publish-marks-input"
+              data-adm="${st.admission_number}"
+              min="0"
+              max="${maxMarks}"
+              step="0.5"
+              placeholder="0–${maxMarks}"
+              value="${initialVal}"
+              style="width: 120px; text-align: center; font-weight: 800; font-size: 1rem; color: #0f172a; margin: 0 auto; display: block;"
+            >
+          </td>
+          <td style="text-align: center;">
+            <span class="grade-badge" id="gradeBadge-${st.admission_number}" style="display:inline-block; font-weight: 800; font-size: 0.95rem; min-width: 32px; padding: 0.2rem 0.5rem; border-radius: 6px; background: ${getGradeBg(initialGrade)}; color: ${getGradeColor(initialGrade)};">
+              ${initialGrade}
+            </span>
+          </td>
+          <td style="text-align: center;">${statusBadge}</td>
+        </tr>
+      `;
+    }).join('');
+
+    // Attach real-time input listeners
+    const inputs = publishMarksTableBody.querySelectorAll('.publish-marks-input');
+    inputs.forEach(inp => {
+      inp.addEventListener('input', () => {
+        handleMarkInputChange(inp);
+      });
+    });
+
+    updatePublishSummary();
+  }
+
+  function handleMarkInputChange(input) {
+    const adm = input.getAttribute('data-adm');
+    const maxMarks = Number(publishMaxMarks ? publishMaxMarks.value : 100) || 100;
+    const gradeBadge = document.getElementById(`gradeBadge-${adm}`);
+    const statusBadge = document.getElementById(`statusBadge-${adm}`);
+
+    const rawVal = input.value.trim();
+    if (rawVal === '') {
+      if (gradeBadge) {
+        gradeBadge.textContent = '-';
+        gradeBadge.style.background = '#f1f5f9';
+        gradeBadge.style.color = '#64748b';
+      }
+      if (statusBadge) {
+        statusBadge.outerHTML = `<span class="badge-status-pending" id="statusBadge-${adm}" style="display:inline-flex; align-items:center; gap:0.25rem; background:#f1f5f9; color:#64748b; font-size:0.75rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:9999px;"><i class="fa-regular fa-clock"></i> Not Entered</span>`;
+      }
+      updatePublishSummary();
+      return;
+    }
+
+    let val = Number(rawVal);
+    if (val < 0) {
+      val = 0;
+      input.value = 0;
+    } else if (val > maxMarks) {
+      val = maxMarks;
+      input.value = maxMarks;
+    }
+
+    const effectiveVal = Number(input.value);
+    const grade = getSubjectGradeLabel(effectiveVal, maxMarks);
+    if (gradeBadge) {
+      gradeBadge.textContent = grade;
+      gradeBadge.style.background = getGradeBg(grade);
+      gradeBadge.style.color = getGradeColor(grade);
+    }
+    if (statusBadge) {
+      statusBadge.outerHTML = `<span class="badge-status-ready" id="statusBadge-${adm}" style="display:inline-flex; align-items:center; gap:0.25rem; background:#fef3c7; color:#92400e; font-size:0.75rem; font-weight:700; padding:0.2rem 0.55rem; border-radius:9999px;"><i class="fa-solid fa-pen"></i> Ready to Save</span>`;
+    }
+
+    updatePublishSummary();
+  }
+
+  function updatePublishSummary() {
+    if (!pubSummaryTotal || !pubSummaryFilled || !pubSummaryAvg) return;
+    const inputs = publishMarksTableBody ? Array.from(publishMarksTableBody.querySelectorAll('.publish-marks-input')) : [];
+    const total = inputs.length;
+    let filled = 0;
+    let sum = 0;
+
+    inputs.forEach(inp => {
+      const val = inp.value.trim();
+      if (val !== '') {
+        const num = Number(val);
+        if (!isNaN(num)) {
+          filled++;
+          sum += num;
+        }
+      }
+    });
+
+    pubSummaryTotal.textContent = total;
+    pubSummaryFilled.textContent = filled;
+    pubSummaryAvg.textContent = filled > 0 ? (sum / filled).toFixed(1) : '0.0';
+  }
+
+  async function submitPublishSubjectMarks() {
+    if (!isTeacher) {
+      alert('Security Guard: Only teacher accounts have access to publish subject marks.');
+      return;
+    }
+
+    const selectedExam = getEffectiveExamName();
+    const selectedClass = publishClassSelect ? publishClassSelect.value.trim() : 'Grade 5';
+    const subjectName = publishSubjectInput ? publishSubjectInput.value.trim() : '';
+    const maxMarks = Number(publishMaxMarks ? publishMaxMarks.value : 100);
+
+    if (!selectedExam) {
+      alert('Please select or specify an examination.');
+      return;
+    }
+    if (!subjectName) {
+      alert('Please enter the Subject name (e.g. Mathematics & Vedic Logic).');
+      if (publishSubjectInput) publishSubjectInput.focus();
+      return;
+    }
+    if (isNaN(maxMarks) || maxMarks <= 0) {
+      alert('Please enter a valid Maximum Marks value greater than 0.');
+      return;
+    }
+
+    const inputs = publishMarksTableBody ? Array.from(publishMarksTableBody.querySelectorAll('.publish-marks-input')) : [];
+    if (inputs.length === 0) {
+      alert('No students found in the roster to publish marks for.');
+      return;
+    }
+
+    const marksData = [];
+    inputs.forEach(inp => {
+      const adm = inp.getAttribute('data-adm');
+      const raw = inp.value.trim();
+      if (raw !== '') {
+        const num = Number(raw);
+        if (!isNaN(num) && num >= 0 && num <= maxMarks) {
+          marksData.push({
+            admission_number: adm,
+            obtained_marks: num,
+          });
+        }
+      }
+    });
+
+    if (marksData.length === 0) {
+      alert('Please enter marks for at least one student before saving.');
+      return;
+    }
+
+    const confirmMsg = `Save & Publish Marks for ${marksData.length} students?\n\n` +
+      `• Examination: ${selectedExam}\n` +
+      `• Class: ${selectedClass}\n` +
+      `• Subject: ${subjectName}\n` +
+      `• Maximum Marks: ${maxMarks}\n\n` +
+      `All entered marks will immediately update in each student's report card.`;
+
+    if (!confirm(confirmMsg)) return;
+
+    if (btnPublishSubjectMarks) {
+      btnPublishSubjectMarks.disabled = true;
+      btnPublishSubjectMarks.innerHTML = '<i class="fa-solid fa-spinner fa-spin"></i> Publishing to Cloud...';
+    }
+
+    try {
+      const res = await fetch(`${API_BASE}/api/admin/results/publish-subject`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          examination: selectedExam,
+          subjectName,
+          maxMarks,
+          classGrade: selectedClass,
+          marksData,
+        }),
+      });
+
+      const data = await res.json();
+      if (!res.ok || !data.success) {
+        throw new Error(data.message || 'Server error while publishing marks');
+      }
+
+      showPublishStatusBanner(
+        `✓ ${data.message || 'Subject marks published successfully!'}`,
+        'success'
+      );
+
+      // Refresh global students to reflect in Academic Results tab
+      loadStudents();
+
+      // Reload current roster to show published status and marks
+      await loadPublishMarksRoster();
+    } catch (err) {
+      console.error('Failed to publish marks:', err);
+      showPublishStatusBanner(`Error: ${err.message}`, 'error');
+      alert(`Publishing Failed: ${err.message}`);
+    } finally {
+      if (btnPublishSubjectMarks) {
+        btnPublishSubjectMarks.disabled = false;
+        btnPublishSubjectMarks.innerHTML = '<i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish Subject Marks';
+      }
+    }
+  }
+
+  function showPublishStatusBanner(msg, type) {
+    if (!publishStatusBanner) return;
+    publishStatusBanner.style.display = 'block';
+    if (type === 'success') {
+      publishStatusBanner.style.background = '#dcfce7';
+      publishStatusBanner.style.color = '#166534';
+      publishStatusBanner.style.border = '1.5px solid #86efac';
+    } else {
+      publishStatusBanner.style.background = '#fee2e2';
+      publishStatusBanner.style.color = '#991b1b';
+      publishStatusBanner.style.border = '1.5px solid #fca5a5';
+    }
+    publishStatusBanner.innerHTML = msg;
+    setTimeout(() => {
+      publishStatusBanner.style.display = 'none';
+    }, 6000);
+  }
+
+  // Publish marks event wiring
+  if (publishExamSelect) {
+    publishExamSelect.addEventListener('change', () => {
+      if (publishExamSelect.value === '__CUSTOM__') {
+        if (publishCustomExamInput) {
+          publishCustomExamInput.style.display = 'block';
+          publishCustomExamInput.focus();
+        }
+      } else {
+        if (publishCustomExamInput) publishCustomExamInput.style.display = 'none';
+        loadPublishMarksRoster();
+      }
+    });
+  }
+
+  if (publishCustomExamInput) {
+    publishCustomExamInput.addEventListener('change', () => {
+      loadPublishMarksRoster();
+    });
+  }
+
+  if (publishClassSelect) {
+    publishClassSelect.addEventListener('change', () => {
+      loadPublishMarksRoster();
+    });
+  }
+
+  if (publishSubjectInput) {
+    publishSubjectInput.addEventListener('change', () => {
+      loadPublishMarksRoster();
+    });
+  }
+
+  if (publishMaxMarks) {
+    publishMaxMarks.addEventListener('change', () => {
+      const newMax = Number(publishMaxMarks.value) || 100;
+      if (publishMarksTableBody) {
+        const cells = publishMarksTableBody.querySelectorAll('.cell-max-marks');
+        cells.forEach(c => c.textContent = newMax);
+        const inputs = publishMarksTableBody.querySelectorAll('.publish-marks-input');
+        inputs.forEach(inp => {
+          inp.max = newMax;
+          inp.placeholder = `0–${newMax}`;
+          handleMarkInputChange(inp);
+        });
+      }
+    });
+  }
+
+  if (btnReloadPublishSheet) {
+    btnReloadPublishSheet.addEventListener('click', () => {
+      loadPublishMarksRoster();
+    });
+  }
+
+  if (btnPublishSubjectMarks) {
+    btnPublishSubjectMarks.addEventListener('click', () => {
+      submitPublishSubjectMarks();
+    });
   }
 
   // Initial Load

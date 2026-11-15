@@ -529,6 +529,149 @@
   border: 1px solid #bfdbfe;
 }
 
+.badge-grade.b1 {
+  background: #fefce8;
+  color: #854d0e;
+  border: 1px solid #fef08a;
+}
+
+.badge-grade.b2 {
+  background: #fff7ed;
+  color: #c2410c;
+  border: 1px solid #fed7aa;
+}
+
+/* Exam Result Card with Clickable Heading & Expandable Detailed Results */
+.exam-result-card {
+  background: #ffffff;
+  border: 1.5px solid var(--border-color);
+  border-radius: var(--radius-md);
+  margin-bottom: 1.25rem;
+  overflow: hidden;
+  box-shadow: 0 4px 14px rgba(10, 77, 46, 0.05);
+  transition: all 0.2s ease;
+}
+
+.exam-result-card:hover {
+  box-shadow: 0 6px 20px rgba(10, 77, 46, 0.1);
+  border-color: #d1c7b5;
+}
+
+.exam-card-header {
+  background: linear-gradient(135deg, #fbf9f4 0%, #f4eee2 100%);
+  padding: 1.15rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.85rem;
+  cursor: pointer;
+  user-select: none;
+  transition: background 0.2s ease;
+}
+
+.exam-card-header:hover {
+  background: linear-gradient(135deg, #f8f3e6 0%, #ece0cb 100%);
+}
+
+.exam-result-card.expanded .exam-card-header {
+  border-bottom: 1.5px solid #e5ded2;
+}
+
+.exam-card-body {
+  display: none;
+  animation: fadeIn 0.25s ease;
+}
+
+.exam-result-card.expanded .exam-card-body {
+  display: block;
+}
+
+.exam-toggle-hint {
+  font-size: 0.78rem;
+  font-weight: 700;
+  color: var(--primary);
+  background: #ffffff;
+  border: 1px solid #dcd3c3;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  transition: all 0.2s ease;
+}
+
+.exam-card-header:hover .exam-toggle-hint {
+  background: var(--primary);
+  color: #ffffff;
+  border-color: var(--primary);
+}
+
+.exam-toggle-arrow {
+  transition: transform 0.25s ease;
+}
+
+.exam-result-card.expanded .exam-toggle-arrow {
+  transform: rotate(180deg);
+}
+
+.exam-heading-title {
+  font-size: 1.15rem;
+  font-weight: 800;
+  color: var(--primary-dark);
+  display: flex;
+  align-items: center;
+  gap: 0.65rem;
+  margin: 0;
+}
+
+.exam-heading-title i {
+  color: var(--accent-gold);
+}
+
+.exam-score-pills {
+  display: flex;
+  align-items: center;
+  gap: 0.6rem;
+  flex-wrap: wrap;
+}
+
+.exam-pill-item {
+  font-size: 0.82rem;
+  font-weight: 700;
+  padding: 0.25rem 0.65rem;
+  border-radius: 6px;
+  background: #ffffff;
+  border: 1px solid #dcd3c3;
+  color: var(--primary-dark);
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+}
+
+.exam-summary-footer {
+  background: #f8fafc;
+  border-top: 1px solid #e2e8f0;
+  padding: 0.85rem 1.5rem;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 0.75rem;
+  font-size: 0.86rem;
+}
+
+.photo-size-limit-badge {
+  font-size: 0.73rem;
+  color: #64748b;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 0.3rem;
+  margin-top: -0.45rem;
+  margin-bottom: 0.85rem;
+}
+
 /* 4. PAYMENT HISTORY Card & Table */
 .badge-txn-success {
   background: #ecfdf5;

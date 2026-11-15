@@ -31,6 +31,39 @@ const requireStrictAdmin = (req, res, next) => {
   return res.status(403).json({ success: false, message: 'Access denied. Administrator privileges required.' });
 };
 
+// Middleware: Strict Teacher only (Admins cannot access subject mark publishing)
+const requireTeacherOnly = (req, res, next) => {
+  if (req.user && req.user.role === 'teacher') {
+    return next();
+  }
+  return res.status(403).json({ success: false, message: 'Access denied. Only teacher accounts can publish subject marks.' });
+};
+
+// Grading helper calculation functions
+function calculateSubjectGrade(obtained, max) {
+  if (!max || max <= 0) return 'N/A';
+  const pct = (obtained / max) * 100;
+  if (pct >= 91) return 'A1';
+  if (pct >= 81) return 'A2';
+  if (pct >= 71) return 'B1';
+  if (pct >= 61) return 'B2';
+  if (pct >= 51) return 'C1';
+  if (pct >= 41) return 'C2';
+  if (pct >= 33) return 'D';
+  return 'E';
+}
+
+function calculateOverallGrade(percentage) {
+  if (percentage >= 90) return 'A1 (Distinction)';
+  if (percentage >= 80) return 'A2 (Very Good)';
+  if (percentage >= 70) return 'B1 (Good)';
+  if (percentage >= 60) return 'B2 (Satisfactory)';
+  if (percentage >= 50) return 'C1 (Average)';
+  if (percentage >= 40) return 'C2 (Pass)';
+  if (percentage >= 33) return 'D (Pass)';
+  return 'E (Needs Improvement)';
+}
+
 // @route   GET /api/admin/stats
 // @desc    Get system overview KPIs and counts
 router.get('/stats', protect, requireStaffOrAdmin, async (req, res) => {
@@ -716,6 +749,189 @@ router.patch('/leaves/:leaveId', protect, requireStrictAdmin, async (req, res) =
 
     return res.json({ success: true, message: `Leave status updated to ${status}.` });
   } catch (err) {
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   GET /api/admin/results/class-subject
+// @desc    Fetch class roster and existing marks for a specific subject and examination
+// @access  Teacher only
+router.get('/results/class-subject', protect, requireTeacherOnly, async (req, res) => {
+  try {
+    const { classGrade, subjectName, examination } = req.query;
+    if (!classGrade) {
+      return res.status(400).json({ success: false, message: 'Class/Grade is required.' });
+    }
+
+    if (getStatus()) {
+      const classRegex = new RegExp(`^${classGrade.trim()}`, 'i');
+      const students = await Student.find({ class: classRegex }).sort({ roll_number: 1, name: 1 }).lean();
+
+      const rosterWithMarks = await Promise.all(students.map(async (st) => {
+        let existingObtained = null;
+        let existingMax = 100;
+        let existingGrade = null;
+
+        if (examination && subjectName) {
+          const result = await Result.findOne({
+            student_id: st.admission_number,
+            examination: examination.trim(),
+          });
+
+          if (result && Array.isArray(result.subjects)) {
+            const matchSub = result.subjects.find(
+              (s) => s.name && s.name.trim().toLowerCase() === subjectName.trim().toLowerCase()
+            );
+            if (matchSub) {
+              existingObtained = matchSub.obtained_marks;
+              existingMax = matchSub.max_marks || 100;
+              existingGrade = matchSub.grade;
+            }
+          }
+        }
+
+        return {
+          student_id: st.admission_number,
+          admission_number: st.admission_number,
+          name: st.name,
+          class: st.class,
+          section: st.section,
+          roll_number: st.roll_number,
+          obtained_marks: existingObtained,
+          max_marks: existingMax,
+          grade: existingGrade,
+        };
+      }));
+
+      return res.json({
+        success: true,
+        count: rosterWithMarks.length,
+        students: rosterWithMarks,
+      });
+    }
+
+    return res.json({ success: true, count: 0, students: [] });
+  } catch (err) {
+    console.error('Error fetching class-subject results:', err);
+    res.status(500).json({ success: false, message: err.message });
+  }
+});
+
+// @route   POST /api/admin/results/publish-subject
+// @desc    Batch publish subject marks for all students in a class
+// @access  Teacher only
+router.post('/results/publish-subject', protect, requireTeacherOnly, async (req, res) => {
+  try {
+    const { examination, subjectName, maxMarks, classGrade, marksData } = req.body;
+
+    if (!examination || !examination.trim()) {
+      return res.status(400).json({ success: false, message: 'Examination name is required.' });
+    }
+    if (!subjectName || !subjectName.trim()) {
+      return res.status(400).json({ success: false, message: 'Subject name is required.' });
+    }
+    const parsedMax = Number(maxMarks);
+    if (isNaN(parsedMax) || parsedMax <= 0) {
+      return res.status(400).json({ success: false, message: 'Valid maximum marks greater than 0 is required.' });
+    }
+    if (!Array.isArray(marksData) || marksData.length === 0) {
+      return res.status(400).json({ success: false, message: 'No marks data provided for publishing.' });
+    }
+
+    const cleanExam = examination.trim();
+    const cleanSub = subjectName.trim();
+    let updatedCount = 0;
+
+    if (getStatus()) {
+      for (const entry of marksData) {
+        const { admission_number, obtained_marks } = entry;
+        if (!admission_number) continue;
+
+        // Skip if obtained_marks is null, undefined or empty string
+        if (obtained_marks === null || obtained_marks === undefined || obtained_marks === '') {
+          continue;
+        }
+
+        const numericObtained = Number(obtained_marks);
+        if (isNaN(numericObtained) || numericObtained < 0 || numericObtained > parsedMax) {
+          continue;
+        }
+
+        const subGrade = calculateSubjectGrade(numericObtained, parsedMax);
+
+        let result = await Result.findOne({
+          student_id: admission_number,
+          examination: cleanExam,
+        });
+
+        if (result) {
+          // If subject already exists in result, update it; otherwise append
+          const existingIndex = result.subjects.findIndex(
+            (s) => s.name && s.name.trim().toLowerCase() === cleanSub.toLowerCase()
+          );
+
+          if (existingIndex >= 0) {
+            result.subjects[existingIndex].obtained_marks = numericObtained;
+            result.subjects[existingIndex].max_marks = parsedMax;
+            result.subjects[existingIndex].grade = subGrade;
+          } else {
+            result.subjects.push({
+              name: cleanSub,
+              max_marks: parsedMax,
+              obtained_marks: numericObtained,
+              grade: subGrade,
+            });
+          }
+
+          // Recalculate totals
+          result.total_marks = result.subjects.reduce((sum, s) => sum + (Number(s.max_marks) || 0), 0);
+          result.obtained_marks = result.subjects.reduce((sum, s) => sum + (Number(s.obtained_marks) || 0), 0);
+          result.percentage = result.total_marks > 0
+            ? Math.round((result.obtained_marks / result.total_marks) * 10000) / 100
+            : 0;
+          result.overall_grade = calculateOverallGrade(result.percentage);
+
+          await result.save();
+          updatedCount++;
+        } else {
+          // Create new Result record for this student and exam
+          const percentage = Math.round((numericObtained / parsedMax) * 10000) / 100;
+          const overallGrade = calculateOverallGrade(percentage);
+
+          await Result.create({
+            student_id: admission_number,
+            examination: cleanExam,
+            subjects: [
+              {
+                name: cleanSub,
+                max_marks: parsedMax,
+                obtained_marks: numericObtained,
+                grade: subGrade,
+              },
+            ],
+            total_marks: parsedMax,
+            obtained_marks: numericObtained,
+            percentage,
+            overall_grade: overallGrade,
+          });
+          updatedCount++;
+        }
+      }
+
+      return res.json({
+        success: true,
+        message: `Successfully published ${cleanSub} marks for ${updatedCount} students in ${cleanExam}!`,
+        updatedCount,
+      });
+    }
+
+    return res.json({
+      success: true,
+      message: `Local Mode: Recorded marks for ${marksData.length} students.`,
+      updatedCount: marksData.length,
+    });
+  } catch (err) {
+    console.error('Error publishing subject marks:', err);
     res.status(500).json({ success: false, message: err.message });
   }
 });

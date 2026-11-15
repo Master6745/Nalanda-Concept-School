@@ -56,6 +56,36 @@ const schoolPortalData = {
       obtained_marks: 560,
       percentage: 93.33,
       overall_grade: "A1 (Distinction)"
+    },
+    {
+      student_id: "NCS-2026-4891",
+      examination: "Periodic Assessment 1 (Unit Test)",
+      subjects: [
+        { name: "Mathematics & Reasoning", max_marks: 50, obtained_marks: 48, grade: "A1" },
+        { name: "General Science & Experimentation", max_marks: 50, obtained_marks: 47, grade: "A1" },
+        { name: "English Comprehension & Grammar", max_marks: 50, obtained_marks: 45, grade: "A1" },
+        { name: "Social Studies & Geography", max_marks: 50, obtained_marks: 46, grade: "A1" },
+        { name: "Hindi Bhasha & Sahitya", max_marks: 50, obtained_marks: 44, grade: "A2" },
+        { name: "Applied Coding & Scratch Labs", max_marks: 50, obtained_marks: 49, grade: "A1" }
+      ],
+      total_marks: 300,
+      obtained_marks: 279,
+      percentage: 93.00,
+      overall_grade: "A1 (Distinction)"
+    },
+    {
+      student_id: "NCS-2026-4891",
+      examination: "STEM Hands-on Practical & Lab Evaluation",
+      subjects: [
+        { name: "Robotics Circuit Design & Assembly", max_marks: 50, obtained_marks: 49, grade: "A1" },
+        { name: "Microscope & Biological Specimen Viva", max_marks: 50, obtained_marks: 46, grade: "A1" },
+        { name: "Vedic Math Speed Arithmetic", max_marks: 50, obtained_marks: 48, grade: "A1" },
+        { name: "Environmental Science Field Project", max_marks: 50, obtained_marks: 47, grade: "A1" }
+      ],
+      total_marks: 200,
+      obtained_marks: 190,
+      percentage: 95.00,
+      overall_grade: "A1 (Outstanding)"
     }
   ],
   fees: [
@@ -135,7 +165,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // Active student pointer
   let currentStudent = schoolPortalData.students[0];
-  let currentResults = schoolPortalData.results[0];
+  let currentResultsList = schoolPortalData.results;
   let currentFees = schoolPortalData.fees[0];
   let currentPayments = schoolPortalData.payments;
   let currentAttendance = schoolPortalData.attendance[0];
@@ -184,25 +214,128 @@ document.addEventListener('DOMContentLoaded', () => {
     if (feeRatio) feeRatio.textContent = `Paid: ₹ ${currentFees.paid_amount.toLocaleString('en-IN')} / Total: ₹ ${currentFees.total_fee.toLocaleString('en-IN')}`;
     if (feeDueDate) feeDueDate.textContent = `Due Date: ${currentFees.due_date}`;
 
-    // 3. RECENT RESULTS Section
+    // 3. RECENT RESULTS (Dashboard Overview Tab)
+    const latestExam = Array.isArray(currentResultsList) && currentResultsList.length > 0 ? currentResultsList[0] : (currentResultsList || {});
     const resultsHeaderScore = document.getElementById('resultsHeaderScore');
-    if (resultsHeaderScore) {
+    if (resultsHeaderScore && latestExam.obtained_marks !== undefined) {
       resultsHeaderScore.innerHTML = `
-        <i class="fa-solid fa-award"></i> Total: <strong>${currentResults.obtained_marks} / ${currentResults.total_marks}</strong> (${currentResults.percentage}%) &bull; ${currentResults.overall_grade}
+        <i class="fa-solid fa-award"></i> Latest (${latestExam.examination}): <strong>${latestExam.obtained_marks} / ${latestExam.total_marks}</strong> (${latestExam.percentage}%) &bull; ${latestExam.overall_grade || 'A1'}
       `;
     }
 
     const resultsTableBody = document.getElementById('recentResultsTableBody');
-    if (resultsTableBody) {
-      resultsTableBody.innerHTML = currentResults.subjects.map((sub, idx) => `
-        <tr>
-          <td><strong>0${idx + 1}.</strong> ${sub.name}</td>
-          <td>${sub.total_marks}</td>
-          <td><strong style="color: var(--primary);">${sub.obtained_marks}</strong></td>
-          <td>${((sub.obtained_marks / sub.total_marks) * 100).toFixed(1)}%</td>
-          <td><span class="badge-grade ${sub.grade.toLowerCase()}">${sub.grade}</span></td>
-        </tr>
-      `).join('');
+    if (resultsTableBody && latestExam.subjects) {
+      resultsTableBody.innerHTML = latestExam.subjects.map((sub, idx) => {
+        const max = sub.max_marks || sub.total_marks || 100;
+        return `
+          <tr>
+            <td><strong>0${idx + 1}.</strong> ${sub.name}</td>
+            <td>${max}</td>
+            <td><strong style="color: var(--primary);">${sub.obtained_marks}</strong></td>
+            <td>${((sub.obtained_marks / max) * 100).toFixed(1)}%</td>
+            <td><span class="badge-grade ${(sub.grade || 'a1').toLowerCase()}">${sub.grade || 'A1'}</span></td>
+          </tr>
+        `;
+      }).join('');
+    }
+
+    // 4. DETAILED EXAMS SECTION (Click to Expand / View Detailed Results)
+    const allExamsContainer = document.getElementById('allExamsContainer');
+    if (allExamsContainer) {
+      const exams = Array.isArray(currentResultsList) ? currentResultsList : [currentResultsList];
+      allExamsContainer.innerHTML = exams.map((exam, examIdx) => {
+        const gradeStr = exam.overall_grade || 'A1';
+        const gradeClass = gradeStr.slice(0, 2).toLowerCase();
+        return `
+          <div class="exam-result-card" id="examCard_${examIdx}">
+            <!-- Clickable Exam Heading: Details are hidden until clicked -->
+            <div class="exam-card-header" title="Click to view detailed marksheet" role="button" tabindex="0">
+              <h3 class="exam-heading-title">
+                <i class="fa-solid fa-book-open-reader"></i>
+                <span>${exam.examination}</span>
+              </h3>
+              <div class="exam-score-pills">
+                <span class="exam-pill-item"><i class="fa-solid fa-calculator"></i> Total: <strong>${exam.obtained_marks} / ${exam.total_marks}</strong></span>
+                <span class="exam-pill-item"><i class="fa-solid fa-percent"></i> <strong>${exam.percentage}%</strong></span>
+                <span class="badge-grade ${gradeClass}" style="padding: 0.35rem 0.75rem; font-size: 0.84rem;">
+                  ${gradeStr}
+                </span>
+                <span class="exam-toggle-hint">
+                  <span class="toggle-text">View Details</span>
+                  <i class="fa-solid fa-chevron-down exam-toggle-arrow"></i>
+                </span>
+              </div>
+            </div>
+
+            <!-- Detailed Result Table: Hidden by default, visible only after clicking -->
+            <div class="exam-card-body">
+              <div class="table-responsive" style="box-shadow: none; margin: 0;">
+                <table class="portal-data-table">
+                  <thead>
+                    <tr>
+                      <th style="width: 8%;">S.No</th>
+                      <th>Subject Name</th>
+                      <th style="width: 15%;">Max Marks</th>
+                      <th style="width: 15%;">Marks Obtained</th>
+                      <th style="width: 15%;">Percentage</th>
+                      <th style="width: 15%;">Grade Awarded</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    ${(exam.subjects || []).map((s, sIdx) => {
+                      const max = s.max_marks || s.total_marks || 100;
+                      const pct = ((s.obtained_marks / max) * 100).toFixed(1);
+                      const gr = s.grade || 'A1';
+                      return `
+                        <tr>
+                          <td><strong>0${sIdx + 1}</strong></td>
+                          <td><strong>${s.name}</strong></td>
+                          <td>${max}</td>
+                          <td><strong style="color: var(--primary); font-size: 0.98rem;">${s.obtained_marks}</strong></td>
+                          <td>${pct}%</td>
+                          <td><span class="badge-grade ${gr.toLowerCase()}">${gr}</span></td>
+                        </tr>
+                      `;
+                    }).join('')}
+                  </tbody>
+                </table>
+              </div>
+
+              <!-- Exam Summary Footer -->
+              <div class="exam-summary-footer">
+                <div>
+                  <span style="color: var(--text-muted); font-size: 0.8rem; text-transform: uppercase; font-weight: 700;">Result Status: </span>
+                  <span style="color: #059669; font-weight: 800;"><i class="fa-solid fa-circle-check"></i> PASSED WITH DISTINCTION</span>
+                </div>
+                <div style="font-weight: 700; color: var(--primary-dark);">
+                  Aggregate: ${exam.obtained_marks} / ${exam.total_marks} (${exam.percentage}%) &bull; ${gradeStr}
+                </div>
+              </div>
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      // Attach click event listeners to toggle details on click
+      allExamsContainer.querySelectorAll('.exam-card-header').forEach(header => {
+        const toggleAccordion = () => {
+          const card = header.closest('.exam-result-card');
+          if (!card) return;
+          const isExpanded = card.classList.toggle('expanded');
+          const toggleText = card.querySelector('.toggle-text');
+          if (toggleText) {
+            toggleText.textContent = isExpanded ? 'Hide Details' : 'View Details';
+          }
+        };
+
+        header.addEventListener('click', toggleAccordion);
+        header.addEventListener('keydown', (e) => {
+          if (e.key === 'Enter' || e.key === ' ') {
+            e.preventDefault();
+            toggleAccordion();
+          }
+        });
+      });
     }
 
     // 4. PAYMENT HISTORY Section
@@ -363,7 +496,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const json = await res.json();
           if (json.success && json.data) {
             if (json.data.student) currentStudent = json.data.student;
-            if (json.data.results) currentResults = json.data.results;
+            if (json.data.results) currentResultsList = Array.isArray(json.data.results) ? json.data.results : [json.data.results];
             if (json.data.fees) currentFees = json.data.fees;
             if (json.data.payments) currentPayments = json.data.payments;
             if (json.data.attendance) currentAttendance = json.data.attendance;
@@ -567,6 +700,16 @@ document.addEventListener('DOMContentLoaded', () => {
         return;
       }
 
+      // 1. Strict 100 KB File Size Limit Check
+      const MAX_FILE_SIZE = 100 * 1024; // 100 KB limit
+      if (file.size > MAX_FILE_SIZE) {
+        const currentSizeKb = (file.size / 1024).toFixed(1);
+        alert(`File size exceeds 100 KB limit!\n\nYour selected photo is ${currentSizeKb} KB. Please upload an image of 100 KB or less.`);
+        showPortalToast(`Image too large (${currentSizeKb} KB). Max limit is 100 KB.`, false);
+        studentPhotoFileInput.value = '';
+        return;
+      }
+
       const originalBtnHtml = btnTriggerPhotoUpload ? btnTriggerPhotoUpload.innerHTML : '';
       if (btnTriggerPhotoUpload) {
         btnTriggerPhotoUpload.disabled = true;
@@ -574,7 +717,14 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       try {
-        const resizedDataUrl = await resizeImageToDataUrl(file, 400, 400, 0.88);
+        let resizedDataUrl = await resizeImageToDataUrl(file, 360, 360, 0.82);
+
+        // Verify base64 string size also stays under 100 KB
+        const base64Bytes = new Blob([resizedDataUrl]).size;
+        if (base64Bytes > MAX_FILE_SIZE) {
+          resizedDataUrl = await resizeImageToDataUrl(file, 300, 300, 0.70);
+        }
+
         const API_BASE = window.location.port === '5000' ? '' : 'http://localhost:5000';
         const token = localStorage.getItem('ncs_token');
 
@@ -591,8 +741,7 @@ document.addEventListener('DOMContentLoaded', () => {
           if (res.ok && data.success) {
             currentStudent.profile_photo = data.profile_photo;
           } else {
-            // Local fallback
-            currentStudent.profile_photo = resizedDataUrl;
+            throw new Error(data.message || 'Server rejected photo upload.');
           }
         } else {
           currentStudent.profile_photo = resizedDataUrl;
@@ -607,7 +756,8 @@ document.addEventListener('DOMContentLoaded', () => {
         showPortalToast('Profile photo updated successfully!');
       } catch (err) {
         console.error('Photo upload error:', err);
-        showPortalToast('Failed to process image. Please try again.', false);
+        alert(err.message || 'Failed to upload photo. Please ensure it is under 100 KB.');
+        showPortalToast(err.message || 'Failed to process image. Max size: 100 KB.', false);
       } finally {
         if (btnTriggerPhotoUpload) {
           btnTriggerPhotoUpload.disabled = false;

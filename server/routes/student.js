@@ -76,25 +76,57 @@ router.get('/dashboard', protect, async (req, res) => {
         return res.status(404).json({ success: false, message: 'Student profile not found' });
       }
 
-      let results = await Result.findOne({ student_id: student.admission_number });
-      if (!results) {
-        // Fallback or create default result for this specific student
-        results = await Result.create({
-          student_id: student.admission_number,
-          examination: 'Term 1 Conceptual Assessment 2026',
-          subjects: [
-            { name: 'Mathematics & Vedic Logic', max_marks: 100, obtained_marks: 90, grade: 'A1' },
-            { name: 'Science & Experiential STEM', max_marks: 100, obtained_marks: 91, grade: 'A1' },
-            { name: 'English Language & Literature', max_marks: 100, obtained_marks: 85, grade: 'A2' },
-            { name: 'Social Sciences & Bihar Heritage', max_marks: 100, obtained_marks: 87, grade: 'A2' },
-            { name: 'Hindi / Classical Sanskrit', max_marks: 100, obtained_marks: 89, grade: 'A2' },
-            { name: 'Computer & Robotics Coding', max_marks: 100, obtained_marks: 93, grade: 'A1' },
-          ],
-          total_marks: 600,
-          obtained_marks: 535,
-          percentage: 89.17,
-          overall_grade: 'A1 (Distinction)',
-        });
+      let results = await Result.find({ student_id: student.admission_number }).sort({ createdAt: -1 });
+      if (!results || results.length === 0) {
+        // Fallback or seed default exams for this specific student
+        results = await Result.insertMany([
+          {
+            student_id: student.admission_number,
+            examination: 'Term 1 Conceptual Assessment 2026',
+            subjects: [
+              { name: 'Mathematics & Vedic Logic', max_marks: 100, obtained_marks: 96, grade: 'A1' },
+              { name: 'Science & Experiential STEM', max_marks: 100, obtained_marks: 94, grade: 'A1' },
+              { name: 'English Language & Literature', max_marks: 100, obtained_marks: 89, grade: 'A2' },
+              { name: 'Social Sciences & Bihar Heritage', max_marks: 100, obtained_marks: 91, grade: 'A1' },
+              { name: 'Hindi / Classical Sanskrit', max_marks: 100, obtained_marks: 92, grade: 'A1' },
+              { name: 'Computer & Robotics Coding', max_marks: 100, obtained_marks: 98, grade: 'A1' },
+            ],
+            total_marks: 600,
+            obtained_marks: 560,
+            percentage: 93.33,
+            overall_grade: 'A1 (Distinction)',
+          },
+          {
+            student_id: student.admission_number,
+            examination: 'Periodic Assessment 1 (Unit Test)',
+            subjects: [
+              { name: 'Mathematics & Reasoning', max_marks: 50, obtained_marks: 48, grade: 'A1' },
+              { name: 'General Science & Experimentation', max_marks: 50, obtained_marks: 47, grade: 'A1' },
+              { name: 'English Comprehension & Grammar', max_marks: 50, obtained_marks: 45, grade: 'A1' },
+              { name: 'Social Studies & Geography', max_marks: 50, obtained_marks: 46, grade: 'A1' },
+              { name: 'Hindi Bhasha & Sahitya', max_marks: 50, obtained_marks: 44, grade: 'A2' },
+              { name: 'Applied Coding & Scratch Labs', max_marks: 50, obtained_marks: 49, grade: 'A1' },
+            ],
+            total_marks: 300,
+            obtained_marks: 279,
+            percentage: 93.00,
+            overall_grade: 'A1 (Distinction)',
+          },
+          {
+            student_id: student.admission_number,
+            examination: 'STEM Hands-on Practical & Lab Evaluation',
+            subjects: [
+              { name: 'Robotics Circuit Design & Assembly', max_marks: 50, obtained_marks: 49, grade: 'A1' },
+              { name: 'Microscope & Biological Specimen Viva', max_marks: 50, obtained_marks: 46, grade: 'A1' },
+              { name: 'Vedic Math Speed Arithmetic', max_marks: 50, obtained_marks: 48, grade: 'A1' },
+              { name: 'Environmental Science Field Project', max_marks: 50, obtained_marks: 47, grade: 'A1' },
+            ],
+            total_marks: 200,
+            obtained_marks: 190,
+            percentage: 95.00,
+            overall_grade: 'A1 (Outstanding)',
+          },
+        ]);
       }
 
       let fee = await Fee.findOne({ student_id: student.admission_number });
@@ -216,12 +248,21 @@ router.put('/profile', protect, async (req, res) => {
 });
 
 // @route   POST /api/student/photo
-// @desc    Upload / change student profile photo
+// @desc    Upload / change student profile photo (strictly limited to 100KB)
 router.post('/photo', protect, async (req, res) => {
   try {
     const { photo } = req.body;
     if (!photo || typeof photo !== 'string') {
       return res.status(400).json({ success: false, message: 'Valid image data or URL is required.' });
+    }
+
+    // Strict 100 KB size limit (100 * 1024 bytes)
+    const sizeInBytes = Buffer.byteLength(photo, 'utf8');
+    if (sizeInBytes > 100 * 1024) {
+      return res.status(400).json({
+        success: false,
+        message: `Image size exceeds the maximum limit of 100 KB (received ${(sizeInBytes / 1024).toFixed(1)} KB). Please choose an image under 100 KB.`,
+      });
     }
 
     if (getStatus()) {

@@ -75,6 +75,12 @@
             <span>Take Attendance</span>
           </a>
         </li>
+        <li class="admin-nav-item" id="navItemPublishMarks" style="display: none;">
+          <a href="#publish-marks" class="admin-nav-link" data-view="publish-marks">
+            <i class="fa-solid fa-file-pen"></i>
+            <span>Publish Marks</span>
+          </a>
+        </li>
         <li class="admin-nav-item" id="navItemApplyLeave" style="display: none;">
           <a href="#apply-leave" class="admin-nav-link" data-view="apply-leave">
             <i class="fa-solid fa-calendar-plus"></i>
@@ -172,6 +178,9 @@
             </button>
             <button type="button" class="btn-tp-action btn-tp-leave" id="btnQuickApplyLeave">
               <i class="fa-solid fa-calendar-plus"></i> Apply for Leave &rarr;
+            </button>
+            <button type="button" class="btn-tp-action" id="btnQuickPublishMarks" style="background: #0a4d2e; color: #ffffff;">
+              <i class="fa-solid fa-file-pen"></i> Publish Subject Marks &rarr;
             </button>
           </div>
         </div>
@@ -593,6 +602,110 @@
               <!-- Populated dynamically by JS -->
             </tbody>
           </table>
+        </div>
+      </section>
+
+      <!-- ==============================================
+           VIEW: PUBLISH MARKS (Teacher & Faculty Only)
+      ============================================== -->
+      <section class="admin-view-panel" id="view-publish-marks">
+        <div class="admin-view-header">
+          <div class="admin-view-title">
+            <h2>Publish Subject Examination Marks</h2>
+            <p>Enter and publish marks for your assigned subject across the entire class</p>
+          </div>
+          <div class="admin-actions-bar">
+            <button type="button" class="btn-admin-primary" id="btnPublishSubjectMarks" style="background:#0a4d2e;">
+              <i class="fa-solid fa-cloud-arrow-up"></i> Save &amp; Publish Subject Marks
+            </button>
+          </div>
+        </div>
+
+        <!-- Teacher Scope Banner -->
+        <div class="attendance-control-card" style="margin-bottom: 1.25rem; background: linear-gradient(135deg, #f0fdf4 0%, #ecfdf5 100%); border: 1.5px solid #a7f3d0;">
+          <div style="display:flex; align-items:center; gap:1rem; flex-wrap:wrap;">
+            <div style="width:48px; height:48px; border-radius:12px; background:#0a4d2e; color:#ffffff; display:flex; align-items:center; justify-content:center; font-size:1.4rem;">
+              <i class="fa-solid fa-graduation-cap"></i>
+            </div>
+            <div>
+              <div style="font-size:0.75rem; text-transform:uppercase; letter-spacing:0.5px; font-weight:800; color:#047857;">Faculty Subject Portal</div>
+              <div style="font-size:1.1rem; font-weight:800; color:#064e3b;" id="pubTeacherGreeting">Faculty Marks Entry Console</div>
+              <div style="font-size:0.82rem; color:#065f46;">Select examination, class, and subject to populate the class roster. Entered marks automatically sync directly to the student portal.</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Controls Bar -->
+        <div class="attendance-control-card">
+          <div class="attendance-controls-left" style="gap: 1.25rem; flex-wrap: wrap;">
+            <div class="control-group">
+              <label><i class="fa-solid fa-award"></i> Examination</label>
+              <select id="publishExamSelect" class="admin-input-control" style="width: auto; min-width: 250px;">
+                <option value="Term 1 Conceptual Assessment 2026">Term 1 Conceptual Assessment 2026</option>
+                <option value="Periodic Assessment 1 (Unit Test)">Periodic Assessment 1 (Unit Test)</option>
+                <option value="STEM Hands-on Practical & Lab Evaluation">STEM Hands-on Practical &amp; Lab Evaluation</option>
+                <option value="Term 2 Conceptual Assessment 2026">Term 2 Conceptual Assessment 2026</option>
+                <option value="Periodic Assessment 2 (Unit Test)">Periodic Assessment 2 (Unit Test)</option>
+                <option value="Annual Final Examination 2026-27">Annual Final Examination 2026-27</option>
+                <option value="__CUSTOM__">+ Enter Custom Examination...</option>
+              </select>
+              <input type="text" id="publishCustomExamInput" class="admin-input-control" placeholder="Enter Custom Exam Title" style="display:none; margin-top:0.35rem; width:100%;">
+            </div>
+
+            <div class="control-group">
+              <label><i class="fa-solid fa-chalkboard"></i> Target Class</label>
+              <select id="publishClassSelect" class="admin-input-control" style="width: auto; min-width: 150px;">
+                <!-- Populated dynamically -->
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label><i class="fa-solid fa-book-open"></i> Subject</label>
+              <input type="text" id="publishSubjectInput" class="admin-input-control" placeholder="e.g. Mathematics & Vedic Logic" style="min-width: 230px;" required>
+            </div>
+
+            <div class="control-group">
+              <label><i class="fa-solid fa-bullseye"></i> Max Marks</label>
+              <input type="number" id="publishMaxMarks" class="admin-input-control" value="100" min="1" max="500" style="width: 90px; text-align: center;">
+            </div>
+          </div>
+
+          <div class="attendance-controls-right" style="gap: 0.75rem;">
+            <button type="button" class="btn-quick-mark" id="btnReloadPublishSheet" style="border:1px solid #cbd5e1; background:#ffffff; color:#334155;">
+              <i class="fa-solid fa-rotate"></i> Reload Roster
+            </button>
+            <div class="attendance-tally-bar">
+              <span class="tally-pill tally-total">Students: <strong id="pubSummaryTotal">0</strong></span>
+              <span class="tally-pill tally-p">Filled: <strong id="pubSummaryFilled">0</strong></span>
+              <span class="tally-pill" style="background:#e0f2fe; color:#0369a1; border-color:#bae6fd;">Class Avg: <strong id="pubSummaryAvg">0.0</strong></span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Alert / Feedback Banner -->
+        <div id="publishStatusBanner" style="display:none; padding:0.85rem 1.25rem; border-radius:10px; margin-bottom:1.25rem; font-size:0.9rem; font-weight:700;"></div>
+
+        <!-- Student Marks Roster Table -->
+        <div class="admin-card-container">
+          <div style="overflow-x: auto;">
+            <table class="admin-data-table" id="publishMarksTable">
+              <thead>
+                <tr>
+                  <th style="width: 70px; text-align: center;">Roll</th>
+                  <th style="width: 140px;">Adm No</th>
+                  <th>Student Full Name</th>
+                  <th>Class &amp; Section</th>
+                  <th style="width: 110px; text-align: center;">Max Marks</th>
+                  <th style="width: 170px; text-align: center;">Marks Obtained *</th>
+                  <th style="width: 110px; text-align: center;">Grade</th>
+                  <th style="width: 130px; text-align: center;">Status</th>
+                </tr>
+              </thead>
+              <tbody id="publishMarksTableBody">
+                <!-- Dynamically populated -->
+              </tbody>
+            </table>
+          </div>
         </div>
       </section>
 

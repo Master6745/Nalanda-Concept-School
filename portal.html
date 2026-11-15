@@ -460,9 +460,12 @@
                 </div>
 
                 <!-- UPLOAD BUTTON FOR CHANGING PHOTO -->
-                <button type="button" class="btn btn-outline btn-sm" id="btnTriggerPhotoUpload" style="font-size: 0.8rem; padding: 0.4rem 0.85rem; border-radius: 8px; margin-bottom: 0.85rem; display: inline-flex; align-items: center; gap: 0.4rem;">
+                <button type="button" class="btn btn-outline btn-sm" id="btnTriggerPhotoUpload" style="font-size: 0.8rem; padding: 0.4rem 0.85rem; border-radius: 8px; margin-bottom: 0.35rem; display: inline-flex; align-items: center; gap: 0.4rem;">
                   <i class="fa-solid fa-cloud-arrow-up"></i> Upload Photo
                 </button>
+                <span class="photo-size-limit-badge">
+                  <i class="fa-solid fa-circle-info"></i> Max file size: <strong>100 KB</strong>
+                </span>
 
                 <h3 class="profile-name-title" id="profName">Aarav Sharma</h3>
                 <span style="font-size: 0.82rem; font-weight: 700; color: var(--primary);">Admission No: <span id="profAdm">NCS-2026-4891</span></span>
@@ -513,76 +516,23 @@
         </div>
 
         <!-- ==============================================
-             VIEW 3: DETAILED RESULTS
+             VIEW 3: DETAILED RESULTS (DIFFERENT EXAMS)
         ============================================== -->
         <div class="portal-view-section" id="view-results">
-          <div class="dashboard-card-section">
-            <div class="card-section-header">
-              <h2 class="card-section-title"><i class="fa-solid fa-graduation-cap"></i> Academic Performance & Grade Card</h2>
+          <div class="dashboard-card-section" style="background: transparent; border: none; padding: 0; box-shadow: none;">
+            <div class="card-section-header" style="background: #ffffff; border: 1.5px solid var(--border-color); border-radius: var(--radius-md); padding: 1.25rem 1.75rem; margin-bottom: 1.5rem; box-shadow: 0 4px 14px rgba(10, 77, 46, 0.05);">
+              <div>
+                <h2 class="card-section-title"><i class="fa-solid fa-graduation-cap"></i> Academic Examinations & Marksheets</h2>
+                <span style="font-size: 0.85rem; color: var(--text-muted);">Session 2026–27 &bull; Official Term & Periodic Exam Records</span>
+              </div>
               <button type="button" class="btn btn-outline btn-sm" onclick="window.print()">
-                <i class="fa-solid fa-file-pdf"></i> Download Official Marksheet
+                <i class="fa-solid fa-file-pdf"></i> Print / Download Marksheet
               </button>
             </div>
-            <p style="font-size: 0.9rem; color: var(--text-muted); margin-bottom: 1.5rem;">
-              Examinations at Nalanda Concept School evaluate foundational critical thinking, mathematical proof clarity, scientific curiosity, and linguistic fluency.
-            </p>
 
-            <div class="table-responsive" style="box-shadow: none;">
-              <table class="portal-data-table">
-                <thead>
-                  <tr>
-                    <th>Subject</th>
-                    <th>Max Marks</th>
-                    <th>Obtained Marks</th>
-                    <th>Percentage</th>
-                    <th>Grade Awarded</th>
-                  </tr>
-                </thead>
-                <tbody>
-                  <tr>
-                    <td><strong>Mathematics & Vedic Logic</strong></td>
-                    <td>100</td>
-                    <td><strong style="color:var(--primary);">96</strong></td>
-                    <td>96.0%</td>
-                    <td><span class="badge-grade a1">A1</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Science & Experiential STEM</strong></td>
-                    <td>100</td>
-                    <td><strong style="color:var(--primary);">94</strong></td>
-                    <td>94.0%</td>
-                    <td><span class="badge-grade a1">A1</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>English Language & Literature</strong></td>
-                    <td>100</td>
-                    <td><strong style="color:var(--primary);">89</strong></td>
-                    <td>89.0%</td>
-                    <td><span class="badge-grade a2">A2</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Social Sciences & Bihar Heritage</strong></td>
-                    <td>100</td>
-                    <td><strong style="color:var(--primary);">91</strong></td>
-                    <td>91.0%</td>
-                    <td><span class="badge-grade a1">A1</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Hindi / Classical Sanskrit</strong></td>
-                    <td>100</td>
-                    <td><strong style="color:var(--primary);">92</strong></td>
-                    <td>92.0%</td>
-                    <td><span class="badge-grade a1">A1</span></td>
-                  </tr>
-                  <tr>
-                    <td><strong>Computer & Robotics Coding</strong></td>
-                    <td>100</td>
-                    <td><strong style="color:var(--primary);">98</strong></td>
-                    <td>98.0%</td>
-                    <td><span class="badge-grade a1">A1</span></td>
-                  </tr>
-                </tbody>
-              </table>
+            <!-- Dynamic Multi-Exam Container: Distinct Headings & Detailed Results -->
+            <div id="allExamsContainer">
+              <!-- Populated dynamically by student-portal.js with different exam headings & detailed tables -->
             </div>
           </div>
         </div>
