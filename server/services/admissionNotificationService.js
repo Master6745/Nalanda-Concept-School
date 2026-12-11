@@ -92,12 +92,17 @@ function buildAdmissionsCsv(applications) {
 }
 
 function syncLocalCsvSpreadsheet(applications) {
-  if (!fs.existsSync(CSV_DIR)) {
-    fs.mkdirSync(CSV_DIR, { recursive: true });
+  try {
+    if (!fs.existsSync(CSV_DIR)) {
+      fs.mkdirSync(CSV_DIR, { recursive: true });
+    }
+    const csvContent = buildAdmissionsCsv(applications);
+    fs.writeFileSync(CSV_FILE_PATH, csvContent, 'utf8');
+    return CSV_FILE_PATH;
+  } catch (err) {
+    console.warn('[Admissions CSV] Local CSV write skipped:', err.message);
+    return null;
   }
-  const csvContent = buildAdmissionsCsv(applications);
-  fs.writeFileSync(CSV_FILE_PATH, csvContent, 'utf8');
-  return CSV_FILE_PATH;
 }
 
 async function syncToGoogleSheet(application) {
