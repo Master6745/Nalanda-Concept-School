@@ -1,107 +1,69 @@
 # Nalanda Concept School (SD EDUCATION)
 
-> **Shaping Bright Future** — Official Website & Online Admissions Portal for Nalanda Concept School, a premier fully residential school in Rajgir, Nalanda District, Bihar.
+> **Shaping Bright Future** — Official Website, Online Admissions Portal, Student Portal, and Admin/Faculty Console for Nalanda Concept School, Rajgir, Nalanda District, Bihar.
 
 ---
 
 ## 🏫 About the School
 
-Inspired by the historic legacy of ancient Nalanda and powered by modern concept-driven pedagogy, **Nalanda Concept School** (under **SD EDUCATION**) provides holistic education from Pre-Primary to Grade X. The institution emphasizes conceptual clarity over rote memorization, experiential science and robotics laboratories, comprehensive sports coaching, and compassionate character development.
+Inspired by the historic legacy of ancient Nalanda and powered by modern concept-driven pedagogy, **Nalanda Concept School** (under **SD EDUCATION**) provides holistic education from Pre-Primary to Grade VIII.
 
-- **Campus Type:** Fully Residential (Boarding & Student Hostels)
-- **Affiliation:** CBSE & Concept Curriculum
-- **Location:** University Road, Near Ancient Nalanda Heritage Zone, Rajgir, Nalanda District, Bihar – 803116, India
-
----
-
-## ✨ Features & Architecture
-
-### 1. Main Website (`index.html`)
-- **Top Announcement Header:** Real-time ticker with admissions news, awards, and quick contact details.
-- **Brand Header & Sticky Navbar:** Official emblem logo, society brand (*SD EDUCATION*), school name, tagline (*shaping bright future*), compact navigation links, and direct CTA to the Admissions Portal.
-- **Hero Banner & Key Statistics:** Visual intro with key statistics (25+ years of excellence, 100% acceptance, 12:1 student-teacher ratio).
-- **Campus Gallery with Lightbox:** Filterable gallery (Campus & Grounds, Smart Labs & Classes, Sports & Athletics, Arts & Activities) with full-screen preview lightbox and keyboard navigation.
-- **Salient Features:** Concept-first curriculum, smart STEM labs, sports excellence, safe green residential campus, and cultural activities.
-- **Words of Inspiration:** Vertically stacked profiles for the **Director** (*Sri K. S. Rao*) and **Principal** (*Dr. Ananya Reddy*) featuring high-resolution square portraits and handwritten-style messages on realistic torn-paper edge backgrounds.
-- **Comprehensive Footer:** About us, accreditation tags, quick links, administrative hours (Mon-Fri 9-4, Sat 9-1), contact numbers, WhatsApp link, and embedded Google Maps viewer.
-
-### 2. Online Admissions Portal 2026–27 (`admissions.html`)
-- **4-Step Admission Journey Roadmap:** Step-by-step guidance from registration to welcome kit.
-- **Interactive 3-Step Application Wizard:**
-  - *Step 1:* Student personal information and grade selection.
-  - *Step 2:* Parent/guardian contact details and residential address.
-  - *Step 3:* Review summary, fully residential boarding status, photo upload, declaration, and instant submission.
-- **Application Reference ID Generation & Modal:** Generates an official tracking ID (e.g. `NCS-2026-XXXX`) with copy and print options.
-- **Live Application Status Tracker:** Interactive timeline tracking application review, document checks, and scheduled interaction.
-- **Fee Matrix & Age Eligibility Table:** Age criteria (as of 31 March 2026) and transparent quarterly composite tuition fees.
-- **Scholarship Schemes:** Nalanda Concept Merit Scholarship (up to 50% waiver), sibling concessions, and sports achiever grants.
-- **Required Documents Checklist & Interactive FAQs Accordion.**
-
-### 3. Student & Staff Portal Login (`login.html`)
-- **Dual Tabbed Authentication:** Instant toggle between *Parent / Applicant Sign In* and *Staff / Counselor Console*.
-- **1-Click Demo Fill:** Easy test buttons (`Auto Fill`) to preview both dashboards immediately.
-- **Interactive Parent Dashboard:**
-  - Personalized applicant profile summary (Student name, Application ID, Grade, Residential Boarding status).
-  - Live Assessment status card with venue and schedule details.
-  - Quick action buttons to *Print Registration Slip*, *Download Assessment Call Letter (PDF)*, and *WhatsApp Counselor Desk*.
-- **Counselor / Staff Console:** Overview statistics (Applications received, verified, scheduled, enrolled) and filterable applicant roster with export to Excel simulation.
+- **Campus Type:** Fully Residential & Day Boarding
+- **Location:** Four Lane Bypass, Nonhi More to Rajgir Railway Station Road, Rajgir (Nalanda), Bihar – 803116
 
 ---
 
-## 🎨 Theme & Styling
+## ✨ Architecture (React + Vite + Hardened Express)
 
-- **Color Palette:**
-  - Primary: Regal Forest Green (`#0a4d2e`) & Midnight Pine (`#052a19`)
-  - Accent: Sunburst Gold (`#f59e0b`) & Warm Amber (`#d97706`)
-  - Canvas: Soft Warm Off-White (`#faf8f5`, `#f3efe6`, `#fdfcf9`)
-- **Typography:** *Plus Jakarta Sans* (modern UI) & *Playfair Display* (regal headings and cursive signatures)
-- **Responsive Design:** Fully fluid layout optimized for desktops, laptops, tablets, and smartphones.
+### Frontend (`src/` — React 18 + Vite + React Router)
+- **`/` (`HomePage`)**: Live announcement ticker & Notice Board (`/api/notices`), hero stats, 5-slide Campus Glimpse slideshow, Salient Features & entrance exam prep showcase, Leadership cards, interactive campus map footer, and dismissible admissions popup.
+- **`/admissions` (`AdmissionsPage`)**: 4-step admission roadmap, 3-step interactive application wizard with confirmation modal, live status tracker, age eligibility & fee schedule, scholarships, document checklist, and FAQ accordion.
+- **`/gallery` (`GalleryPage`)**: Live Google Drive album & folder browser with full-screen lightbox modal, keyboard navigation, touch swipe gestures, and photo download.
+- **`/login` (`LoginPage`)**: Dual Student / Admin & Faculty sign-in with password visibility toggle and 2-step mobile OTP password recovery (`/api/auth/send-otp`, `/api/auth/verify-reset-otp`).
+- **`/portal` (`StudentPortalPage`)**: Protected student dashboard with profile & 100 KB photo upload, expandable multi-exam marksheets, fee ledger, payment history, attendance overview, and live notices.
+- **`/admin` (`AdminDashboardPage`)**: Role-based console for **Administrators** (stats, student directory, teacher directory, fee payments, notice board Google Drive upload) and **Faculty/Teachers** (daily attendance marking, subject marks publishing, leave applications).
 
----
-
-## 📂 Project Structure
-
-```text
-├── index.html            # Main campus home page
-├── admissions.html       # Online admissions & application portal
-├── login.html            # Parent & Staff Admissions Login Portal
-├── css/
-│   ├── style.css         # Main stylesheet with theme tokens & animations
-│   ├── admissions.css    # Portal-specific wizard, tracker & fee styles
-│   └── login.css         # Split-screen auth card & interactive dashboard styles
-├── js/
-│   ├── main.js           # Lightbox, smooth scroll, ticker & mobile menu
-│   ├── admissions.js     # Multi-step wizard, status tracker & accordions
-│   └── login.js          # Dual auth switcher, demo autofill & dashboard views
-├── images/
-│   └── logo.jpg          # School crest logo (book, sunburst, caring hands)
-├── .gitignore            # Git ignore rules
-└── README.md             # Project documentation
-```
+### Hardened Backend (`server/` — Express + Mongoose + JWT)
+- `helmet` security headers & CSP, `X-Powered-By` disabled
+- Explicit `CORS_ORIGINS` allowlist with credentials
+- Rate limiting (`express-rate-limit`) on `/api`, `/api/auth/login`, and OTP endpoints
+- Recursive NoSQL operator (`$...`) and prototype-pollution input sanitization
+- Strict JWT validation (`HS256`), database user/role verification on protected routes, and fail-closed DB checks in production
+- Cryptographically secure OTP generation (`crypto.randomInt`) with `timingSafeEqual` verification and dev-only OTP exposure
+- Input validation for ObjectIds, positive payment amounts, safe raster image data URIs / HTTPS URLs, and escaped regex searches
+- Built-in security test suite (`npm --prefix server test`) and production SPA serving from `dist/`
 
 ---
 
 ## 🚀 How to Run Locally
 
-No build tools or servers are required. Open `index.html` or `admissions.html` directly in any modern browser:
-
+### 1. Install Dependencies
 ```bash
-# On Windows PowerShell
-Start-Process index.html
+npm install
+npm --prefix server install
 ```
 
-Or run with any local web server:
+### 2. Configure Environment (`server/.env`)
+Copy `server/.env.example` to `server/.env` and set your `MONGODB_URI`, strong `JWT_SECRET` (32+ characters in production), and optional `CORS_ORIGINS` / SMS / Google Drive keys.
 
+### 3. Run in Development
+Start the Express backend (port `5000`) and Vite dev server (port `5173`, proxying `/api` to `:5000`):
 ```bash
-# Using Python
-python -m http.server 8000
+# Terminal 1 — Backend API
+npm run server
 
-# Using Node.js npx
-npx serve .
+# Terminal 2 — React + Vite Frontend
+npm run dev
 ```
 
----
+### 4. Production Build & Serve
+```bash
+npm run build
+NODE_ENV=production npm run server
+```
+Express automatically serves the built `dist/` SPA with fallback routing when `dist/` exists.
 
-## 📜 Copyright & License
-
-&copy; 2026 **Nalanda Concept School** &bull; **SD EDUCATION**. All Rights Reserved.
+### 5. Run Backend Security Tests
+```bash
+npm run server:test
+```

@@ -19,6 +19,8 @@ desktop.ini
 # Node & Environment
 node_modules/
 server/node_modules/
+dist/
 .env
 server/.env
+server/data/*.csv
 npm-debug.log*

@@ -6,26 +6,34 @@ const Fee = require('../models/Fee');
 const Payment = require('../models/Payment');
 const Attendance = require('../models/Attendance');
 const { getStatus } = require('../config/db');
-const { protect } = require('../middleware/authMiddleware');
+const { isProduction } = require('../config/env');
+const { protect, requireStudentOnly } = require('../middleware/authMiddleware');
+const {
+  isNonEmptyString,
+  isValidEmail,
+  isSafeImageInput,
+} = require('../utils/validation');
 
-// Fallback student details
+// Development-only fallback student details
 const defaultData = {
-  results: {
-    student_id: 'NCS-2026-4891',
-    examination: 'Term 1 Conceptual Assessment 2026',
-    subjects: [
-      { name: 'Mathematics & Vedic Logic', max_marks: 100, obtained_marks: 96, grade: 'A1' },
-      { name: 'Science & Experiential STEM', max_marks: 100, obtained_marks: 94, grade: 'A1' },
-      { name: 'English Language & Literature', max_marks: 100, obtained_marks: 89, grade: 'A2' },
-      { name: 'Social Sciences & Bihar Heritage', max_marks: 100, obtained_marks: 91, grade: 'A1' },
-      { name: 'Hindi / Classical Sanskrit', max_marks: 100, obtained_marks: 92, grade: 'A1' },
-      { name: 'Computer & Robotics Coding', max_marks: 100, obtained_marks: 98, grade: 'A1' },
-    ],
-    total_marks: 600,
-    obtained_marks: 560,
-    percentage: 93.33,
-    overall_grade: 'A1 (Distinction)',
-  },
+  results: [
+    {
+      student_id: 'NCS-2026-4891',
+      examination: 'Term 1 Conceptual Assessment 2026',
+      subjects: [
+        { name: 'Mathematics & Vedic Logic', max_marks: 100, obtained_marks: 96, grade: 'A1' },
+        { name: 'Science & Experiential STEM', max_marks: 100, obtained_marks: 94, grade: 'A1' },
+        { name: 'English Language & Literature', max_marks: 100, obtained_marks: 89, grade: 'A2' },
+        { name: 'Social Sciences & Bihar Heritage', max_marks: 100, obtained_marks: 91, grade: 'A1' },
+        { name: 'Hindi / Classical Sanskrit', max_marks: 100, obtained_marks: 92, grade: 'A1' },
+        { name: 'Computer & Robotics Coding', max_marks: 100, obtained_marks: 98, grade: 'A1' },
+      ],
+      total_marks: 600,
+      obtained_marks: 560,
+      percentage: 93.33,
+      overall_grade: 'A1 (Distinction)',
+    },
+  ],
   fees: {
     student_id: 'NCS-2026-4891',
     total_fee: 36000,
@@ -68,7 +76,7 @@ const defaultData = {
 
 // @route   GET /api/student/dashboard
 // @desc    Get complete student academic, fee, and attendance package
-router.get('/dashboard', protect, async (req, res) => {
+router.get('/dashboard', protect, requireStudentOnly, async (req, res) => {
   try {
     if (getStatus()) {
       const student = await Student.findOne({ user_id: req.user.id });
@@ -76,9 +84,10 @@ router.get('/dashboard', protect, async (req, res) => {
         return res.status(404).json({ success: false, message: 'Student profile not found' });
       }
 
-      let results = await Result.find({ student_id: student.admission_number }).sort({ createdAt: -1 });
+      let results = await Result.find({ student_id: student.admission_number }).sort({
+        createdAt: -1,
+      });
       if (!results || results.length === 0) {
-        // Fallback or seed default exams for this specific student
         results = await Result.insertMany([
           {
             student_id: student.admission_number,
@@ -109,7 +118,7 @@ router.get('/dashboard', protect, async (req, res) => {
             ],
             total_marks: 300,
             obtained_marks: 279,
-            percentage: 93.00,
+            percentage: 93.0,
             overall_grade: 'A1 (Distinction)',
           },
           {
@@ -123,7 +132,7 @@ router.get('/dashboard', protect, async (req, res) => {
             ],
             total_marks: 200,
             obtained_marks: 190,
-            percentage: 95.00,
+            percentage: 95.0,
             overall_grade: 'A1 (Outstanding)',
           },
         ]);
@@ -169,14 +178,21 @@ router.get('/dashboard', protect, async (req, res) => {
       });
     }
 
-    // In-memory fallback
+    if (isProduction()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Student portal database is temporarily unavailable.',
+      });
+    }
+
     return res.json({
       success: true,
       data: {
         student: {
           admission_number: 'NCS-2026-4891',
           name: 'Aarav Sharma',
-          profile_photo: 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80',
+          profile_photo:
+            'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80',
           class: 'Grade 5',
           section: 'Section A (Aryabhata Wing)',
           roll_number: 12,
@@ -189,7 +205,8 @@ router.get('/dashboard', protect, async (req, res) => {
             contact_phone: '+91 94310 98765',
             email: 'ramesh.sharma@example.com',
           },
-          address: 'Room 204, Nalanda Residential Wing (Silao House), Rajgir Campus, Bihar – 803116',
+          address:
+            'Room 204, Nalanda Residential Wing (Silao House), Rajgir Campus, Bihar – 803116',
         },
         results: defaultData.results,
         fees: defaultData.fees,
@@ -198,33 +215,52 @@ router.get('/dashboard', protect, async (req, res) => {
       },
     });
   } catch (error) {
-    res.status(500).json({ success: false, message: error.message });
+    console.error('Student dashboard error:', error);
+    return res.status(500).json({ success: false, message: 'Failed to load student dashboard.' });
   }
 });
 
 // @route   PUT /api/student/profile
-// @desc    Update student personal & parent details
-router.put('/profile', protect, async (req, res) => {
+// @desc    Update student contact & parent details (official academic identity stays read-only)
+router.put('/profile', protect, requireStudentOnly, async (req, res) => {
   try {
-    const { name, dob, father_name, father_occupation, mother_name, mother_occupation, contact_phone, email, address } = req.body;
+    const {
+      father_name,
+      father_occupation,
+      mother_name,
+      mother_occupation,
+      contact_phone,
+      email,
+      address,
+    } = req.body || {};
+
+    if (email !== undefined && email !== '' && !isValidEmail(email)) {
+      return res.status(400).json({ success: false, message: 'Please provide a valid email address.' });
+    }
 
     if (getStatus()) {
-      let student = await Student.findOne({ user_id: req.user.id });
+      const student = await Student.findOne({ user_id: req.user.id });
       if (!student) {
         return res.status(404).json({ success: false, message: 'Student record not found.' });
       }
 
-      if (name && name.trim()) student.name = name.trim();
-      if (dob && dob.trim()) student.dob = dob.trim();
-      if (address && address.trim()) student.address = address.trim();
+      if (isNonEmptyString(address, 400)) student.address = address.trim();
 
       if (!student.parent_details) student.parent_details = {};
-      if (father_name !== undefined) student.parent_details.father_name = father_name.trim();
-      if (father_occupation !== undefined) student.parent_details.father_occupation = father_occupation.trim();
-      if (mother_name !== undefined) student.parent_details.mother_name = mother_name.trim();
-      if (mother_occupation !== undefined) student.parent_details.mother_occupation = mother_occupation.trim();
-      if (contact_phone !== undefined) student.parent_details.contact_phone = contact_phone.trim();
-      if (email !== undefined) student.parent_details.email = email.trim();
+      if (isNonEmptyString(father_name, 120)) student.parent_details.father_name = father_name.trim();
+      if (typeof father_occupation === 'string') {
+        student.parent_details.father_occupation = father_occupation.trim().slice(0, 120);
+      }
+      if (isNonEmptyString(mother_name, 120)) student.parent_details.mother_name = mother_name.trim();
+      if (typeof mother_occupation === 'string') {
+        student.parent_details.mother_occupation = mother_occupation.trim().slice(0, 120);
+      }
+      if (isNonEmptyString(contact_phone, 30)) {
+        student.parent_details.contact_phone = contact_phone.trim();
+      }
+      if (typeof email === 'string' && email.trim()) {
+        student.parent_details.email = email.trim().toLowerCase();
+      }
 
       await student.save();
 
@@ -235,7 +271,10 @@ router.put('/profile', protect, async (req, res) => {
       });
     }
 
-    // Local fallback
+    if (isProduction()) {
+      return res.status(503).json({ success: false, message: 'Database unavailable.' });
+    }
+
     return res.json({
       success: true,
       message: 'Personal details updated successfully (local mode)!',
@@ -243,20 +282,22 @@ router.put('/profile', protect, async (req, res) => {
     });
   } catch (error) {
     console.error('Update student profile error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Failed to update student profile.' });
   }
 });
 
 // @route   POST /api/student/photo
-// @desc    Upload / change student profile photo (strictly limited to 100KB)
-router.post('/photo', protect, async (req, res) => {
+// @desc    Upload / change student profile photo (strictly limited to 100KB raster image or HTTPS URL)
+router.post('/photo', protect, requireStudentOnly, async (req, res) => {
   try {
-    const { photo } = req.body;
-    if (!photo || typeof photo !== 'string') {
-      return res.status(400).json({ success: false, message: 'Valid image data or URL is required.' });
+    const { photo } = req.body || {};
+    if (!isSafeImageInput(photo)) {
+      return res.status(400).json({
+        success: false,
+        message: 'Valid JPEG, PNG, or WebP image data (or HTTPS image URL) is required.',
+      });
     }
 
-    // Strict 100 KB size limit (100 * 1024 bytes)
     const sizeInBytes = Buffer.byteLength(photo, 'utf8');
     if (sizeInBytes > 100 * 1024) {
       return res.status(400).json({
@@ -266,12 +307,12 @@ router.post('/photo', protect, async (req, res) => {
     }
 
     if (getStatus()) {
-      let student = await Student.findOne({ user_id: req.user.id });
+      const student = await Student.findOne({ user_id: req.user.id });
       if (!student) {
         return res.status(404).json({ success: false, message: 'Student record not found.' });
       }
 
-      student.profile_photo = photo;
+      student.profile_photo = photo.trim();
       await student.save();
 
       return res.json({
@@ -281,15 +322,18 @@ router.post('/photo', protect, async (req, res) => {
       });
     }
 
-    // Local fallback
+    if (isProduction()) {
+      return res.status(503).json({ success: false, message: 'Database unavailable.' });
+    }
+
     return res.json({
       success: true,
       message: 'Profile photo updated successfully (local mode)!',
-      profile_photo: photo,
+      profile_photo: photo.trim(),
     });
   } catch (error) {
     console.error('Update student photo error:', error);
-    res.status(500).json({ success: false, message: error.message });
+    return res.status(500).json({ success: false, message: 'Failed to update profile photo.' });
   }
 });
 

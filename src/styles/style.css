@@ -1637,7 +1637,7 @@ button {
   border-top: 4px solid #e11d48;
 }
 .feature-card.theme-faculty::before {
-  background-image: url('../images/features/faculty.jpg');
+  background-image: url('/images/features/expert%20faculty.jpeg');
 }
 .feature-card.theme-faculty:hover {
   border-color: #f43f5e;
@@ -1667,7 +1667,7 @@ button {
   border-top: 4px solid #d97706;
 }
 .feature-card.theme-teaching::before {
-  background-image: url('../images/features/teaching.jpg');
+  background-image: url('/images/features/teaching.jpg');
 }
 .feature-card.theme-teaching:hover {
   border-color: #f59e0b;
@@ -1697,7 +1697,7 @@ button {
   border-top: 4px solid #2563eb;
 }
 .feature-card.theme-computer::before {
-  background-image: url('../images/features/computer.jpg');
+  background-image: url('/images/features/computer.jpg');
 }
 .feature-card.theme-computer:hover {
   border-color: #3b82f6;
@@ -1727,7 +1727,7 @@ button {
   border-top: 4px solid #7c3aed;
 }
 .feature-card.theme-competitive::before {
-  background-image: url('../images/features/competitive.jpg');
+  background-image: url('/images/features/competitive.jpg');
 }
 .feature-card.theme-competitive:hover {
   border-color: #8b5cf6;
@@ -1757,7 +1757,7 @@ button {
   border-top: 4px solid #0d9488;
 }
 .feature-card.theme-library::before {
-  background-image: url('../images/features/library.jpg');
+  background-image: url('/images/features/library.jpg');
 }
 .feature-card.theme-library:hover {
   border-color: #14b8a6;
@@ -1787,7 +1787,7 @@ button {
   border-top: 4px solid #059669;
 }
 .feature-card.theme-security::before {
-  background-image: url('../images/features/security.jpg');
+  background-image: url('/images/features/security.jpg');
 }
 .feature-card.theme-security:hover {
   border-color: #10b981;
@@ -1817,7 +1817,7 @@ button {
   border-top: 4px solid #0284c7;
 }
 .feature-card.theme-ac::before {
-  background-image: url('../images/features/ac.jpg');
+  background-image: url('/images/features/ac.jpg');
 }
 .feature-card.theme-ac:hover {
   border-color: #0ea5e9;
@@ -1847,7 +1847,7 @@ button {
   border-top: 4px solid #ea580c;
 }
 .feature-card.theme-sports::before {
-  background-image: url('../images/features/sports.jpg');
+  background-image: url('/images/features/sports.jpg');
 }
 .feature-card.theme-sports:hover {
   border-color: #f97316;
@@ -1877,7 +1877,7 @@ button {
   border-top: 4px solid #4f46e5;
 }
 .feature-card.theme-transport::before {
-  background-image: url('../images/features/transport.jpg');
+  background-image: url('/images/features/transport.jpg');
 }
 .feature-card.theme-transport:hover {
   border-color: #6366f1;
