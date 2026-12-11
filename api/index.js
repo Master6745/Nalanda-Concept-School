@@ -1,15 +1,14 @@
-const { connectDB } = require('../server/config/db');
-const { createApp } = require('../server/server');
-
 let app = null;
 let dbPromise = null;
 
 module.exports = async (req, res) => {
   try {
     if (!app) {
+      const { createApp } = require('../server/server');
       app = createApp();
     }
     if (!dbPromise) {
+      const { connectDB } = require('../server/config/db');
       dbPromise = connectDB().catch((err) => {
         dbPromise = null;
         console.error('[Vercel API] MongoDB connection error:', err.message);
