@@ -7,7 +7,7 @@ const User = require('../models/User');
 const Student = require('../models/Student');
 const Teacher = require('../models/Teacher');
 const PasswordResetOtp = require('../models/PasswordResetOtp');
-const { sendPasswordResetOtp } = require('../services/smsService');
+const { sendPasswordResetOtpEmail } = require('../services/emailOtpService');
 const { getStatus } = require('../config/db');
 const { protect } = require('../middleware/authMiddleware');
 const { loginLimiter, otpLimiter } = require('../middleware/security');
@@ -76,7 +76,10 @@ async function findUserAndContact(identifier) {
   const cleanUsername = rawInput.toLowerCase();
 
   // 1. Check Student collection
-  const studentConditions = [{ admission_number: { $regex: `^${escapedInput}$`, $options: 'i' } }];
+  const studentConditions = [
+    { admission_number: { $regex: `^${escapedInput}$`, $options: 'i' } },
+    { 'parent_details.email': { $regex: `^${escapedInput}$`, $options: 'i' } },
+  ];
   if (digitsOnly.length >= 7) {
     studentConditions.push({
       'parent_details.contact_phone': { $regex: buildPhoneRegex(digitsOnly) },
@@ -92,7 +95,8 @@ async function findUserAndContact(identifier) {
   if (student) {
     const user = await User.findById(student.user_id);
     const phone = student.parent_details ? student.parent_details.contact_phone : null;
-    return { user, student, teacher: null, phone, role: 'student', displayName: student.name };
+    const email = student.parent_details?.email?.trim() || user?.email?.trim() || null;
+    return { user, student, teacher: null, phone, email, role: 'student', displayName: student.name };
   }
 
   // 2. Check Teacher collection
@@ -111,22 +115,27 @@ async function findUserAndContact(identifier) {
       student: null,
       teacher,
       phone: teacher.contact_phone,
+      email: teacher.email?.trim() || user?.email?.trim() || null,
       role: 'teacher',
       displayName: teacher.name,
     };
   }
 
-  // 3. Check User directly by username
-  const user = await User.findOne({ username: cleanUsername });
+  // 3. Check User directly by username or email
+  const user = await User.findOne({
+    $or: [{ username: cleanUsername }, { email: cleanUsername }],
+  });
   if (user) {
     if (user.role === 'student') {
       const linkedStudent = await Student.findOne({ user_id: user._id });
       const phone = linkedStudent?.parent_details?.contact_phone;
+      const email = linkedStudent?.parent_details?.email?.trim() || user.email?.trim() || null;
       return {
         user,
         student: linkedStudent,
         teacher: null,
         phone,
+        email,
         role: 'student',
         displayName: linkedStudent?.name || user.username,
       };
@@ -134,11 +143,13 @@ async function findUserAndContact(identifier) {
     if (user.role === 'teacher') {
       const linkedTeacher = await Teacher.findOne({ user_id: user._id });
       const phone = linkedTeacher?.contact_phone;
+      const email = linkedTeacher?.email?.trim() || user.email?.trim() || null;
       return {
         user,
         student: null,
         teacher: linkedTeacher,
         phone,
+        email,
         role: 'teacher',
         displayName: linkedTeacher?.name || user.username,
       };
@@ -148,6 +159,11 @@ async function findUserAndContact(identifier) {
       student: null,
       teacher: null,
       phone: null,
+      email:
+        user.email?.trim() ||
+        process.env.ADMIN_RESET_EMAIL?.trim() ||
+        process.env.ADMISSION_NOTIFY_EMAIL?.trim() ||
+        null,
       role: 'admin',
       displayName: 'Administrator',
     };
@@ -322,7 +338,7 @@ async function handleSendOtp(req, res) {
     if (!isNonEmptyString(identifier, 120)) {
       return res.status(400).json({
         success: false,
-        message: 'Please provide your Admission Number or Registered Mobile Number.',
+        message: 'Please provide your Admission Number, Registered Email, or Mobile Number.',
       });
     }
 
@@ -337,10 +353,10 @@ async function handleSendOtp(req, res) {
       }
       return res.json({
         success: true,
-        message: 'OTP sent to registered mobile (local mode: 123456)',
-        maskedPhone: '+91 ******9876',
-        devMode: true,
-        devOtp: '123456',
+        channel: 'email',
+        message: 'OTP sent to registered email (local mode)',
+        maskedEmail: 'pa***@nalandaschool.org',
+        maskedContact: 'pa***@nalandaschool.org',
       });
     }
 
@@ -353,13 +369,13 @@ async function handleSendOtp(req, res) {
       });
     }
 
-    const { user, phone, displayName } = match;
+    const { user, phone, email, displayName } = match;
 
-    if (!phone || phone.replace(/\D/g, '').length < 7) {
+    if (!email || !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())) {
       return res.status(400).json({
         success: false,
         message:
-          'No registered mobile number was found for this account. Please contact the school office to register your phone number.',
+          'No registered email address was found for this account. Please contact the school office to register your email.',
       });
     }
 
@@ -371,20 +387,27 @@ async function handleSendOtp(req, res) {
     await PasswordResetOtp.create({
       user_id: user._id,
       identifier: cleanInput.toLowerCase(),
-      phone,
+      email: email.trim().toLowerCase(),
+      phone: phone || undefined,
+      channel: 'email',
       otp,
     });
 
-    const smsResult = await sendPasswordResetOtp(phone, otp);
-    const exposeDevOtp = !isProduction() && smsResult.devMode;
+    const emailResult = await sendPasswordResetOtpEmail(email, otp, displayName);
+    if (!emailResult.delivered && isProduction()) {
+      return res.status(503).json({
+        success: false,
+        message: 'Email OTP delivery is temporarily unavailable. Please contact the school office.',
+      });
+    }
 
     return res.json({
       success: true,
-      message: `Verification code sent to registered mobile (${smsResult.maskedPhone})`,
-      maskedPhone: smsResult.maskedPhone,
+      channel: 'email',
+      message: `Verification OTP sent to registered email (${emailResult.maskedEmail})`,
+      maskedEmail: emailResult.maskedEmail,
+      maskedContact: emailResult.maskedEmail,
       studentName: displayName,
-      devMode: exposeDevOtp,
-      ...(exposeDevOtp ? { devOtp: smsResult.devOtp } : {}),
     });
   } catch (error) {
     console.error('Send OTP error:', error);

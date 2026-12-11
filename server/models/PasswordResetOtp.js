@@ -14,8 +14,17 @@ const passwordResetOtpSchema = new mongoose.Schema({
   },
   phone: {
     type: String,
-    required: true,
     trim: true,
+  },
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true,
+  },
+  channel: {
+    type: String,
+    enum: ['email', 'sms'],
+    default: 'email',
   },
   otp: {
     type: String,

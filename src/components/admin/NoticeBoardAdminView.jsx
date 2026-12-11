@@ -337,13 +337,31 @@ export default function NoticeBoardAdminView({ active, token }) {
                       target="_blank"
                       rel="noopener noreferrer"
                       className="btn-admin-outline-sm"
-                      style={{ textDecoration: 'none' }}
+                      style={{
+                        textDecoration: 'none',
+                        background: 'linear-gradient(135deg, #2563eb, #3b82f6)',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '6px',
+                        padding: '0.4rem 0.8rem',
+                        fontWeight: 700,
+                      }}
                     >
                       <i className="fa-solid fa-arrow-up-right-from-square"></i> View
                     </a>
                     <button
                       type="button"
                       className="btn-admin-outline-sm"
+                      style={{
+                        background: n.isActive
+                          ? 'linear-gradient(135deg, #d97706, #f59e0b)'
+                          : 'linear-gradient(135deg, #059669, #10b981)',
+                        color: '#ffffff',
+                        border: 'none',
+                        borderRadius: '6px',
+                        padding: '0.4rem 0.8rem',
+                        fontWeight: 700,
+                      }}
                       onClick={() => handleToggle(n._id)}
                     >
                       {n.isActive ? 'Deactivate' : 'Activate'}

@@ -223,8 +223,8 @@ export default function LoginPage() {
               <label className="login-field-label" htmlFor="loginUsername">
                 <span>
                   {category === 'student'
-                    ? 'Admission No. or Registered Phone Number'
-                    : 'Administrator Email, Teacher ID, or Phone'}
+                    ? 'Admission or Registered Phone'
+                    : 'Teacher ID or Phone'}
                 </span>
               </label>
               <div className="input-with-toggle-wrap">
@@ -235,8 +235,8 @@ export default function LoginPage() {
                   className="login-text-input"
                   placeholder={
                     category === 'student'
-                      ? 'e.g. NCS-2026-1001 or 9876543210'
-                      : 'e.g. admin@nalandaschool.edu or TCH-2026-101'
+                      ? 'NCS-xxxx-xxxx'
+                      : 'TCH-xxxx-xxx'
                   }
                   value={username}
                   onChange={(e) => {

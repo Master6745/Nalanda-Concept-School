@@ -13,6 +13,7 @@ process.env.GOOGLE_ADMISSIONS_SHEET_ID = '';
 const { sanitizeValue } = require('../middleware/security');
 const { isSafeImageInput, escapeRegex } = require('../utils/validation');
 const { escapeCsvCell } = require('../services/admissionNotificationService');
+const { maskEmail, sendPasswordResetOtpEmail } = require('../services/emailOtpService');
 
 const app = createApp();
 
@@ -407,4 +408,25 @@ test('admissions submit, track, and admin review flow works end-to-end with vali
     afterPurgeList.json.applications.some((a) => a.application_id === appId),
     false
   );
+});
+
+test('email OTP service masks emails and handles forgot-password OTP endpoint via email', async () => {
+  assert.equal(maskEmail('ranjan.kumar@gmail.com'), 'ra***r@gmail.com');
+  assert.equal(maskEmail('ab@school.edu'), 'a***@school.edu');
+  assert.equal(maskEmail('invalid'), 'registered email');
+
+  const emailResult = await sendPasswordResetOtpEmail('parent@example.com', '654321', 'Aarav Sharma');
+  assert.equal(emailResult.delivered, false);
+  assert.equal(emailResult.devMode, true);
+  assert.equal(emailResult.devOtp, '654321');
+  assert.equal(emailResult.maskedEmail, 'pa***t@example.com');
+
+  const otpRes = await dispatch('POST', '/api/auth/send-otp', {
+    body: { identifier: 'NCS-2026-4891' },
+  });
+  assert.equal(otpRes.status, 200);
+  assert.equal(otpRes.json.success, true);
+  assert.equal(otpRes.json.channel, 'email');
+  assert.equal(otpRes.json.maskedEmail, 'pa***@nalandaschool.org');
+  assert.equal(otpRes.json.devOtp, undefined);
 });

@@ -19,6 +19,11 @@ const userSchema = new mongoose.Schema({
     default: 'student',
     required: true,
   },
+  email: {
+    type: String,
+    trim: true,
+    lowercase: true,
+  },
 }, {
   timestamps: true,
 });

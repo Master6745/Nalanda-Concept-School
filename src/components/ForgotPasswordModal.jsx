@@ -4,8 +4,7 @@ import { apiRequest } from '../api/client';
 export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
   const [step, setStep] = useState(1);
   const [identifier, setIdentifier] = useState('');
-  const [maskedPhone, setMaskedPhone] = useState('+91 ******0000');
-  const [devOtp, setDevOtp] = useState('');
+  const [maskedEmail, setMaskedEmail] = useState('registered email');
   const [otp, setOtp] = useState('');
   const [newPassword, setNewPassword] = useState('');
   const [confirmPassword, setConfirmPassword] = useState('');
@@ -21,7 +20,6 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
       setOtp('');
       setNewPassword('');
       setConfirmPassword('');
-      setDevOtp('');
       setErrorMsg('');
       setResendSeconds(0);
     }
@@ -49,8 +47,7 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
         method: 'POST',
         body: { identifier: cleaned },
       });
-      setMaskedPhone(data.maskedPhone || 'registered mobile');
-      setDevOtp(data.devOtp || '');
+      setMaskedEmail(data.maskedEmail || data.maskedContact || data.maskedPhone || 'registered email');
       setStep(2);
       setResendSeconds(60);
     } catch (err) {
@@ -68,7 +65,6 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
         method: 'POST',
         body: { identifier: identifier.trim() },
       });
-      if (data.devOtp) setDevOtp(data.devOtp);
       setResendSeconds(60);
     } catch (err) {
       setErrorMsg(err.message || 'Failed to resend OTP.');
@@ -123,7 +119,7 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
       <div className="forgot-modal-box">
         <div className="forgot-modal-header">
           <h3 className="forgot-modal-title">
-            <i className="fa-solid fa-mobile-screen-button" style={{ color: '#d97706' }}></i> Mobile
+            <i className="fa-solid fa-envelope-open-text" style={{ color: '#d97706' }}></i> Email
             OTP Password Reset
           </h3>
           <button
@@ -157,14 +153,14 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
         {step === 1 ? (
           <div id="forgotStep1">
             <p className="forgot-desc">
-              Enter your registered <strong>Admission Number</strong> or{' '}
-              <strong>Mobile Number</strong>. We will send a secure 6-digit verification OTP to the registered mobile.
+              Enter your registered <strong>Admission Number</strong>, <strong>Email</strong>, or{' '}
+              <strong>Mobile Number</strong>. We will send a secure 6-digit verification OTP to your registered email address.
             </p>
 
             <form onSubmit={handleSendOtp}>
               <div className="login-form-group">
                 <label className="login-field-label" htmlFor="resetIdentifier">
-                  Admission No. or Registered Phone <span style={{ color: '#e11d48' }}>*</span>
+                  Admission No., Email, or Phone <span style={{ color: '#e11d48' }}>*</span>
                 </label>
                 <div className="input-with-toggle-wrap">
                   <i className="fa-solid fa-id-card input-icon-leading"></i>
@@ -173,7 +169,7 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
                     id="resetIdentifier"
                     className="login-text-input"
                     style={{ paddingRight: '1rem' }}
-                    placeholder="e.g. 6745 or 9876543210"
+                    placeholder="e.g. 6745 or parent@gmail.com"
                     value={identifier}
                     onChange={(e) => setIdentifier(e.target.value)}
                     required
@@ -209,18 +205,9 @@ export default function ForgotPasswordModal({ open, onClose, onResetSuccess }) {
                 style={{ fontSize: '1.1rem', color: '#16a34a' }}
               ></i>
               <span>
-                OTP sent to: <strong>{maskedPhone}</strong>
+                OTP sent to email: <strong>{maskedEmail}</strong>
               </span>
             </div>
-
-            {devOtp && (
-              <div className="dev-otp-pill" style={{ display: 'flex' }}>
-                <i className="fa-solid fa-code"></i>
-                <span>
-                  Dev Mode OTP: <strong>{devOtp}</strong>
-                </span>
-              </div>
-            )}
 
             <form onSubmit={handleVerifyReset}>
               <div className="login-form-group">

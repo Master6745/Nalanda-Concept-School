@@ -1,4 +1,4 @@
-import React, { useEffect, useState } from 'react';
+import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../../api/client';
 
 export function AddStudentModal({ open, onClose, token, onSuccess }) {
@@ -6,12 +6,14 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
     name: '',
     admission_number: '',
     class: 'Grade 5',
-    section: 'Section A (Aryabhata Wing)',
+    section: 'Section A',
+    boarding_type: 'Day Scholar',
     roll_number: '1',
     dob: '',
     father_name: '',
     contact_phone: '',
-    total_fee: '36000',
+    email: '',
+    total_fee: '3000',
     password: 'student123',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -33,6 +35,7 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
           dob: form.dob.trim(),
           father_name: form.father_name.trim(),
           contact_phone: form.contact_phone.trim(),
+          email: form.email.trim().toLowerCase(),
           password: form.password.trim() || 'student123',
         },
       });
@@ -43,12 +46,14 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
         name: '',
         admission_number: '',
         class: 'Grade 5',
-        section: 'Section A (Aryabhata Wing)',
+        section: 'Section A',
+        boarding_type: 'Day Scholar',
         roll_number: '1',
         dob: '',
         father_name: '',
         contact_phone: '',
-        total_fee: '36000',
+        email: '',
+        total_fee: '3000',
         password: 'student123',
       });
     } catch (err) {
@@ -115,13 +120,27 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
               </div>
               <div className="admin-form-group">
                 <label className="admin-form-label">Section</label>
-                <input
-                  type="text"
+                <select
                   className="admin-input-control"
                   value={form.section}
                   onChange={(e) => setForm({ ...form, section: e.target.value })}
-                />
+                >
+                  <option value="Section A">Section A</option>
+                  <option value="Section B">Section B</option>
+                </select>
               </div>
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-form-label">Student Type (Hosteller / Day Scholar)</label>
+              <select
+                className="admin-input-control"
+                value={form.boarding_type}
+                onChange={(e) => setForm({ ...form, boarding_type: e.target.value })}
+              >
+                <option value="Day Scholar">Day Scholar</option>
+                <option value="Hosteller">Hosteller</option>
+              </select>
             </div>
 
             <div className="form-grid-2">
@@ -137,9 +156,8 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
               <div className="admin-form-group">
                 <label className="admin-form-label">Date of Birth</label>
                 <input
-                  type="text"
+                  type="date"
                   className="admin-input-control"
-                  placeholder="e.g. 10 Oct 2015"
                   value={form.dob}
                   onChange={(e) => setForm({ ...form, dob: e.target.value })}
                 />
@@ -170,9 +188,21 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
               </div>
             </div>
 
+            <div className="admin-form-group">
+              <label className="admin-form-label">Student / Parent Email (for Password Reset OTP) *</label>
+              <input
+                type="email"
+                className="admin-input-control"
+                placeholder="e.g. parent@gmail.com"
+                value={form.email}
+                onChange={(e) => setForm({ ...form, email: e.target.value })}
+                required
+              />
+            </div>
+
             <div className="form-grid-2">
               <div className="admin-form-group">
-                <label className="admin-form-label">Total Annual Composite Fee (₹)</label>
+                <label className="admin-form-label">Monthly Fee (₹)</label>
                 <input
                   type="number"
                   className="admin-input-control"
@@ -224,8 +254,9 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
 export function RecordPaymentModal({ open, initialAdmNo, onClose, token, onSuccess }) {
   const [studentId, setStudentId] = useState(initialAdmNo || '');
   const [amount, setAmount] = useState('');
-  const [method, setMethod] = useState('Online UPI');
-  const [term, setTerm] = useState('Term 3 Composite Tuition');
+  const [method, setMethod] = useState('Cash');
+  const [term, setTerm] = useState('');
+  const [transactionId, setTransactionId] = useState('');
   const [submitting, setSubmitting] = useState(false);
 
   useEffect(() => {
@@ -246,10 +277,12 @@ export function RecordPaymentModal({ open, initialAdmNo, onClose, token, onSucce
           amount,
           method,
           term,
+          transaction_id: transactionId.trim(),
         },
       });
       alert(`✅ ${data.message}`);
       setAmount('');
+      setTransactionId('');
       onSuccess();
       onClose();
     } catch (err) {
@@ -306,21 +339,49 @@ export function RecordPaymentModal({ open, initialAdmNo, onClose, token, onSucce
                   value={method}
                   onChange={(e) => setMethod(e.target.value)}
                 >
-                  <option value="Online UPI">Online UPI</option>
-                  <option value="HDFC Payment Gateway">HDFC Gateway</option>
-                  <option value="Campus Cash Desk">Campus Cash Desk</option>
-                  <option value="Bank Demand Draft / Cheque">Demand Draft / Cheque</option>
+                  <option value="Cash">Cash</option>
+                  <option value="Online">Online</option>
                 </select>
               </div>
               <div className="admin-form-group">
-                <label className="admin-form-label">Fee Term</label>
-                <input
-                  type="text"
+                <label className="admin-form-label">Fee Month</label>
+                <select
                   className="admin-input-control"
                   value={term}
                   onChange={(e) => setTerm(e.target.value)}
-                />
+                >
+                  <option value="">-- Select Month --</option>
+                  {[
+                    'January',
+                    'February',
+                    'March',
+                    'April',
+                    'May',
+                    'June',
+                    'July',
+                    'August',
+                    'September',
+                    'October',
+                    'November',
+                    'December',
+                  ].map((month) => (
+                    <option key={month} value={month}>
+                      {month}
+                    </option>
+                  ))}
+                </select>
               </div>
+            </div>
+
+            <div className="admin-form-group">
+              <label className="admin-form-label">Transaction ID (Optional)</label>
+              <input
+                type="text"
+                className="admin-input-control"
+                placeholder="e.g. UPI/UTR/Receipt No."
+                value={transactionId}
+                onChange={(e) => setTransactionId(e.target.value)}
+              />
             </div>
 
             <button
@@ -546,14 +607,54 @@ export function AddTeacherModal({ open, onClose, token, onSuccess }) {
 }
 
 export function ResultDetailsModal({ student, onClose }) {
+  const cardRef = useRef(null);
   if (!student) return null;
-  const rd = student.resultDetails || {
-    examination: 'Term 1 Conceptual Assessment 2026',
-    subjects: [],
-    total_marks: 600,
-    obtained_marks: 0,
-    percentage: 0,
-    overall_grade: 'N/A',
+  const hasPublishedResult =
+    Boolean(student.resultDetails) &&
+    Array.isArray(student.resultDetails.subjects) &&
+    student.resultDetails.subjects.length > 0;
+  const rd = hasPublishedResult
+    ? student.resultDetails
+    : {
+        examination: 'No Assessment Published',
+        subjects: [],
+        total_marks: 0,
+        obtained_marks: 0,
+        percentage: 0,
+        overall_grade: 'N/A',
+      };
+
+  const handlePrintMarksheet = () => {
+    if (!cardRef.current) {
+      window.print();
+      return;
+    }
+    const clone = cardRef.current.cloneNode(true);
+    clone.querySelectorAll('.btn-modal-close, .marksheet-action-bar').forEach((el) => el.remove());
+
+    const iframe = document.createElement('iframe');
+    iframe.style.position = 'fixed';
+    iframe.style.right = '0';
+    iframe.style.bottom = '0';
+    iframe.style.width = '0';
+    iframe.style.height = '0';
+    iframe.style.border = '0';
+    document.body.appendChild(iframe);
+
+    const styles = Array.from(document.querySelectorAll('link[rel="stylesheet"], style'))
+      .map((node) => node.outerHTML)
+      .join('\n');
+
+    const doc = iframe.contentWindow.document;
+    doc.open();
+    doc.write(`<!DOCTYPE html><html><head><title>${student.name} - Marksheet</title>${styles}<style>body{margin:16px;background:#fff !important;} .admin-modal-card{box-shadow:none !important;max-width:100% !important;width:100% !important;}</style></head><body>${clone.outerHTML}</body></html>`);
+    doc.close();
+
+    iframe.onload = () => {
+      iframe.contentWindow.focus();
+      iframe.contentWindow.print();
+      setTimeout(() => document.body.removeChild(iframe), 1000);
+    };
   };
 
   return (
@@ -563,7 +664,7 @@ export function ResultDetailsModal({ student, onClose }) {
         if (e.target === e.currentTarget) onClose();
       }}
     >
-      <div className="admin-modal-card marksheet-modal-card">
+      <div className="admin-modal-card marksheet-modal-card" ref={cardRef}>
         <div className="admin-modal-header marksheet-header-banner">
           <div style={{ display: 'flex', alignItems: 'center', gap: '0.85rem' }}>
             <div className="marksheet-badge-icon">
@@ -589,6 +690,35 @@ export function ResultDetailsModal({ student, onClose }) {
         </div>
 
         <div className="admin-modal-body" style={{ padding: '1.75rem' }}>
+          {!hasPublishedResult ? (
+            <div style={{ textAlign: 'center', padding: '2.5rem 1rem', color: '#64748b' }}>
+              <i
+                className="fa-solid fa-file-circle-xmark"
+                style={{ fontSize: '2.5rem', color: '#94a3b8', marginBottom: '0.75rem' }}
+              ></i>
+              <h3 style={{ margin: '0 0 0.4rem', color: '#1e293b' }}>No Marksheet Published Yet</h3>
+              <p style={{ margin: 0, fontSize: '0.9rem' }}>
+                Marks have not been assigned for <strong>{student.name}</strong> ({student.admission_number}).
+              </p>
+              <div className="marksheet-action-bar" style={{ justifyContent: 'center', marginTop: '1.5rem' }}>
+                <button
+                  type="button"
+                  className="btn-admin-secondary"
+                  style={{
+                    background: 'linear-gradient(135deg, #e11d48, #f43f5e)',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    fontWeight: 700,
+                  }}
+                  onClick={onClose}
+                >
+                  <i className="fa-solid fa-xmark"></i> Close
+                </button>
+              </div>
+            </div>
+          ) : (
+            <>
           <div className="marksheet-school-banner">
             <div className="marksheet-emblem-row">
               <div className="marksheet-emblem-circle">
@@ -737,13 +867,26 @@ export function ResultDetailsModal({ student, onClose }) {
           </div>
 
           <div className="marksheet-action-bar">
-            <button type="button" className="btn-admin-secondary" onClick={onClose}>
+            <button
+              type="button"
+              className="btn-admin-secondary"
+              style={{
+                background: 'linear-gradient(135deg, #e11d48, #f43f5e)',
+                color: '#ffffff',
+                border: 'none',
+                borderRadius: '6px',
+                fontWeight: 700,
+              }}
+              onClick={onClose}
+            >
               <i className="fa-solid fa-xmark"></i> Close Marksheet
             </button>
-            <button type="button" className="btn-admin-primary" onClick={() => window.print()}>
+            <button type="button" className="btn-admin-primary" onClick={handlePrintMarksheet}>
               <i className="fa-solid fa-print"></i> Print Full Marksheet
             </button>
           </div>
+            </>
+          )}
         </div>
       </div>
     </div>

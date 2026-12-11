@@ -3567,3 +3567,15 @@ body.has-admission-popup .scroll-top-btn {
   }
 }
 
+
+/* Hide site chrome when printing documents */
+@media print {
+  .navbar,
+  .announcement-bar,
+  .site-footer,
+  footer,
+  .portal-sidebar,
+  .no-print {
+    display: none !important;
+  }
+}

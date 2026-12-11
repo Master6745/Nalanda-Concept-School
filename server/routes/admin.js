@@ -235,6 +235,7 @@ router.post('/students', protect, requireStrictAdmin, async (req, res) => {
       admission_number,
       class: studentClass,
       section,
+      boarding_type,
       roll_number,
       dob,
       father_name,
@@ -291,6 +292,7 @@ router.post('/students', protect, requireStrictAdmin, async (req, res) => {
         username,
         password_hash: defaultPasswordHash,
         role: 'student',
+        ...(isValidEmail(email) ? { email: email.trim().toLowerCase() } : {}),
       });
 
       const newStudent = await Student.create({
@@ -299,6 +301,7 @@ router.post('/students', protect, requireStrictAdmin, async (req, res) => {
         name: name.trim(),
         class: studentClass.trim(),
         section: isNonEmptyString(section, 80) ? section.trim() : 'Section A',
+        boarding_type: boarding_type === 'Hosteller' ? 'Hosteller' : 'Day Scholar',
         roll_number: Number(roll_number) || 1,
         dob: isNonEmptyString(dob, 40) ? dob.trim() : '01 Jan 2015',
         parent_details: {
@@ -326,34 +329,6 @@ router.post('/students', protect, requireStrictAdmin, async (req, res) => {
         status: feeAmount === 0 ? 'Paid' : 'Pending',
       });
 
-      await Attendance.create({
-        student_id: cleanAdm,
-        date: 'Academic Session 2026–27',
-        total_working_days: 120,
-        days_present: 118,
-        days_absent: 2,
-        leave_days: 0,
-        percentage: 98.3,
-        status: 'Regular & Good Standing',
-      });
-
-      await Result.create({
-        student_id: cleanAdm,
-        examination: 'Term 1 Conceptual Assessment 2026',
-        subjects: [
-          { name: 'Mathematics & Vedic Logic', max_marks: 100, obtained_marks: 92, grade: 'A1' },
-          { name: 'Science & Experiential STEM', max_marks: 100, obtained_marks: 90, grade: 'A1' },
-          { name: 'English Language & Literature', max_marks: 100, obtained_marks: 86, grade: 'A2' },
-          { name: 'Social Sciences & Bihar Heritage', max_marks: 100, obtained_marks: 88, grade: 'A2' },
-          { name: 'Hindi / Classical Sanskrit', max_marks: 100, obtained_marks: 91, grade: 'A1' },
-          { name: 'Computer & Robotics Coding', max_marks: 100, obtained_marks: 95, grade: 'A1' },
-        ],
-        total_marks: 600,
-        obtained_marks: 542,
-        percentage: 90.33,
-        overall_grade: 'A1 (Distinction)',
-      });
-
       return res.status(201).json({
         success: true,
         message: `Student ${name.trim()} (${cleanAdm}) registered successfully! Login ID: ${cleanAdm}`,
@@ -377,7 +352,7 @@ router.post('/students', protect, requireStrictAdmin, async (req, res) => {
 // @desc    Record a fee payment for a student (Super Admin Only)
 router.post('/payments', protect, requireStrictAdmin, async (req, res) => {
   try {
-    const { student_id, amount, method, term } = req.body || {};
+    const { student_id, amount, method, term, transaction_id } = req.body || {};
     if (!isNonEmptyString(student_id, 50) || !isPositiveFiniteNumber(amount, 10000000)) {
       return res.status(400).json({
         success: false,
@@ -387,7 +362,7 @@ router.post('/payments', protect, requireStrictAdmin, async (req, res) => {
 
     const cleanStudentId = student_id.trim().toUpperCase();
     const payAmount = Number(amount);
-    const txnId = `TXN-2026-${Math.floor(10000 + Math.random() * 90000)}`;
+    const txnId = isNonEmptyString(transaction_id, 80) ? transaction_id.trim() : '-';
 
     if (getStatus()) {
       const studentExists = await Student.findOne({ admission_number: cleanStudentId });
@@ -441,6 +416,77 @@ router.post('/payments', protect, requireStrictAdmin, async (req, res) => {
 
 // @route   DELETE /api/admin/students/:admissionNumber
 // @desc    Permanently remove a student & their records from database (Super Admin Only)
+router.put('/students/:admissionNumber', protect, requireStrictAdmin, async (req, res) => {
+  try {
+    const cleanAdm = req.params.admissionNumber.trim().toUpperCase();
+    if (!cleanAdm) {
+      return res.status(400).json({ success: false, message: 'Admission number is required.' });
+    }
+    if (!getStatus()) {
+      return res.status(503).json({ success: false, message: 'Database unavailable.' });
+    }
+
+    const student = await Student.findOne({ admission_number: cleanAdm });
+    if (!student) {
+      return res.status(404).json({
+        success: false,
+        message: `Student with Admission No ${cleanAdm} not found.`,
+      });
+    }
+
+    const {
+      name,
+      class: studentClass,
+      section,
+      boarding_type,
+      roll_number,
+      dob,
+      father_name,
+      contact_phone,
+      email,
+    } = req.body || {};
+
+    if (name !== undefined && String(name).trim()) student.name = String(name).trim();
+    if (studentClass !== undefined && String(studentClass).trim()) {
+      student.class = String(studentClass).trim();
+    }
+    if (section !== undefined && String(section).trim()) student.section = String(section).trim();
+    if (boarding_type !== undefined) {
+      student.boarding_type = boarding_type === 'Hosteller' ? 'Hosteller' : 'Day Scholar';
+    }
+    if (roll_number !== undefined && Number(roll_number) > 0) {
+      student.roll_number = Number(roll_number);
+    }
+    if (dob !== undefined) student.dob = String(dob).trim();
+
+    student.parent_details = student.parent_details || {};
+    if (father_name !== undefined) student.parent_details.father_name = String(father_name).trim();
+    if (contact_phone !== undefined) {
+      student.parent_details.contact_phone = String(contact_phone).trim();
+    }
+    if (email !== undefined && String(email).trim()) {
+      if (!isValidEmail(email)) {
+        return res.status(400).json({ success: false, message: 'Invalid parent email address.' });
+      }
+      const cleanEmail = String(email).trim().toLowerCase();
+      student.parent_details.email = cleanEmail;
+      if (student.user_id) {
+        await User.findByIdAndUpdate(student.user_id, { email: cleanEmail });
+      }
+    }
+
+    await student.save();
+    return res.json({
+      success: true,
+      message: `Updated student record for ${student.name}.`,
+      student,
+    });
+  } catch (err) {
+    console.error('Update student error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to update student.' });
+  }
+});
+
 router.delete('/students/:admissionNumber', protect, requireStrictAdmin, async (req, res) => {
   try {
     const admissionNo = req.params.admissionNumber.trim().toUpperCase();
@@ -594,6 +640,50 @@ router.post('/teachers', protect, requireStrictAdmin, async (req, res) => {
   } catch (err) {
     console.error('Create teacher error:', err);
     return res.status(500).json({ success: false, message: 'Failed to register teacher.' });
+  }
+});
+
+router.put('/teachers/:teacherId', protect, requireStrictAdmin, async (req, res) => {
+  try {
+    const teacherId = req.params.teacherId.trim().toUpperCase();
+    if (!teacherId) {
+      return res.status(400).json({ success: false, message: 'Teacher ID is required.' });
+    }
+    if (!getStatus()) {
+      return res.status(503).json({ success: false, message: 'Database unavailable.' });
+    }
+
+    const teacher = await Teacher.findOne({ teacher_id: teacherId });
+    if (!teacher) {
+      return res.status(404).json({
+        success: false,
+        message: `Teacher with ID ${teacherId} not found.`,
+      });
+    }
+
+    const { name, subject, designation, assigned_class, email, contact_phone } = req.body || {};
+    if (name !== undefined && String(name).trim()) teacher.name = String(name).trim();
+    if (subject !== undefined && String(subject).trim()) teacher.subject = String(subject).trim();
+    if (designation !== undefined) teacher.designation = String(designation).trim() || 'Faculty Member';
+    if (assigned_class !== undefined) teacher.assigned_class = String(assigned_class).trim() || 'General';
+    if (contact_phone !== undefined) teacher.contact_phone = String(contact_phone).trim();
+    if (email !== undefined && String(email).trim()) {
+      const cleanEmail = String(email).trim().toLowerCase();
+      teacher.email = cleanEmail;
+      if (teacher.user_id) {
+        await User.findByIdAndUpdate(teacher.user_id, { email: cleanEmail });
+      }
+    }
+
+    await teacher.save();
+    return res.json({
+      success: true,
+      message: `Updated faculty record for ${teacher.name}.`,
+      teacher,
+    });
+  } catch (err) {
+    console.error('Update teacher error:', err);
+    return res.status(500).json({ success: false, message: 'Failed to update teacher.' });
   }
 });
 

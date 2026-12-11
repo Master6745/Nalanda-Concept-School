@@ -28,6 +28,11 @@ const studentSchema = new mongoose.Schema({
     type: String,
     required: true,
   },
+  boarding_type: {
+    type: String,
+    enum: ['Day Scholar', 'Hosteller'],
+    default: 'Day Scholar',
+  },
   roll_number: {
     type: Number,
     required: true,

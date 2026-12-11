@@ -63,6 +63,10 @@ export default function AdminDashboardPage() {
 
   const [addStudentOpen, setAddStudentOpen] = useState(false);
   const [addTeacherOpen, setAddTeacherOpen] = useState(false);
+  const [editingTeacher, setEditingTeacher] = useState(null);
+  const [savingTeacherEdit, setSavingTeacherEdit] = useState(false);
+  const [editingStudent, setEditingStudent] = useState(null);
+  const [savingStudentEdit, setSavingStudentEdit] = useState(false);
   const [recordPaymentState, setRecordPaymentState] = useState({ open: false, admNo: '' });
   const [selectedResultStudent, setSelectedResultStudent] = useState(null);
 
@@ -375,20 +379,6 @@ export default function AdminDashboardPage() {
               </li>
             )}
 
-            <li className="admin-nav-item">
-              <a
-                href="#results"
-                className={`admin-nav-link${activeView === 'results' ? ' active' : ''}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  switchView('results');
-                }}
-              >
-                <i className="fa-solid fa-award"></i>
-                <span>Academic Results</span>
-              </a>
-            </li>
-
             {!isTeacher && (
               <li className="admin-nav-item">
                 <a
@@ -404,20 +394,6 @@ export default function AdminDashboardPage() {
                 </a>
               </li>
             )}
-
-            <li className="admin-nav-item">
-              <a
-                href="#attendance"
-                className={`admin-nav-link${activeView === 'attendance' ? ' active' : ''}`}
-                onClick={(e) => {
-                  e.preventDefault();
-                  switchView('attendance');
-                }}
-              >
-                <i className="fa-solid fa-calendar-check"></i>
-                <span>Attendance Log</span>
-              </a>
-            </li>
 
             {!isTeacher && (
               <>
@@ -453,6 +429,34 @@ export default function AdminDashboardPage() {
                 </li>
               </>
             )}
+
+            <li className="admin-nav-item">
+              <a
+                href="#attendance"
+                className={`admin-nav-link${activeView === 'attendance' ? ' active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  switchView('attendance');
+                }}
+              >
+                <i className="fa-solid fa-calendar-check"></i>
+                <span>Attendance Log</span>
+              </a>
+            </li>
+
+            <li className="admin-nav-item">
+              <a
+                href="#results"
+                className={`admin-nav-link${activeView === 'results' ? ' active' : ''}`}
+                onClick={(e) => {
+                  e.preventDefault();
+                  switchView('results');
+                }}
+              >
+                <i className="fa-solid fa-award"></i>
+                <span>Academic Results</span>
+              </a>
+            </li>
           </ul>
 
           <div className="admin-sidebar-footer">
@@ -825,7 +829,25 @@ export default function AdminDashboardPage() {
                           </td>
                           {!isTeacher && (
                             <td className="col-fee-status">
-                              <span className={`status-pill ${feeClass}`}>{s.feeStatus}</span>
+                              {Number(s.pendingAmount || 0) > 0 ? (
+                                <span
+                                  style={{
+                                    display: 'inline-block',
+                                    background: '#fee2e2',
+                                    color: '#dc2626',
+                                    border: '1px solid #fca5a5',
+                                    borderRadius: '6px',
+                                    padding: '0.25rem 0.6rem',
+                                    fontSize: '0.78rem',
+                                    fontWeight: 700,
+                                    whiteSpace: 'nowrap',
+                                  }}
+                                >
+                                  ₹ {Number(s.pendingAmount).toLocaleString('en-IN')} due
+                                </span>
+                              ) : (
+                                <span className={`status-pill ${feeClass}`}>{s.feeStatus}</span>
+                              )}
                             </td>
                           )}
                           <td>{s.attendancePercent}%</td>
@@ -834,10 +856,49 @@ export default function AdminDashboardPage() {
                           </td>
                           {!isTeacher && (
                             <td className="col-student-action">
-                              <div style={{ display: 'flex', gap: '0.4rem' }}>
+                              <div style={{ display: 'flex', gap: '0.4rem', alignItems: 'center' }}>
+                                <button
+                                  type="button"
+                                  className="btn-admin-secondary"
+                                  style={{
+                                    padding: '0.35rem 0.65rem',
+                                    fontSize: '0.78rem',
+                                    background: 'linear-gradient(135deg, #2563eb, #3b82f6)',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '6px',
+                                    fontWeight: 700,
+                                  }}
+                                  onClick={() =>
+                                    setEditingStudent({
+                                      admission_number: s.admission_number,
+                                      name: s.name || '',
+                                      class: s.class || 'Grade 5',
+                                      section: s.section || 'Section A',
+                                      boarding_type: s.boarding_type || 'Day Scholar',
+                                      roll_number: s.roll_number || 1,
+                                      dob: s.dob || '',
+                                      father_name: s.parent_details?.father_name || '',
+                                      contact_phone: s.parent_details?.contact_phone || '',
+                                      email: s.parent_details?.email || '',
+                                    })
+                                  }
+                                  title="Edit Student"
+                                >
+                                  <i className="fa-solid fa-pen-to-square"></i> Edit
+                                </button>
                                 <button
                                   type="button"
                                   className="btn-admin-outline-sm"
+                                  style={{
+                                    padding: '0.35rem 0.65rem',
+                                    fontSize: '0.78rem',
+                                    background: 'linear-gradient(135deg, #d97706, #f59e0b)',
+                                    color: '#ffffff',
+                                    border: 'none',
+                                    borderRadius: '6px',
+                                    fontWeight: 700,
+                                  }}
                                   onClick={() =>
                                     setRecordPaymentState({ open: true, admNo: s.admission_number })
                                   }
@@ -848,6 +909,8 @@ export default function AdminDashboardPage() {
                                   type="button"
                                   className="btn-delete-student"
                                   onClick={() => handleDeleteStudent(s.admission_number, s.name)}
+                                  title="Delete Student"
+                                  aria-label="Delete Student"
                                 >
                                   <i className="fa-solid fa-trash-can"></i>
                                 </button>
@@ -897,17 +960,17 @@ export default function AdminDashboardPage() {
               </div>
 
               <div className="admin-card-container">
-                <table className="admin-data-table">
+                <table className="admin-data-table" style={{ width: '100%', fontSize: '0.84rem' }}>
                   <thead>
                     <tr>
-                      <th>Teacher ID</th>
-                      <th>Faculty Name</th>
-                      <th>Department / Subject</th>
-                      <th>Designation</th>
-                      <th>Assigned Class</th>
-                      <th>Official Email</th>
-                      <th>Contact Phone</th>
-                      <th>Action</th>
+                      <th style={{ padding: '0.65rem 0.45rem', whiteSpace: 'nowrap' }}>Teacher ID</th>
+                      <th style={{ padding: '0.65rem 0.45rem' }}>Faculty Name</th>
+                      <th style={{ padding: '0.65rem 0.45rem' }}>Subject</th>
+                      <th style={{ padding: '0.65rem 0.45rem' }}>Designation</th>
+                      <th style={{ padding: '0.65rem 0.45rem' }}>Class</th>
+                      <th style={{ padding: '0.65rem 0.45rem' }}>Official Email</th>
+                      <th style={{ padding: '0.65rem 0.45rem', whiteSpace: 'nowrap' }}>Phone</th>
+                      <th style={{ padding: '0.65rem 0.45rem', whiteSpace: 'nowrap' }}>Action</th>
                     </tr>
                   </thead>
                   <tbody>
@@ -923,32 +986,69 @@ export default function AdminDashboardPage() {
                     ) : (
                       filteredTeachers.map((t) => (
                         <tr key={t.teacher_id}>
-                          <td>
+                          <td style={{ padding: '0.55rem 0.45rem', whiteSpace: 'nowrap' }}>
                             <strong>{t.teacher_id}</strong>
                           </td>
-                          <td>
+                          <td style={{ padding: '0.55rem 0.45rem' }}>
                             <div style={{ fontWeight: 800, color: 'var(--admin-primary-dark)' }}>
                               {t.name}
                             </div>
                           </td>
-                          <td>
+                          <td style={{ padding: '0.55rem 0.45rem' }}>
                             <span style={{ fontWeight: 700, color: '#0a4d2e' }}>{t.subject}</span>
                           </td>
-                          <td>{t.designation || 'Faculty Member'}</td>
-                          <td>{t.assigned_class || 'General'}</td>
-                          <td>
-                            <code>{t.email}</code>
+                          <td style={{ padding: '0.55rem 0.45rem' }}>
+                            {t.designation || 'Faculty Member'}
                           </td>
-                          <td>{t.contact_phone || 'N/A'}</td>
-                          <td>
-                            <button
-                              type="button"
-                              className="btn-delete-student"
-                              onClick={() => handleDeleteTeacher(t.teacher_id, t.name)}
-                              title="Delete Faculty Member"
-                            >
-                              <i className="fa-solid fa-trash-can"></i> Remove
-                            </button>
+                          <td style={{ padding: '0.55rem 0.45rem' }}>
+                            {t.assigned_class || 'General'}
+                          </td>
+                          <td style={{ padding: '0.55rem 0.5rem', overflowWrap: 'anywhere', minWidth: '180px' }}>
+                            <code style={{ fontSize: '0.8rem' }}>{t.email}</code>
+                          </td>
+                          <td style={{ padding: '0.55rem 0.45rem', whiteSpace: 'nowrap' }}>
+                            {t.contact_phone || 'N/A'}
+                          </td>
+                          <td style={{ padding: '0.55rem 0.45rem', whiteSpace: 'nowrap' }}>
+                            <div style={{ display: 'flex', gap: '0.35rem', alignItems: 'center' }}>
+                              <button
+                                type="button"
+                                className="btn-admin-secondary"
+                                style={{
+                                  padding: '0.35rem 0.65rem',
+                                  fontSize: '0.78rem',
+                                  background: 'linear-gradient(135deg, #2563eb, #3b82f6)',
+                                  color: '#ffffff',
+                                  border: 'none',
+                                  borderRadius: '6px',
+                                  fontWeight: 700,
+                                }}
+                                onClick={() =>
+                                  setEditingTeacher({
+                                    teacher_id: t.teacher_id,
+                                    name: t.name || '',
+                                    subject: t.subject || '',
+                                    designation: t.designation || '',
+                                    assigned_class: t.assigned_class || '',
+                                    email: t.email || '',
+                                    contact_phone: t.contact_phone || '',
+                                  })
+                                }
+                                title="Edit Faculty Member"
+                              >
+                                <i className="fa-solid fa-pen-to-square"></i> Edit
+                              </button>
+                              <button
+                                type="button"
+                                className="btn-delete-student"
+                                style={{ padding: '0.35rem 0.55rem', fontSize: '0.82rem' }}
+                                onClick={() => handleDeleteTeacher(t.teacher_id, t.name)}
+                                title="Remove Faculty Member"
+                                aria-label="Remove Faculty Member"
+                              >
+                                <i className="fa-solid fa-trash-can"></i>
+                              </button>
+                            </div>
                           </td>
                         </tr>
                       ))
@@ -1044,6 +1144,14 @@ export default function AdminDashboardPage() {
                           <button
                             type="button"
                             className="btn-admin-outline-sm"
+                            style={{
+                              background: 'linear-gradient(135deg, #059669, #0d9488)',
+                              color: '#ffffff',
+                              border: 'none',
+                              borderRadius: '6px',
+                              padding: '0.4rem 0.8rem',
+                              fontWeight: 700,
+                            }}
                             onClick={(e) => {
                               e.stopPropagation();
                               setSelectedResultStudent(s);
@@ -1133,7 +1241,15 @@ export default function AdminDashboardPage() {
                             <button
                               type="button"
                               className="btn-admin-gold"
-                              style={{ padding: '0.35rem 0.75rem', fontSize: '0.8rem' }}
+                              style={{
+                                padding: '0.4rem 0.8rem',
+                                fontSize: '0.8rem',
+                                background: 'linear-gradient(135deg, #d97706, #f59e0b)',
+                                color: '#ffffff',
+                                border: 'none',
+                                borderRadius: '6px',
+                                fontWeight: 700,
+                              }}
                               onClick={() =>
                                 setRecordPaymentState({ open: true, admNo: s.admission_number })
                               }
@@ -1270,10 +1386,292 @@ export default function AdminDashboardPage() {
         }}
       />
 
+      {editingTeacher && (
+        <div
+          className="forgot-modal-backdrop open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingTeacherEdit) setEditingTeacher(null);
+          }}
+        >
+          <div className="forgot-modal-box" style={{ maxWidth: '500px' }}>
+            <div className="forgot-modal-header">
+              <h3 className="forgot-modal-title">
+                <i className="fa-solid fa-pen-to-square" style={{ color: '#0a4d2e' }}></i> Edit Faculty ({editingTeacher.teacher_id})
+              </h3>
+              <button
+                type="button"
+                className="btn-close-modal"
+                onClick={() => !savingTeacherEdit && setEditingTeacher(null)}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSavingTeacherEdit(true);
+                try {
+                  await apiRequest(`/api/admin/teachers/${encodeURIComponent(editingTeacher.teacher_id)}`, {
+                    method: 'PUT',
+                    token,
+                    body: editingTeacher,
+                  });
+                  setEditingTeacher(null);
+                  loadTeachers();
+                } catch (err) {
+                  alert(err.message || 'Failed to update faculty member.');
+                } finally {
+                  setSavingTeacherEdit(false);
+                }
+              }}
+            >
+              <div className="login-form-group">
+                <label className="login-field-label">Faculty Name *</label>
+                <input
+                  type="text"
+                  className="login-text-input"
+                  value={editingTeacher.name}
+                  onChange={(e) => setEditingTeacher({ ...editingTeacher, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="login-form-group">
+                  <label className="login-field-label">Subject *</label>
+                  <input
+                    type="text"
+                    className="login-text-input"
+                    value={editingTeacher.subject}
+                    onChange={(e) => setEditingTeacher({ ...editingTeacher, subject: e.target.value })}
+                    required
+                  />
+                </div>
+                <div className="login-form-group">
+                  <label className="login-field-label">Designation</label>
+                  <input
+                    type="text"
+                    className="login-text-input"
+                    value={editingTeacher.designation}
+                    onChange={(e) => setEditingTeacher({ ...editingTeacher, designation: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="login-form-group">
+                  <label className="login-field-label">Assigned Class</label>
+                  <input
+                    type="text"
+                    className="login-text-input"
+                    value={editingTeacher.assigned_class}
+                    onChange={(e) => setEditingTeacher({ ...editingTeacher, assigned_class: e.target.value })}
+                  />
+                </div>
+                <div className="login-form-group">
+                  <label className="login-field-label">Contact Phone</label>
+                  <input
+                    type="text"
+                    className="login-text-input"
+                    value={editingTeacher.contact_phone}
+                    onChange={(e) => setEditingTeacher({ ...editingTeacher, contact_phone: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div className="login-form-group">
+                <label className="login-field-label">Official Email *</label>
+                <input
+                  type="email"
+                  className="login-text-input"
+                  value={editingTeacher.email}
+                  onChange={(e) => setEditingTeacher({ ...editingTeacher, email: e.target.value })}
+                  required
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+                <button
+                  type="button"
+                  className="btn-admin-secondary"
+                  onClick={() => setEditingTeacher(null)}
+                  disabled={savingTeacherEdit}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-admin-primary" disabled={savingTeacherEdit}>
+                  {savingTeacherEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
+
       <ResultDetailsModal
         student={selectedResultStudent}
         onClose={() => setSelectedResultStudent(null)}
       />
+
+      {editingStudent && (
+        <div
+          className="forgot-modal-backdrop open"
+          onClick={(e) => {
+            if (e.target === e.currentTarget && !savingStudentEdit) setEditingStudent(null);
+          }}
+        >
+          <div className="forgot-modal-box" style={{ maxWidth: '540px' }}>
+            <div className="forgot-modal-header">
+              <h3 className="forgot-modal-title">
+                <i className="fa-solid fa-user-pen" style={{ color: '#2563eb' }}></i> Edit Student (
+                {editingStudent.admission_number})
+              </h3>
+              <button
+                type="button"
+                className="btn-close-modal"
+                onClick={() => !savingStudentEdit && setEditingStudent(null)}
+              >
+                <i className="fa-solid fa-xmark"></i>
+              </button>
+            </div>
+            <form
+              onSubmit={async (e) => {
+                e.preventDefault();
+                setSavingStudentEdit(true);
+                try {
+                  await apiRequest(
+                    `/api/admin/students/${encodeURIComponent(editingStudent.admission_number)}`,
+                    {
+                      method: 'PUT',
+                      token,
+                      body: editingStudent,
+                    }
+                  );
+                  setEditingStudent(null);
+                  loadStudents();
+                } catch (err) {
+                  alert(err.message || 'Failed to update student.');
+                } finally {
+                  setSavingStudentEdit(false);
+                }
+              }}
+            >
+              <div className="login-form-group">
+                <label className="login-field-label">Student Full Name *</label>
+                <input
+                  type="text"
+                  className="login-text-input"
+                  value={editingStudent.name}
+                  onChange={(e) => setEditingStudent({ ...editingStudent, name: e.target.value })}
+                  required
+                />
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="login-form-group">
+                  <label className="login-field-label">Class / Grade</label>
+                  <select
+                    className="login-text-input"
+                    value={editingStudent.class}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, class: e.target.value })}
+                  >
+                    {STANDARD_CLASSES.map((c) => (
+                      <option key={c} value={c}>
+                        {c}
+                      </option>
+                    ))}
+                  </select>
+                </div>
+                <div className="login-form-group">
+                  <label className="login-field-label">Section</label>
+                  <select
+                    className="login-text-input"
+                    value={editingStudent.section}
+                    onChange={(e) =>
+                      setEditingStudent({ ...editingStudent, section: e.target.value })
+                    }
+                  >
+                    <option value="Section A">Section A</option>
+                    <option value="Section B">Section B</option>
+                  </select>
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="login-form-group">
+                  <label className="login-field-label">Student Type</label>
+                  <select
+                    className="login-text-input"
+                    value={editingStudent.boarding_type}
+                    onChange={(e) =>
+                      setEditingStudent({ ...editingStudent, boarding_type: e.target.value })
+                    }
+                  >
+                    <option value="Day Scholar">Day Scholar</option>
+                    <option value="Hosteller">Hosteller</option>
+                  </select>
+                </div>
+                <div className="login-form-group">
+                  <label className="login-field-label">Date of Birth</label>
+                  <input
+                    type="date"
+                    className="login-text-input"
+                    value={editingStudent.dob}
+                    onChange={(e) => setEditingStudent({ ...editingStudent, dob: e.target.value })}
+                  />
+                </div>
+              </div>
+              <div style={{ display: 'grid', gridTemplateColumns: '1fr 1fr', gap: '0.75rem' }}>
+                <div className="login-form-group">
+                  <label className="login-field-label">Father / Guardian Name</label>
+                  <input
+                    type="text"
+                    className="login-text-input"
+                    value={editingStudent.father_name}
+                    onChange={(e) =>
+                      setEditingStudent({ ...editingStudent, father_name: e.target.value })
+                    }
+                  />
+                </div>
+                <div className="login-form-group">
+                  <label className="login-field-label">Contact Phone</label>
+                  <input
+                    type="text"
+                    className="login-text-input"
+                    value={editingStudent.contact_phone}
+                    onChange={(e) =>
+                      setEditingStudent({ ...editingStudent, contact_phone: e.target.value })
+                    }
+                  />
+                </div>
+              </div>
+              <div className="login-form-group">
+                <label className="login-field-label">Student / Parent Email</label>
+                <input
+                  type="email"
+                  className="login-text-input"
+                  value={editingStudent.email}
+                  onChange={(e) => setEditingStudent({ ...editingStudent, email: e.target.value })}
+                />
+              </div>
+              <div style={{ display: 'flex', gap: '0.75rem', justifyContent: 'flex-end', marginTop: '1rem' }}>
+                <button
+                  type="button"
+                  className="btn-admin-secondary"
+                  style={{
+                    background: 'linear-gradient(135deg, #e11d48, #f43f5e)',
+                    color: '#ffffff',
+                    border: 'none',
+                    borderRadius: '6px',
+                    fontWeight: 700,
+                  }}
+                  onClick={() => setEditingStudent(null)}
+                  disabled={savingStudentEdit}
+                >
+                  Cancel
+                </button>
+                <button type="submit" className="btn-admin-primary" disabled={savingStudentEdit}>
+                  {savingStudentEdit ? 'Saving...' : 'Save Changes'}
+                </button>
+              </div>
+            </form>
+          </div>
+        </div>
+      )}
     </>
   );
 }
