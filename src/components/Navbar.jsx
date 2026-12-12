@@ -115,23 +115,7 @@ export default function Navbar() {
                   <i className="fa-solid fa-chevron-right" style={{ fontSize: '0.7rem', opacity: 0.7 }}></i>
                 </div>
                 {resultSubmenuOpen && (
-                  <div
-                    style={{
-                      position: 'absolute',
-                      top: 0,
-                      left: '100%',
-                      minWidth: '170px',
-                      background: '#ffffff',
-                      borderRadius: '10px',
-                      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.12)',
-                      border: '1px solid #e2e8f0',
-                      padding: '0.4rem',
-                      display: 'flex',
-                      flexDirection: 'column',
-                      gap: '0.15rem',
-                      zIndex: 1000,
-                    }}
-                  >
+                  <div className="result-submenu-flyout">
                     {['All Classes', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'].map((cls) => (
                       <Link
                         key={cls}

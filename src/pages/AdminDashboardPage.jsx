@@ -153,6 +153,7 @@ export default function AdminDashboardPage() {
   }
 
   const switchView = (targetView) => {
+    setSidebarOpen(false);
     if (isTeacher && ['teachers', 'fees', 'notices', 'admissions'].includes(targetView)) {
       alert(
         'Access Restricted: Teacher accounts do not have access to institutional finance, faculty directory, or official notice board management.'
@@ -295,9 +296,19 @@ export default function AdminDashboardPage() {
               gap: '0.5rem',
             }}
           >
-            <span style={{ color: '#e2e8f0', fontSize: '0.85rem', fontWeight: 700 }}>
+            <span
+              style={{
+                color: '#e2e8f0',
+                fontSize: '0.85rem',
+                fontWeight: 700,
+                flex: '1 1 auto',
+                minWidth: 0,
+                overflowWrap: 'anywhere',
+                lineHeight: 1.3,
+              }}
+            >
               <i className="fa-solid fa-user-shield" style={{ marginRight: '0.45rem' }}></i>
-              {isTeacher ? displayName : 'Admin'}
+              {isTeacher ? teacher?.name || 'Teacher' : 'Admin'}
             </span>
             <span
               style={{
@@ -307,6 +318,7 @@ export default function AdminDashboardPage() {
                 borderRadius: '4px',
                 fontWeight: 800,
                 fontSize: '0.68rem',
+                flexShrink: 0,
               }}
             >
               {isTeacher ? 'FACULTY' : 'ADMIN'}

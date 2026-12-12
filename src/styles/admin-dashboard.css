@@ -616,6 +616,13 @@ body.admin-body {
 }
 
 @media (max-width: 992px) {
+  body.admin-body,
+  .admin-layout-container,
+  .admin-main-content {
+    max-width: 100vw;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
   .admin-mobile-menu-btn {
     display: inline-flex;
   }
@@ -1208,6 +1215,13 @@ body.is-teacher .btn-delete-student {
 }
 
 @media (max-width: 992px) {
+  body.admin-body,
+  .admin-layout-container,
+  .admin-main-content {
+    max-width: 100vw;
+    overflow-x: hidden;
+    box-sizing: border-box;
+  }
   .admin-mobile-menu-btn {
     display: inline-flex;
   }
@@ -1680,3 +1694,14 @@ body.is-teacher .btn-delete-student {
 
 
 
+
+@media (max-width: 992px) {
+  .teacher-profile-card,
+  .teacher-profile-card *,
+  .admin-card-container p,
+  .admin-card-container span,
+  .admin-card-container a {
+    overflow-wrap: anywhere;
+    word-break: break-word;
+  }
+}
