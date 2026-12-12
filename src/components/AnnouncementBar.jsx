@@ -11,7 +11,7 @@ export default function AnnouncementBar({ notices = [], badgeText = 'Announcemen
       isNotice: false,
       text: 'Admissions Open for Session 2026-27!',
       linkText: 'Apply Now',
-      to: '/admissions',
+      to: '/admissions#apply',
     },
     ...(notices || []).slice(0, 2).map((n) => ({
       id: n._id || n.title,

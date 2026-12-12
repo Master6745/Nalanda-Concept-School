@@ -469,16 +469,6 @@ export default function StudentPortalPage() {
               <img src={student.profile_photo} alt="Student Photo" />
             </div>
           </div>
-
-          <button
-            type="button"
-            className="portal-btn-signout"
-            title="Sign out of student portal"
-            onClick={handleLogout}
-          >
-            <i className="fa-solid fa-right-from-bracket"></i>
-            <span>Logout</span>
-          </button>
         </div>
       </header>
 

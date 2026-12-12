@@ -13,6 +13,7 @@ const authRoutes = require('./routes/auth');
 const studentRoutes = require('./routes/student');
 const adminRoutes = require('./routes/admin');
 const noticeRoutes = require('./routes/notices');
+const publishedResultRoutes = require('./routes/publishedResults');
 const admissionRoutes = require('./routes/admissions');
 
 function createApp() {
@@ -77,6 +78,7 @@ function createApp() {
   app.use('/api/student', studentRoutes);
   app.use('/api/admin', adminRoutes);
   app.use('/api/notices', noticeRoutes);
+  app.use('/api/published-results', publishedResultRoutes);
   app.use('/api/admissions', admissionRoutes);
 
   // Health check endpoint

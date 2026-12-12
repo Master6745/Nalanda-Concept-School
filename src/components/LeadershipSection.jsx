@@ -69,7 +69,7 @@ export default function LeadershipSection() {
           <article className="leadership-card principal-card">
             <div className="leader-profile-bar">
               <div className="leader-avatar-wrap">
-                <img src="/images/principal.jpg" alt="Nishant Ranjan, Principal" loading="lazy" />
+                <img src="/images/principal-suman-kumar.jpg" alt="Suman Kumar, Principal" loading="lazy" />
               </div>
               <div className="leader-info">
                 <div className="leader-badge-row">
@@ -80,7 +80,7 @@ export default function LeadershipSection() {
                     <i className="fa-solid fa-book-bookmark"></i> Curriculum Specialist
                   </span>
                 </div>
-                <h3 className="leader-name">Nishant Ranjan</h3>
+                <h3 className="leader-name">Suman Kumar</h3>
                 <span className="leader-credentials-sub">Curriculum Design &bull; Educational Administration</span>
               </div>
             </div>
@@ -102,11 +102,11 @@ export default function LeadershipSection() {
 
                 <div className="leader-footer-compact">
                   <div className="signature-box">
-                    <div className="signature-stylized">Nishant Ranjan</div>
+                    <div className="signature-stylized">Suman Kumar</div>
                     <span className="signature-caption">Principal, Nalanda Concept School</span>
                   </div>
-                  <a href="tel:+917903713671" className="leader-contact-link-compact" title="Call Principal">
-                    <i className="fa-solid fa-phone"></i> +91 79037 13671
+                  <a href="tel:+917488091648" className="leader-contact-link-compact" title="Call Principal">
+                    <i className="fa-solid fa-phone"></i> +91 7488 091 648
                   </a>
                 </div>
               </div>

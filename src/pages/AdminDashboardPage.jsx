@@ -15,6 +15,7 @@ import {
   TakeAttendanceView,
 } from '../components/admin/TeacherViews';
 import NoticeBoardAdminView from '../components/admin/NoticeBoardAdminView';
+import PublishedResultsAdminView from '../components/admin/PublishedResultsAdminView';
 import AdmissionsAdminView from '../components/admin/AdmissionsAdminView';
 
 const STANDARD_CLASSES = [
@@ -67,6 +68,7 @@ export default function AdminDashboardPage() {
   const [savingTeacherEdit, setSavingTeacherEdit] = useState(false);
   const [editingStudent, setEditingStudent] = useState(null);
   const [savingStudentEdit, setSavingStudentEdit] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
   const [recordPaymentState, setRecordPaymentState] = useState({ open: false, admNo: '' });
   const [selectedResultStudent, setSelectedResultStudent] = useState(null);
 
@@ -240,7 +242,7 @@ export default function AdminDashboardPage() {
   const displayName =
     isTeacher && teacher?.name
       ? `${teacher.name} (${user.username})`
-      : user?.username || 'admin@nalandaschool.edu';
+      : 'Admin';
 
   return (
     <>
@@ -251,46 +253,65 @@ export default function AdminDashboardPage() {
             <span className="admin-brand-trust">SD EDUCATION</span>
             <span className="admin-brand-school">NALANDA CONCEPT SCHOOL</span>
             <span className="admin-brand-tag">
-              SHAPING BRIGHT FUTURE &bull; Administration Desk
+              SHAPING BRIGHT FUTURE{' '}
+              <span style={{ whiteSpace: 'nowrap' }}>&bull; Administration Desk</span>
             </span>
           </div>
         </div>
 
         <div className="admin-header-right">
-          <div className="admin-badge-pill">
-            <i className="fa-solid fa-user-shield"></i>
-            <span>{displayName}</span>
-            <span
-              style={{
-                background: isTeacher ? '#7c3aed' : '#0a4d2e',
-                color: isTeacher ? '#ffffff' : '#d97706',
-                padding: '0.15rem 0.5rem',
-                borderRadius: '4px',
-                fontWeight: 800,
-                fontSize: '0.7rem',
-              }}
-            >
-              {isTeacher ? 'FACULTY' : 'ADMIN'}
-            </span>
-          </div>
-
           <button
             type="button"
-            className="admin-btn-logout"
-            title="Sign out of Admin Console"
-            onClick={() => {
-              logout();
-              navigate('/login');
-            }}
+            className="admin-mobile-menu-btn"
+            aria-label="Toggle Menu"
+            onClick={() => setSidebarOpen((prev) => !prev)}
           >
-            <i className="fa-solid fa-right-from-bracket"></i>
-            <span>Logout</span>
+            <i className={`fa-solid ${sidebarOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
           </button>
         </div>
       </header>
 
       <div className="admin-layout-container">
-        <aside className="admin-sidebar">
+        {sidebarOpen && (
+          <div
+            onClick={() => setSidebarOpen(false)}
+            style={{
+              position: 'fixed',
+              inset: 0,
+              background: 'rgba(15, 23, 42, 0.45)',
+              zIndex: 1190,
+            }}
+          />
+        )}
+        <aside className={`admin-sidebar${sidebarOpen ? ' open' : ''}`}>
+          <div
+            style={{
+              padding: '0.75rem 1rem',
+              marginBottom: '0.5rem',
+              borderBottom: '1px solid rgba(255,255,255,0.12)',
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '0.5rem',
+            }}
+          >
+            <span style={{ color: '#e2e8f0', fontSize: '0.85rem', fontWeight: 700 }}>
+              <i className="fa-solid fa-user-shield" style={{ marginRight: '0.45rem' }}></i>
+              {isTeacher ? displayName : 'Admin'}
+            </span>
+            <span
+              style={{
+                background: isTeacher ? '#7c3aed' : '#d97706',
+                color: '#ffffff',
+                padding: '0.15rem 0.5rem',
+                borderRadius: '4px',
+                fontWeight: 800,
+                fontSize: '0.68rem',
+              }}
+            >
+              {isTeacher ? 'FACULTY' : 'ADMIN'}
+            </span>
+          </div>
           <ul className="admin-nav-menu">
             <li className="admin-nav-item">
               <a
@@ -427,6 +448,21 @@ export default function AdminDashboardPage() {
                     <span>Notice Board</span>
                   </a>
                 </li>
+                <li className="admin-nav-item">
+                  <a
+                    href="#result-board"
+                    className={`admin-nav-link btn-admin-only${
+                      activeView === 'result-board' ? ' active' : ''
+                    }`}
+                    onClick={(e) => {
+                      e.preventDefault();
+                      switchView('result-board');
+                    }}
+                  >
+                    <i className="fa-solid fa-square-poll-vertical"></i>
+                    <span>Result Board</span>
+                  </a>
+                </li>
               </>
             )}
 
@@ -455,6 +491,23 @@ export default function AdminDashboardPage() {
               >
                 <i className="fa-solid fa-award"></i>
                 <span>Academic Results</span>
+              </a>
+            </li>
+
+            <li className="admin-nav-item" style={{ marginTop: '0.5rem', borderTop: '1px solid rgba(255,255,255,0.12)', paddingTop: '0.5rem' }}>
+              <a
+                href="#logout"
+                className="admin-nav-link"
+                style={{ color: '#ef4444', fontWeight: 700 }}
+                onClick={(e) => {
+                  e.preventDefault();
+                  setSidebarOpen(false);
+                  logout();
+                  navigate('/login');
+                }}
+              >
+                <i className="fa-solid fa-right-from-bracket"></i>
+                <span>Logout</span>
               </a>
             </li>
           </ul>
@@ -668,71 +721,6 @@ export default function AdminDashboardPage() {
               )}
             </div>
 
-            {!isTeacher && (
-              <div className="admin-card-container">
-                <div className="admin-card-header">
-                  <h3>
-                    <i
-                      className="fa-solid fa-clock-rotate-left"
-                      style={{ color: 'var(--admin-gold)' }}
-                    ></i>{' '}
-                    Recent Fee Payments &amp; Receipts
-                  </h3>
-                  <span style={{ fontSize: '0.8rem', color: 'var(--admin-text-muted)' }}>
-                    Real-time fee receipts
-                  </span>
-                </div>
-                <table className="admin-data-table">
-                  <thead>
-                    <tr>
-                      <th>Txn ID</th>
-                      <th>Admission No</th>
-                      <th>Amount</th>
-                      <th>Payment Date</th>
-                      <th>Method</th>
-                      <th>Status</th>
-                    </tr>
-                  </thead>
-                  <tbody>
-                    {!stats.recentPayments || stats.recentPayments.length === 0 ? (
-                      <tr>
-                        <td
-                          colSpan={6}
-                          style={{ textAlign: 'center', padding: '1.5rem', color: '#64748b' }}
-                        >
-                          No payment transactions recorded yet.
-                        </td>
-                      </tr>
-                    ) : (
-                      stats.recentPayments.map((p) => (
-                        <tr key={p.transaction_id}>
-                          <td>
-                            <code>{p.transaction_id}</code>
-                          </td>
-                          <td>
-                            <strong>{p.student_id}</strong>
-                          </td>
-                          <td>
-                            <strong>₹ {Number(p.amount).toLocaleString('en-IN')}</strong>
-                          </td>
-                          <td>{p.payment_date}</td>
-                          <td>
-                            <span style={{ fontSize: '0.75rem', color: '#526b5e' }}>
-                              {p.method || 'UPI / Cash'}
-                            </span>
-                          </td>
-                          <td>
-                            <span className="status-pill status-success">
-                              <i className="fa-solid fa-check"></i> {p.status || 'Success'}
-                            </span>
-                          </td>
-                        </tr>
-                      ))
-                    )}
-                  </tbody>
-                </table>
-              </div>
-            )}
           </section>
 
           {/* VIEW 2: STUDENT DIRECTORY */}
@@ -1350,6 +1338,7 @@ export default function AdminDashboardPage() {
             <>
               <AdmissionsAdminView active={activeView === 'admissions'} token={token} />
               <NoticeBoardAdminView active={activeView === 'notices'} token={token} />
+              <PublishedResultsAdminView active={activeView === 'result-board'} token={token} />
             </>
           )}
         </main>

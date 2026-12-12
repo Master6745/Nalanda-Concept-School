@@ -3,6 +3,7 @@ import { BrowserRouter, Navigate, Route, Routes, useLocation } from 'react-route
 import { AuthProvider } from './context/AuthContext';
 import ProtectedRoute from './components/ProtectedRoute';
 import HomePage from './pages/HomePage';
+import ResultsPage from './pages/ResultsPage';
 import AdmissionsPage from './pages/AdmissionsPage';
 import GalleryPage from './pages/GalleryPage';
 import LoginPage from './pages/LoginPage';
@@ -36,6 +37,7 @@ export default function App() {
         <ScrollToHash />
         <Routes>
           <Route path="/" element={<HomePage />} />
+          <Route path="/results" element={<ResultsPage />} />
           <Route path="/admissions" element={<AdmissionsPage />} />
           <Route path="/gallery" element={<GalleryPage />} />
           <Route path="/login" element={<LoginPage />} />

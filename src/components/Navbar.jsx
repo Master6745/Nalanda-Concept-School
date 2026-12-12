@@ -5,6 +5,7 @@ export default function Navbar() {
   const location = useLocation();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [openDropdown, setOpenDropdown] = useState(null);
+  const [resultSubmenuOpen, setResultSubmenuOpen] = useState(false);
   const [scrolled, setScrolled] = useState(false);
   const navRef = useRef(null);
 
@@ -97,11 +98,52 @@ export default function Navbar() {
                   <span>Notice Board</span>
                 </Link>
               </li>
-              <li>
-                <Link to="/portal?view=results" className="dropdown-link">
-                  <i className="fa-solid fa-square-poll-vertical"></i>
-                  <span>Result</span>
-                </Link>
+              <li
+                style={{ position: 'relative' }}
+                onMouseEnter={() => setResultSubmenuOpen(true)}
+                onMouseLeave={() => setResultSubmenuOpen(false)}
+              >
+                <div
+                  className="dropdown-link"
+                  style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', cursor: 'pointer' }}
+                  onClick={() => setResultSubmenuOpen((prev) => !prev)}
+                >
+                  <span>
+                    <i className="fa-solid fa-square-poll-vertical"></i>{' '}
+                    <span>Result</span>
+                  </span>
+                  <i className="fa-solid fa-chevron-right" style={{ fontSize: '0.7rem', opacity: 0.7 }}></i>
+                </div>
+                {resultSubmenuOpen && (
+                  <div
+                    style={{
+                      position: 'absolute',
+                      top: 0,
+                      left: '100%',
+                      minWidth: '170px',
+                      background: '#ffffff',
+                      borderRadius: '10px',
+                      boxShadow: '0 10px 25px rgba(0, 0, 0, 0.12)',
+                      border: '1px solid #e2e8f0',
+                      padding: '0.4rem',
+                      display: 'flex',
+                      flexDirection: 'column',
+                      gap: '0.15rem',
+                      zIndex: 1000,
+                    }}
+                  >
+                    {['All Classes', 'Grade 1', 'Grade 2', 'Grade 3', 'Grade 4', 'Grade 5', 'Grade 6', 'Grade 7', 'Grade 8'].map((cls) => (
+                      <Link
+                        key={cls}
+                        to={cls === 'All Classes' ? '/results' : `/results?class=${encodeURIComponent(cls)}`}
+                        className="dropdown-link"
+                        style={{ padding: '0.4rem 0.75rem', fontSize: '0.84rem', borderRadius: '6px' }}
+                      >
+                        <span>{cls}</span>
+                      </Link>
+                    ))}
+                  </div>
+                )}
               </li>
               <li>
                 <Link to="/admissions#fees" className="dropdown-link">
