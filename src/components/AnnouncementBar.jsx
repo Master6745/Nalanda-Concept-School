@@ -40,8 +40,9 @@ export default function AnnouncementBar({ notices = [], badgeText = 'Announcemen
     <header className={`announcement-bar${dismissed ? ' closed' : ''}`} id="announcementBar">
       <div className="container announcement-container">
         <div className="announcement-left">
-          <span className="badge">
-            <i className="fa-solid fa-bullhorn"></i> {badgeText}
+          <span className="badge" aria-label={badgeText} title={badgeText}>
+            <i className="fa-solid fa-bullhorn"></i>{' '}
+            <span className="announcement-badge-text">{badgeText}</span>
           </span>
           <div className="ticker-wrapper" id="announcementTickerWrapper">
             {tickerItems.map((item, idx) => (
@@ -50,27 +51,23 @@ export default function AnnouncementBar({ notices = [], badgeText = 'Announcemen
                 className={`ticker-item${idx === activeIndex ? ' active' : ''}`}
               >
                 {item.isNotice ? (
-                  <>
-                    <span>
-                      <strong style={{ color: 'var(--secondary)', fontWeight: 800 }}>[Notice]</strong>{' '}
-                      {item.text}
-                    </span>
-                    <a
-                      href={item.href}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="ticker-link"
-                    >
-                      {item.linkText} <i className="fa-solid fa-arrow-right"></i>
-                    </a>
-                  </>
+                  <a
+                    href={item.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="ticker-link"
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
+                    {item.text}
+                  </a>
                 ) : (
-                  <>
-                    <span>{item.text}</span>
-                    <Link to={item.to} className="ticker-link">
-                      {item.linkText} <i className="fa-solid fa-arrow-right"></i>
-                    </Link>
-                  </>
+                  <Link
+                    to={item.to}
+                    className="ticker-link"
+                    style={{ color: 'inherit', textDecoration: 'none' }}
+                  >
+                    {item.text}
+                  </Link>
                 )}
               </div>
             ))}
@@ -89,16 +86,6 @@ export default function AnnouncementBar({ notices = [], badgeText = 'Announcemen
               <i className="fa-solid fa-envelope"></i> sdeducation024@gmail.com
             </a>
           </div>
-          <button
-            type="button"
-            className="announcement-close"
-            id="closeAnnouncement"
-            title="Dismiss banner"
-            aria-label="Close Announcement"
-            onClick={() => setDismissed(true)}
-          >
-            <i className="fa-solid fa-xmark"></i>
-          </button>
         </div>
       </div>
     </header>

@@ -18,14 +18,6 @@ export default function Footer() {
             <p className="footer-about-text">
               Inspired by the timeless spirit of scholarship and guided by modern concept-driven pedagogy, Nalanda Concept School is committed to shaping bright futures by fostering intellectual curiosity, moral fortitude, and global competence.
             </p>
-            <div className="accreditation-tags">
-              <span className="acc-tag">
-                <i className="fa-solid fa-certificate"></i> CBSE &amp; Concept Board Affiliated
-              </span>
-              <span className="acc-tag">
-                <i className="fa-solid fa-award"></i> ISO 9001:2015 Certified Campus
-              </span>
-            </div>
             <div className="footer-socials">
               <a href="#contact" aria-label="Facebook">
                 <i className="fa-brands fa-facebook-f"></i>
@@ -117,7 +109,7 @@ export default function Footer() {
                 </div>
                 <div className="contact-body">
                   <strong>Admissions &amp; General Enquiries:</strong>
-                  <a href="tel:+917834911251">+91 78349 11251</a> /{' '}
+                  <a href="tel:+917834911251">+91 78349 11251</a>
                   <a href="tel:+917488091648">+91 74880 91648</a>
                 </div>
               </li>
@@ -136,7 +128,7 @@ export default function Footer() {
                 </div>
                 <div className="contact-body">
                   <strong>Residential &amp; Boarding Desk:</strong>
-                  <a href="tel:+916203066267">+91 62030 66267</a> /{' '}
+                  <a href="tel:+916203066267">+91 62030 66267</a>
                   <a href="tel:+917834911251">+91 78349 11251</a>
                 </div>
               </li>
