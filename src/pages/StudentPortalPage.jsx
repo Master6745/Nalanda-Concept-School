@@ -77,6 +77,7 @@ export default function StudentPortalPage() {
   const [loginError, setLoginError] = useState('');
   const [loggingIn, setLoggingIn] = useState(false);
   const [forgotOpen, setForgotOpen] = useState(false);
+  const [sidebarOpen, setSidebarOpen] = useState(false);
 
   // Dashboard Data state
   const [student, setStudent] = useState(cachedStudent || DEFAULT_STUDENT);
@@ -439,6 +440,14 @@ export default function StudentPortalPage() {
     <div id="dashboardSection">
       <header className="portal-app-header">
         <div className="portal-header-left">
+          <button
+            type="button"
+            className="portal-menu-toggle"
+            aria-label="Toggle Menu"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+          >
+            <i className={`fa-solid ${sidebarOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
+          </button>
           <Link
             to="/"
             title="Go to School Homepage"
@@ -473,7 +482,13 @@ export default function StudentPortalPage() {
       </header>
 
       <div className="portal-shell">
-        <aside className="portal-sidebar">
+        {sidebarOpen && (
+          <div
+            className="portal-sidebar-backdrop"
+            onClick={() => setSidebarOpen(false)}
+          />
+        )}
+        <aside className={`portal-sidebar${sidebarOpen ? ' open' : ''}`}>
           <ul className="portal-nav-menu">
             {[
               { id: 'dashboard', icon: 'fa-solid fa-chart-pie', label: 'Dashboard' },
