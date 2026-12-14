@@ -71,7 +71,7 @@ export default function HomePage() {
             <div className="stat-divider"></div>
             <div className="stat-card">
               <span className="stat-number">100%</span>
-              <span className="stat-label">University Acceptance</span>
+              <span className="stat-label">CCTV Secured Campus</span>
             </div>
             <div className="stat-divider"></div>
             <div className="stat-card">
@@ -80,8 +80,8 @@ export default function HomePage() {
             </div>
             <div className="stat-divider"></div>
             <div className="stat-card">
-              <span className="stat-number">35+</span>
-              <span className="stat-label">Clubs &amp; Sports Teams</span>
+              <span className="stat-number">10+</span>
+              <span className="stat-label">Olympiad &amp; Exam Selections</span>
             </div>
           </div>
         </div>

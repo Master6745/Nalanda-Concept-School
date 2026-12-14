@@ -436,7 +436,7 @@ export default function AdmissionsPage() {
                 <i className="fa-solid fa-pen-to-square"></i>
               </div>
               <span className="portal-action-title">Apply Online</span>
-              <span className="portal-action-desc">Grades Nursery to 8th</span>
+              <span className="portal-action-desc">Grades 1st to 8th</span>
             </a>
 
             <a href="#track" className="portal-action-card">
@@ -625,9 +625,6 @@ export default function AdmissionsPage() {
                         style={inputBorderStyle('appliedGrade')}
                       >
                         <option value="">Select Grade</option>
-                        <option value="Nursery">Nursery (Age 3+)</option>
-                        <option value="LKG">LKG (Age 4+)</option>
-                        <option value="UKG">UKG (Age 5+)</option>
                         <option value="Grade 1">Grade 1 (Age 6+)</option>
                         <option value="Grade 2">Grade 2</option>
                         <option value="Grade 3">Grade 3</option>
@@ -1158,9 +1155,7 @@ export default function AdmissionsPage() {
                 <tr>
                   <th>Class / Grade</th>
                   <th>Age as on 31 March 2026</th>
-                  <th>Quarterly Composite Tuition Fee</th>
-                  <th>Smart Science &amp; Computer Labs</th>
-                  <th>Curriculum Focus</th>
+                  <th>Composite Tuition Fee</th>
                 </tr>
               </thead>
               <tbody>
@@ -1173,12 +1168,28 @@ export default function AdmissionsPage() {
                       <span className="badge-age">{row.age}</span>
                     </td>
                     <td>{row.fee}</td>
-                    <td>{row.labs}</td>
-                    <td>{row.focus}</td>
                   </tr>
                 ))}
               </tbody>
             </table>
+          </div>
+
+          <div
+            style={{
+              marginTop: '1rem',
+              padding: '0.85rem 1.25rem',
+              background: '#ecfdf5',
+              border: '1px solid #a7f3d0',
+              borderRadius: '10px',
+              color: '#065f46',
+              fontWeight: 600,
+              fontSize: '0.95rem',
+              textAlign: 'center',
+            }}
+          >
+            <i className="fa-solid fa-tags" style={{ marginRight: '0.5rem' }}></i>
+            Payment Discounts: <strong>5% discount</strong> on Quarterly payment &amp;{' '}
+            <strong>10% discount</strong> on Yearly payment.
           </div>
 
           <div className="scholarship-grid">

@@ -241,46 +241,14 @@ export const ADMISSION_STEPS = [
 
 export const FEE_SCHEDULE = [
   {
-    grade: 'Nursery',
-    age: '3 Years+',
-    fee: '₹ 4,800 / Quarter',
-    labs: 'Included',
-    focus: 'Montessori & Experiential Play Sensory',
-  },
-  {
-    grade: 'LKG',
-    age: '4 Years+',
-    fee: '₹ 5,200 / Quarter',
-    labs: 'Included',
-    focus: 'Phonics, Numeracy & Fine Motor Skills',
-  },
-  {
-    grade: 'UKG',
-    age: '5 Years+',
-    fee: '₹ 5,600 / Quarter',
-    labs: 'Included',
-    focus: 'Early Reading, Vedic Math Fundamentals',
-  },
-  {
-    grade: 'Grade 1 to 3',
-    age: '6 to 8 Years',
-    fee: '₹ 6,500 / Quarter',
-    labs: 'Included',
-    focus: 'Conceptual Science, English Fluency & Robotics',
-  },
-  {
-    grade: 'Grade 4 to 6',
-    age: '9 to 11 Years',
-    fee: '₹ 7,400 / Quarter',
-    labs: 'Included',
-    focus: 'Interactive STEM Lab, Coding & Sanskrit',
+    grade: 'Grade 1 to 6',
+    age: '6 to 11 Years',
+    fee: '₹ 8,500 / Month',
   },
   {
     grade: 'Grade 7 to 8',
     age: '12 to 13 Years',
-    fee: '₹ 8,200 / Quarter',
-    labs: 'Included',
-    focus: 'Pre-Foundation Olympiads & Scientific Inquiry',
+    fee: '₹ 9,000 / Month',
   },
 ];
 
@@ -291,7 +259,7 @@ export const SCHOLARSHIPS = [
     desc: 'Awarded to top 15% scorers in our conceptual readiness assessment. Renewable every academic session based on continuous excellence.',
   },
   {
-    badge: '15% Waiver',
+    badge: '10% Waiver',
     title: 'Sibling Concession Scheme',
     desc: 'Available on tuition fees for the younger sibling when two or more children from the same family are enrolled at our school.',
   },
