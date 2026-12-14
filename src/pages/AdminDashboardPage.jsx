@@ -1,6 +1,7 @@
 import React, { useCallback, useEffect, useMemo, useState } from 'react';
 import { Navigate, useNavigate } from 'react-router-dom';
 import { apiRequest } from '../api/client';
+import { prepareAvatarDataUrl } from '../utils/imageResize';
 import { useAuth } from '../context/AuthContext';
 import ClassDivisionBar from '../components/admin/ClassDivisionBar';
 import {
@@ -369,19 +370,6 @@ export default function AdminDashboardPage() {
                 </li>
                 <li className="admin-nav-item">
                   <a
-                    href="#publish-marks"
-                    className={`admin-nav-link${activeView === 'publish-marks' ? ' active' : ''}`}
-                    onClick={(e) => {
-                      e.preventDefault();
-                      switchView('publish-marks');
-                    }}
-                  >
-                    <i className="fa-solid fa-file-pen"></i>
-                    <span>Publish Marks</span>
-                  </a>
-                </li>
-                <li className="admin-nav-item">
-                  <a
                     href="#apply-leave"
                     className={`admin-nav-link${activeView === 'apply-leave' ? ' active' : ''}`}
                     onClick={(e) => {
@@ -576,8 +564,58 @@ export default function AdminDashboardPage() {
             {isTeacher && (
               <div className="teacher-profile-card" style={{ display: 'flex' }}>
                 <div className="teacher-profile-left">
-                  <div className="teacher-avatar">
-                    <i className="fa-solid fa-chalkboard-user"></i>
+                  <div className="teacher-avatar" style={{ position: 'relative', overflow: 'hidden' }}>
+                    {teacher?.profile_photo ? (
+                      <img
+                        src={teacher.profile_photo}
+                        alt={teacher?.name || 'Faculty'}
+                        style={{ width: '100%', height: '100%', objectFit: 'cover' }}
+                      />
+                    ) : (
+                      <i className="fa-solid fa-chalkboard-user"></i>
+                    )}
+                    <label
+                      title="Upload Profile Photo (Max 150 KB)"
+                      style={{
+                        position: 'absolute',
+                        bottom: 0,
+                        right: 0,
+                        background: '#0a4d2e',
+                        color: '#fff',
+                        width: '24px',
+                        height: '24px',
+                        borderRadius: '50%',
+                        display: 'flex',
+                        alignItems: 'center',
+                        justifyContent: 'center',
+                        fontSize: '0.68rem',
+                        cursor: 'pointer',
+                        border: '2px solid #fff',
+                      }}
+                    >
+                      <i className="fa-solid fa-camera"></i>
+                      <input
+                        type="file"
+                        accept="image/*"
+                        style={{ display: 'none' }}
+                        onChange={async (e) => {
+                          const file = e.target.files?.[0];
+                          if (!file) return;
+                          try {
+                            const dataUrl = await prepareAvatarDataUrl(file, 150 * 1024);
+                            await apiRequest('/api/admin/teacher/avatar', {
+                              method: 'PATCH',
+                              token,
+                              body: { profile_photo: dataUrl },
+                            });
+                            if (teacher) teacher.profile_photo = dataUrl;
+                            showToast('Profile photo updated!', 'success');
+                          } catch (err) {
+                            showToast(err.message || 'Failed to upload photo', 'error');
+                          }
+                        }}
+                      />
+                    </label>
                   </div>
                   <div className="teacher-meta">
                     <div className="teacher-id-badge">

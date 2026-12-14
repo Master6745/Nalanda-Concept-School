@@ -826,7 +826,7 @@ export default function StudentPortalPage() {
                   <span style={{ fontSize: '0.82rem', fontWeight: 700, color: 'var(--primary)' }}>
                     Admission No: <span>{student.admission_number}</span>
                   </span>
-                  <span className="badge-res-hostel" style={{ marginTop: '0.5rem' }}>
+                  <span className="badge-res-hostel" style={{ marginTop: '0.5rem', color: '#92400e' }}>
                     <i className="fa-solid fa-bed"></i> Residential Student
                   </span>
                 </div>

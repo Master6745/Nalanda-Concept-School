@@ -317,7 +317,11 @@ router.post('/students', protect, requireStrictAdmin, async (req, res) => {
           ? address.trim()
           : 'Nalanda Campus Residential Wing, Rajgir, Bihar',
         profile_photo:
-          'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80',
+          typeof req.body.profile_photo === 'string' &&
+          req.body.profile_photo.startsWith('data:image/') &&
+          req.body.profile_photo.length <= 220000
+            ? req.body.profile_photo
+            : 'https://images.unsplash.com/photo-1544717305-2782549b5136?auto=format&fit=crop&w=300&q=80',
       });
 
       await Fee.create({
@@ -622,6 +626,11 @@ router.post('/teachers', protect, requireStrictAdmin, async (req, res) => {
           ? contact_phone.trim()
           : '+91 94310 00000',
         email: cleanEmail,
+        ...(typeof req.body.profile_photo === 'string' &&
+        req.body.profile_photo.startsWith('data:image/') &&
+        req.body.profile_photo.length <= 220000
+          ? { profile_photo: req.body.profile_photo }
+          : {}),
       });
 
       return res.status(201).json({
@@ -1182,6 +1191,33 @@ router.post('/results/publish-subject', protect, requireTeacherOnly, async (req,
   } catch (err) {
     console.error('Error publishing subject marks:', err);
     return res.status(500).json({ success: false, message: 'Failed to publish subject marks.' });
+  }
+});
+
+router.patch('/teacher/avatar', protect, requireTeacherOnly, async (req, res) => {
+  try {
+    const { profile_photo } = req.body;
+    if (
+      typeof profile_photo !== 'string' ||
+      !profile_photo.startsWith('data:image/') ||
+      profile_photo.length > 220000
+    ) {
+      return res.status(400).json({
+        success: false,
+        message: 'Invalid image or file exceeds 150 KB limit.',
+      });
+    }
+    const updated = await Teacher.findOneAndUpdate(
+      { user_id: req.user._id },
+      { profile_photo },
+      { new: true }
+    );
+    if (!updated) {
+      return res.status(404).json({ success: false, message: 'Teacher profile not found.' });
+    }
+    return res.json({ success: true, profile_photo: updated.profile_photo });
+  } catch (err) {
+    return res.status(500).json({ success: false, message: 'Failed to update profile photo.' });
   }
 });
 

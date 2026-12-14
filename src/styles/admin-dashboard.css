@@ -149,7 +149,7 @@ body.admin-body {
   border-right: 1.5px solid var(--admin-border);
   display: flex;
   flex-direction: column;
-  justify-content: space-between;
+  justify-content: flex-start;
   flex-shrink: 0;
   min-height: calc(100vh - 72px);
 }

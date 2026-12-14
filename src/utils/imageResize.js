@@ -30,7 +30,7 @@ export function resizeImageToDataUrl(file, maxWidth = 400, maxHeight = 400, qual
   });
 }
 
-export async function prepareAvatarDataUrl(file, maxBytes = 100 * 1024) {
+export async function prepareAvatarDataUrl(file, maxBytes = 150 * 1024) {
   let dataUrl = await resizeImageToDataUrl(file, 360, 360, 0.82);
   if (new Blob([dataUrl]).size > maxBytes) {
     dataUrl = await resizeImageToDataUrl(file, 300, 300, 0.7);

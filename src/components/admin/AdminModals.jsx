@@ -1,5 +1,6 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { apiRequest } from '../../api/client';
+import { prepareAvatarDataUrl } from '../../utils/imageResize';
 
 export function AddStudentModal({ open, onClose, token, onSuccess }) {
   const [form, setForm] = useState({
@@ -13,6 +14,7 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
     father_name: '',
     contact_phone: '',
     email: '',
+    profile_photo: '',
     total_fee: '3000',
     password: 'student123',
   });
@@ -53,6 +55,7 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
         father_name: '',
         contact_phone: '',
         email: '',
+    profile_photo: '',
         total_fee: '3000',
         password: 'student123',
       });
@@ -141,6 +144,24 @@ export function AddStudentModal({ open, onClose, token, onSuccess }) {
                 <option value="Day Scholar">Day Scholar</option>
                 <option value="Hosteller">Hosteller</option>
               </select>
+            </div>
+            <div className="admin-form-group" style={{ gridColumn: '1 / -1' }}>
+              <label className="admin-form-label">Profile Photo (Max 150 KB)</label>
+              <input
+                type="file"
+                accept="image/*"
+                className="admin-form-input"
+                onChange={async (e) => {
+                  const file = e.target.files?.[0];
+                  if (!file) return;
+                  try {
+                    const dataUrl = await prepareAvatarDataUrl(file, 150 * 1024);
+                    setForm((prev) => ({ ...prev, profile_photo: dataUrl }));
+                  } catch (err) {
+                    setError(err.message || 'Failed to process image');
+                  }
+                }}
+              />
             </div>
 
             <div className="form-grid-2">
@@ -422,6 +443,7 @@ export function AddTeacherModal({ open, onClose, token, onSuccess }) {
     assigned_class: 'Grade 5 - Section A',
     contact_phone: '',
     email: '',
+    profile_photo: '',
     password: 'teacher123',
   });
   const [submitting, setSubmitting] = useState(false);
@@ -458,6 +480,7 @@ export function AddTeacherModal({ open, onClose, token, onSuccess }) {
         assigned_class: 'Grade 5 - Section A',
         contact_phone: '',
         email: '',
+    profile_photo: '',
         password: 'teacher123',
       });
     } catch (err) {
