@@ -29,17 +29,14 @@ function clearAllAuthStorage() {
 }
 
 export function AuthProvider({ children }) {
-  const [token, setToken] = useState(() => getStoredToken());
-  const [user, setUser] = useState(() => (getStoredToken() ? readJsonFromStorages('ncs_user') : null));
-  const [student, setStudent] = useState(() =>
-    getStoredToken() ? readJsonFromStorages('ncs_student') : null
-  );
-  const [teacher, setTeacher] = useState(() =>
-    getStoredToken() ? readJsonFromStorages('ncs_teacher') : null
-  );
-  const [authStatus, setAuthStatus] = useState(() =>
-    getStoredToken() ? 'checking' : 'unauthenticated'
-  );
+  const [token, setToken] = useState(() => {
+    clearAllAuthStorage();
+    return '';
+  });
+  const [user, setUser] = useState(null);
+  const [student, setStudent] = useState(null);
+  const [teacher, setTeacher] = useState(null);
+  const [authStatus, setAuthStatus] = useState('unauthenticated');
 
   const logout = useCallback(() => {
     clearAllAuthStorage();
