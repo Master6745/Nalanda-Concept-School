@@ -50,23 +50,51 @@ function createApp() {
     })
   );
 
-  // Strict CORS Allowlist
+  // Production-grade CORS Allowlist (supports Vercel, Hostinger custom domains, and CORS_ORIGINS)
   const allowedOrigins = getAllowedOrigins();
-  app.use(
-    cors({
-      origin: (origin, callback) => {
-        if (!origin || allowedOrigins.includes(origin)) {
-          return callback(null, true);
-        }
-        const corsErr = new Error('CORS policy: Origin not allowed');
-        corsErr.status = 403;
-        return callback(corsErr);
-      },
-      credentials: true,
-      methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
-      allowedHeaders: ['Content-Type', 'Authorization'],
-    })
-  );
+  const corsOptionsDelegate = (req, callback) => {
+    const rawOrigin = req.headers.origin;
+    if (!rawOrigin) {
+      return callback(null, { origin: true, credentials: true });
+    }
+
+    const normalizedOrigin = rawOrigin.trim().replace(/\/+$/, '').toLowerCase();
+    let originHost = '';
+    try {
+      originHost = new URL(normalizedOrigin).host.toLowerCase();
+    } catch {
+      originHost = '';
+    }
+
+    const requestHost = String(req.headers['x-forwarded-host'] || req.headers.host || '')
+      .split(',')[0]
+      .trim()
+      .toLowerCase();
+
+    const isVercelPreview = /^https:\/\/nalanda-concept-school(-[a-z0-9-]+)?\.vercel\.app$/.test(
+      normalizedOrigin
+    );
+    const isSameHost = Boolean(originHost && requestHost && originHost === requestHost);
+    const isAllowed =
+      allowedOrigins.includes(normalizedOrigin) || isSameHost || isVercelPreview;
+
+    if (isAllowed) {
+      return callback(null, {
+        origin: true,
+        credentials: true,
+        methods: ['GET', 'POST', 'PUT', 'PATCH', 'DELETE', 'OPTIONS'],
+        allowedHeaders: ['Content-Type', 'Authorization', 'X-Requested-With'],
+        optionsSuccessStatus: 204,
+      });
+    }
+
+    const corsErr = new Error('CORS policy: Origin not allowed');
+    corsErr.status = 403;
+    return callback(corsErr);
+  };
+
+  app.use(cors(corsOptionsDelegate));
+  app.options('*', cors(corsOptionsDelegate));
 
   app.use(express.json({ limit: '2mb' }));
   app.use(express.urlencoded({ limit: '2mb', extended: true }));

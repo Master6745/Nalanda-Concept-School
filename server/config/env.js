@@ -39,12 +39,19 @@ function getJwtSecret() {
   return ephemeralDevSecret;
 }
 
+function normalizeOrigin(origin) {
+  return String(origin || '')
+    .trim()
+    .replace(/\/+$/, '')
+    .toLowerCase();
+}
+
 function getAllowedOrigins() {
   const raw = process.env.CORS_ORIGINS;
   if (raw && raw.trim()) {
     return raw
       .split(',')
-      .map((origin) => origin.trim())
+      .map(normalizeOrigin)
       .filter(Boolean);
   }
   const port = process.env.PORT || 5000;
