@@ -1,53 +1,30 @@
 export const GLIMPSE_SLIDES = [
   {
     index: 0,
-    image:
-      'https://images.unsplash.com/photo-1562774053-701939374585?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Nalanda Campus & Architectural Grounds',
+    image: '/images/slideshow/campus-entrance.jpg',
+    alt: 'Nalanda Concept School Campus Entrance',
     icon: 'fa-solid fa-school',
     badge: 'Campus & Grounds',
-    title: 'Main Academic Quad & Nalanda Heritage Block',
-    desc: "Lush green expansive campus inspired by Nalanda's classical legacy, built with modern architectural excellence.",
+    title: 'Nalanda Concept School Campus Entrance',
+    desc: 'Welcoming, green, and secure campus environment designed for focused learning and holistic growth.',
   },
   {
     index: 1,
-    image:
-      'https://images.unsplash.com/photo-1532094349884-543bc11b234d?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Aryabhata STEM & Science Innovation Labs',
-    icon: 'fa-solid fa-flask',
-    badge: 'Science & Innovation',
-    title: 'Aryabhata STEM & Innovation Labs',
-    desc: 'Hands-on practical research across physics, chemistry, biology, robotics, and computational logic.',
+    image: '/images/slideshow/sports-ground.jpg',
+    alt: 'Nalanda Concept School Sports Ground',
+    icon: 'fa-solid fa-futbol',
+    badge: 'Sports & Athletics',
+    title: 'Expansive Green Sports Ground',
+    desc: 'Spacious outdoor sports field for football, cricket, athletics, and daily physical fitness.',
   },
   {
     index: 2,
-    image:
-      'https://images.unsplash.com/photo-1588072432836-e10032774350?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Interactive Smart Concept Classrooms',
-    icon: 'fa-solid fa-chalkboard-user',
-    badge: 'Digital Learning',
-    title: 'Interactive Smart Concept Classrooms',
-    desc: 'Digitally enabled multimedia smartboards fostering active participation and deep conceptual mastery.',
-  },
-  {
-    index: 3,
-    image:
-      'https://images.unsplash.com/photo-1540747913346-19e32dc3e97e?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Birsa Munda Sports Complex & Cricket Ground',
-    icon: 'fa-solid fa-volleyball',
-    badge: 'Sports & Athletics',
-    title: 'Birsa Munda Sports Arena & Cricket Complex',
-    desc: 'Dedicated cricket turf, football grounds, athletic track, and morning yoga for holistic fitness.',
-  },
-  {
-    index: 4,
-    image:
-      'https://images.unsplash.com/photo-1521587760476-6c12a4b040da?auto=format&fit=crop&w=1400&q=80',
-    alt: 'Dharmaganja Central Knowledge Library',
-    icon: 'fa-solid fa-book-open',
-    badge: 'Central Library',
-    title: 'Dharmaganja Central Knowledge Library',
-    desc: 'Over 35,000 reference titles, competitive exam materials, and peaceful study sanctuaries.',
+    image: '/images/slideshow/ac-hostel.jpg',
+    alt: 'Air-Conditioned Residential Hostel',
+    icon: 'fa-solid fa-bed',
+    badge: 'Residential & Boarding',
+    title: 'Air-Conditioned Residential Hostel',
+    desc: 'Clean, comfortable, and disciplined AC boarding compartments with round-the-clock care.',
   },
 ];
 
