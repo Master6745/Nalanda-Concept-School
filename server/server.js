@@ -101,6 +101,13 @@ function createApp() {
   app.use(sanitizeInput);
   app.use('/api', apiLimiter);
 
+  // Prevent caching of sensitive authenticated API responses
+  app.use(['/api/admin', '/api/student', '/api/auth'], (_req, res, next) => {
+    res.setHeader('Cache-Control', 'no-store, no-cache, must-revalidate, private');
+    res.setHeader('Pragma', 'no-cache');
+    next();
+  });
+
   // API Routes
   app.use('/api/auth', authRoutes);
   app.use('/api/student', studentRoutes);
