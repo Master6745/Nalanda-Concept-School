@@ -52,7 +52,7 @@ export default function HomePage() {
           </span>
           <h1 className="hero-title">Nurturing Young Minds, Shaping Bright Future</h1>
           <p className="hero-desc">
-            Rooted in deep conceptual understanding and holistic mentorship, Nalanda Concept School empowers students from Pre-Primary to High School with critical inquiry, experiential STEM labs, sports excellence, and moral integrity.
+            Rooted in deep conceptual understanding and holistic mentorship, Nalanda Concept School empowers students from Primary to Class VIII with critical inquiry, experiential STEM labs, sports excellence, and moral integrity.
           </p>
           <div className="hero-buttons">
             <Link to="/gallery" className="btn btn-primary btn-lg">

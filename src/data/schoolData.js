@@ -294,7 +294,7 @@ export const ADMISSIONS_FAQS = [
   {
     question: 'What is the student-teacher ratio at Nalanda Concept School?',
     answer:
-      'We maintain an optimal 12:1 student-to-teacher ratio in Pre-Primary and 24:1 in Primary and High School. This ensures every child receives individualized attention, continuous concept reinforcement, and compassionate mentorship.',
+      'We maintain an optimal 12:1 student-to-teacher ratio in Pre-Primary and 24:1 in Primary and Class VIII. This ensures every child receives individualized attention, continuous concept reinforcement, and compassionate mentorship.',
   },
   {
     question: 'Can we apply for mid-term transfer admissions?',
