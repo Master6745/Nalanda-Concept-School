@@ -339,11 +339,7 @@ export default function StudentPortalPage() {
                       type="text"
                       id="portalLoginUsername"
                       className="login-text-input"
-                      placeholder={
-                        loginCategory === 'student'
-                          ? 'e.g. NCS-2026-4891 or aarav.sharma'
-                          : 'e.g. admin@nalandaschool.edu'
-                      }
+                      placeholder="Enter your username"
                       value={loginUsername}
                       onChange={(e) => {
                         setLoginUsername(e.target.value);
@@ -440,14 +436,6 @@ export default function StudentPortalPage() {
     <div id="dashboardSection">
       <header className="portal-app-header">
         <div className="portal-header-left">
-          <button
-            type="button"
-            className="portal-menu-toggle"
-            aria-label="Toggle Menu"
-            onClick={() => setSidebarOpen((prev) => !prev)}
-          >
-            <i className={`fa-solid ${sidebarOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
-          </button>
           <Link
             to="/"
             title="Go to School Homepage"
@@ -467,7 +455,15 @@ export default function StudentPortalPage() {
         </div>
 
         <div className="portal-header-right">
-          <div className="portal-student-pill">
+          <button
+            type="button"
+            className="portal-menu-toggle"
+            aria-label="Toggle Menu"
+            onClick={() => setSidebarOpen((prev) => !prev)}
+          >
+            <i className={`fa-solid ${sidebarOpen ? 'fa-xmark' : 'fa-bars'}`}></i>
+          </button>
+          <div className="portal-student-pill portal-student-pill-desktop">
             <div className="portal-student-meta">
               <span className="portal-student-name">{student.name}</span>
               <span className="portal-student-grade">
@@ -489,6 +485,20 @@ export default function StudentPortalPage() {
           />
         )}
         <aside className={`portal-sidebar${sidebarOpen ? ' open' : ''}`}>
+          <div
+            className="portal-student-pill portal-student-pill-mobile"
+            style={{ margin: '0.75rem', width: 'auto' }}
+          >
+            <div className="portal-student-photo-wrap">
+              <img src={student.profile_photo} alt="Student Photo" />
+            </div>
+            <div className="portal-student-meta">
+              <span className="portal-student-name">{student.name}</span>
+              <span className="portal-student-grade">
+                {student.class} &bull; Roll #{student.roll_number}
+              </span>
+            </div>
+          </div>
           <ul className="portal-nav-menu">
             {[
               { id: 'dashboard', icon: 'fa-solid fa-chart-pie', label: 'Dashboard' },
@@ -505,6 +515,7 @@ export default function StudentPortalPage() {
                   onClick={(e) => {
                     e.preventDefault();
                     setActiveTab(item.id);
+                    setSidebarOpen(false);
                   }}
                 >
                   <i className={item.icon}></i>
@@ -660,7 +671,7 @@ export default function StudentPortalPage() {
               <div className="card-section-header">
                 <h2 className="card-section-title">
                   <i className="fa-solid fa-award"></i> Recent Results (
-                  {latestExam ? latestExam.examination : 'Term 1 Conceptual Assessment'})
+                  {latestExam ? latestExam.examination : 'No Results Published Yet'})
                 </h2>
                 {latestExam && (
                   <div className="score-badge-highlight">

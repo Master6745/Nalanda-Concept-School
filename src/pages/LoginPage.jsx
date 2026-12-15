@@ -233,11 +233,7 @@ export default function LoginPage() {
                   type="text"
                   id="loginUsername"
                   className="login-text-input"
-                  placeholder={
-                    category === 'student'
-                      ? 'NCS-xxxx-xxxx'
-                      : 'TCH-xxxx-xxx'
-                  }
+                  placeholder="Enter your username"
                   value={username}
                   onChange={(e) => {
                     setUsername(e.target.value);
